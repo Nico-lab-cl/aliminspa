@@ -19,7 +19,7 @@ interface Regla {
 const REGLAS: Regla[] = [
     {
         patron: /entrega inmediata|inmediata entrega|listos? para (construir|edificar)|construir (de inmediato|altiro|ya mismo)/gi,
-        motivo: 'Ningún proyecto es de entrega inmediata ni está listo para construir: Arena y Sol se entrega a fines de 2026 aproximadamente y Lomas del Mar por etapas desde fines de 2027.',
+        motivo: 'Ningún proyecto es de entrega inmediata ni está listo para construir: Arena y Sol se entrega en 2027 aproximadamente y Lomas del Mar por etapas desde fines de 2027.',
     },
     {
         patron: /(tiene|tienen|con|cuenta con|cuentan con|ya está|ya están|obtuvo|obtuvieron)( la)? recepci[oó]n (final|municipal)/gi,

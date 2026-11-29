@@ -2088,6 +2088,32 @@
         "tu correo",
         "tu tel[eé]fono"
       ]
+    },
+    {
+      "nombre": "¿Cuándo entregan Arena y Sol? → en 2027, sin decir que se entrega antes",
+      "origen": "Patricio, 29-11-2026",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "cliente": {
+        "nombre": "Patricio"
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "para cuando entregan arena y sol?"
+        }
+      ],
+      "debe": [
+        "Decir que Arena y Sol se entrega en 2027, aproximadamente",
+        "No decir que se entrega antes que Lomas del Mar ni dar un mes"
+      ],
+      "contiene": [
+        "2027"
+      ],
+      "no_contiene": [
+        "2026",
+        "se entrega antes"
+      ]
     }
   ]
 }

@@ -77,7 +77,7 @@ export const LOMAS_DEL_MAR: Proyecto = {
     mapaEmbed:
         'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3328.7!2d-71.6181184!3d-33.4617574!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x966215007f8800b9%3A0x952d8553bda618e5!2sLomas%20Del%20Mar%20-%20Alimin!5e1!3m2!1ses!2scl!4v1719000000000',
     mapaLugar:
-        'https://www.google.com/maps/place/Lomas+Del+Mar+-+Alimin/@-33.4617529,-71.6184652,907m/data=!3m2!1e3!4b1',
+        'https://www.google.com/maps/search/?api=1&query=-33.4617574%2C-71.6181184',
     plano: {
         alta: '/lomas3d/plano.webp',
         baja: '/lomas3d/plano-lite.webp',
@@ -111,7 +111,7 @@ export const ARENA_Y_SOL: Proyecto = {
     mapaEmbed:
         'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3328.7!2d-71.6290669!3d-33.4347434!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x96621500467b67e5%3A0x82414c1c5c44ed77!2sArena%20y%20Sol%20-%20Alimin%20SPA!5e1!3m2!1ses!2scl!4v1719000000000',
     mapaLugar:
-        'https://www.google.com/maps/place/Arena+y+Sol+-+Alimin+SPA/@-33.43399,-71.62968,907m/data=!3m1!1e3',
+        'https://www.google.com/maps/search/?api=1&query=-33.4347434%2C-71.6290669',
     plano: {
         alta: '/arenaysol3d/plano.webp',
         baja: '/arenaysol3d/plano-lite.webp',

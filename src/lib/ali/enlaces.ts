@@ -44,8 +44,8 @@ export function separarEnlaces(texto: string): { texto: string; botones: BotonEn
     const mapas = botones.filter(b => b.titulo === 'Ver en Google Maps')
     if (mapas.length > 1) {
         for (const b of mapas) {
-            if (/lomas/i.test(b.url)) b.titulo = 'Mapa Lomas del Mar'
-            else if (/arena/i.test(b.url)) b.titulo = 'Mapa Arena y Sol'
+            if (/lomas|-33.46/i.test(b.url)) b.titulo = 'Mapa Lomas del Mar'
+            else if (/arena|-33.43/i.test(b.url)) b.titulo = 'Mapa Arena y Sol'
         }
     }
     return { texto: limpio, botones }
