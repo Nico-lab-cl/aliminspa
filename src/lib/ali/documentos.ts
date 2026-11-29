@@ -57,8 +57,8 @@ export const DOCUMENTOS: DefinicionDocumento[] = [
     },
     {
         id: 'brochure_lomas_del_mar',
-        nombre: 'Brochure Lomas del Mar',
-        descripcion: 'Brochure completo de Lomas del Mar (PDF). Cuando pidan el brochure, más información o algo para revisar con calma.',
+        nombre: 'Guía Lomas del Mar',
+        descripcion: 'Guía completa de Lomas del Mar (PDF; al cliente se le dice "guía", nunca "brochure"). Cuando pidan la guía, el brochure, fotos, más información o algo para revisar con calma.',
         tipo: 'pdf',
         carpeta: 'brochures',
         base: 'lomas-del-mar',
@@ -66,8 +66,8 @@ export const DOCUMENTOS: DefinicionDocumento[] = [
     },
     {
         id: 'brochure_arena_y_sol',
-        nombre: 'Brochure Arena y Sol',
-        descripcion: 'Brochure completo de Arena y Sol (PDF). Cuando pidan el brochure, más información o algo para revisar con calma.',
+        nombre: 'Guía Arena y Sol',
+        descripcion: 'Guía completa de Arena y Sol (PDF; al cliente se le dice "guía", nunca "brochure"). Cuando pidan la guía, el brochure, fotos, más información o algo para revisar con calma.',
         tipo: 'pdf',
         carpeta: 'brochures',
         base: 'arena-y-sol',

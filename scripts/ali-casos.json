@@ -2034,6 +2034,60 @@
         "con qui[eé]n tengo el gusto",
         "https?://"
       ]
+    },
+    {
+      "nombre": "Pide fotos → ofrece la guía, nunca dice \"brochure\"",
+      "origen": "Patricio, 30-11-2026",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "cliente": {
+        "nombre": "Patricio"
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Quiero ver fotos del proyecto"
+        }
+      ],
+      "debe": [
+        "Ofrecer o mandar la guía del proyecto, con palabras simples",
+        "Si no sabe el proyecto, preguntar de cuál de los dos le envía la guía"
+      ],
+      "no_contiene": [
+        "brochure"
+      ]
+    },
+    {
+      "nombre": "Ya le ofreció horarios y pregunta la dirección → responde solo la dirección",
+      "origen": "Patricio, 30-11-2026",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "cliente": {
+        "nombre": "Ulises"
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Quiero ir a ver Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Tengo estos horarios para Lomas del Mar 📅\n✅ Viernes 4 de diciembre, a las 17:00\n✅ Sábado 5 de diciembre, a las 10:00\n\n¿Cuál te acomoda? Y para agendarla necesito tu nombre, tu teléfono y tu correo."
+        },
+        {
+          "de": "cliente",
+          "texto": "Me puedes dar la direccion exacta donde estan los terrenos"
+        }
+      ],
+      "debe": [
+        "Responder dónde está Lomas del Mar con su enlace de Google Maps",
+        "No repetir los horarios ni volver a pedir nombre, teléfono y correo en este mensaje"
+      ],
+      "no_contiene": [
+        "horario",
+        "tu correo",
+        "tu tel[eé]fono"
+      ]
     }
   ]
 }

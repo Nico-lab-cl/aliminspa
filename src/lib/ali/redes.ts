@@ -12,6 +12,7 @@ import {
 } from './herramientas'
 import { correrModelo, partirEnBloques } from './motor'
 import { modoCierre } from './cierre'
+import { ARENA, LOMAS, lenguajeSimple, mezclaProyectos, separarPorProyecto } from './texto-cliente'
 import { aceptaOfrecimiento, clasificarMensaje, DESPEDIDA_CORTA, esAceptacion, guiaDeIntencion, SIN_PEDIR_NOMBRE, type Intencion } from './intencion'
 import type { DocumentoParaEnviar } from './documentos'
 
@@ -32,8 +33,19 @@ export function burbujasRedes(texto: string) {
             unidas.push(p)
         }
     }
-    if (unidas.length <= 3) return unidas
-    return [unidas[0], unidas.slice(1, -1).join('\n\n'), unidas[unidas.length - 1]]
+    // Nunca Lomas del Mar y Arena y Sol en el mismo mensaje (Patricio, 29 y
+    // 30-11-2026): se parte por código, porque el modelo a veces los junta en
+    // una sola lista y el tope de 3 mensajes los volvía a unir.
+    const burbujas = unidas.flatMap(separarPorProyecto).map(lenguajeSimple)
+    const max = burbujas.some(b => LOMAS.test(b)) && burbujas.some(b => ARENA.test(b)) ? 4 : 3
+    // Sobran mensajes: se juntan de a pares vecinos, sin mezclar proyectos ni tocar la pregunta final.
+    while (burbujas.length > max) {
+        let i = 0
+        while (i < burbujas.length - 2 && mezclaProyectos(`${burbujas[i]}\n\n${burbujas[i + 1]}`)) i++
+        if (i >= burbujas.length - 2) break
+        burbujas.splice(i, 2, `${burbujas[i]}\n\n${burbujas[i + 1]}`)
+    }
+    return burbujas
 }
 
 /**

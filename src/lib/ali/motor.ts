@@ -14,6 +14,7 @@ import { bloqueRemoto, configRemota, herramientasApagadas, reportarUso, type Age
 import { modoCierre } from './cierre'
 import { fraseDeRespuesta, oficinaDice, oficinaTrabaja } from './oficina'
 import { afirmacionesProhibidas, CONDICIONES_RESERVA, LO_QUE_VIENE, modismos, pideRut, precioIncompleto, problemasDeFormato, reservaIncompleta, sinModismos } from './guardia'
+import { lenguajeSimple } from './texto-cliente'
 import { clasificarMensaje, DESPEDIDA_CORTA, guiaDeIntencion, type Intencion } from './intencion'
 
 /**
@@ -540,7 +541,7 @@ export async function correrModelo(p: {
                 continue
             }
             if (!p.prueba) oficinaDice(agenteOficina, fraseDeRespuesta(p.canal, herramientas))
-            return sinModismos(texto)
+            return lenguajeSimple(sinModismos(texto))
         }
 
         textoAnterior = textoDe(respuesta.content) || textoAnterior
