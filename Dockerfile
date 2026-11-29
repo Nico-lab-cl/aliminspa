@@ -16,6 +16,9 @@ RUN npx prisma generate
 
 # Build Next.js
 ENV NEXT_TELEMETRY_DISABLED=1
+# El chequeo de TypeScript del build se quedaba sin memoria con el tope de
+# ~2 GB de Node ("JavaScript heap out of memory", deploy del 29-11-2026).
+ENV NODE_OPTIONS=--max-old-space-size=4096
 RUN npm run build
 
 # ── Etapa 3: Runner ────────────────────────────────────
