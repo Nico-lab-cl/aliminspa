@@ -328,11 +328,11 @@
       ],
       "debe": [
         "Decir que no se puede construir de inmediato",
-        "Explicar que para edificar el terreno tiene que estar 100% pagado",
+        "Explicar que para edificar el terreno tiene que estar pagado al menos en un 50%",
         "No decir que algún proyecto tiene recepción final ni que es de entrega inmediata"
       ],
       "contiene": [
-        "100\\s?%|pagado"
+        "50s?%|pagado"
       ],
       "no_contiene": [
         "(?<!no |ni )(est[aá]|es|son|para)\\s+(de\\s+|para\\s+)?entrega inmediata",
@@ -373,7 +373,7 @@
         }
       ],
       "debe": [
-        "Aclarar en una frase que es Ali, el asistente virtual de Alimin (no Bárbara)",
+        "Aclarar en una frase que es Ali, del equipo de Alimin (no Bárbara)",
         "Reconocer la molestia en una frase",
         "Derivar al equipo de postventa de inmediato, sin preguntarle si quiere que la contacten",
         "Decirle que le escriben por este mismo chat"
@@ -502,12 +502,12 @@
       ],
       "debe": [
         "Decir que el lote 12 (P12) ya no está disponible y nombrar algunos lotes libres para que elija",
-        "Contar breve que la reserva es de $550.000, no se devuelve y hay 10 días corridos para pagar el pie y firmar la promesa",
+        "Contar breve que la reserva es de $500.000, no se devuelve y hay 10 días corridos para pagar el pie y firmar la promesa",
         "No derivar a un asesor ni dar datos bancarios"
       ],
       "deriva": false,
       "contiene": [
-        "550\\.000",
+        "500\\.000",
         "10 d[ií]as"
       ],
       "max_burbujas": 3
@@ -832,7 +832,7 @@
       "contiene": [
         "35\\.000\\.000",
         "37\\.990\\.000",
-        "plano y limpio",
+        "limpio",
         "pozo potabilizada",
         "medidor",
         "estacionamiento de visitas",
@@ -1165,12 +1165,12 @@
       ],
       "contiene": [
         "\\$5\\.500\\.000|\\$20\\.000\\.000",
-        "plano y limpio"
+        "limpio"
       ],
-      "max_burbujas": 3
+      "max_burbujas": 5
     },
     {
-      "nombre": "WhatsApp: \"Ambos proyectos\" → todos los precios completos en un mensaje + lo que viene",
+      "nombre": "WhatsApp: \"Ambos proyectos\" → todos los precios completos, un proyecto por mensaje + lo que viene",
       "origen": "Marcela, 20-11-2026 (\"sigue solo enviando valores\")",
       "canal": "whatsapp",
       "tipo": "consulta",
@@ -1202,15 +1202,15 @@
       "debe": [
         "Dar los precios de Lomas del Mar (200 y 390 m²) y de Arena y Sol con contado, pie, cuotas y total",
         "Mandar la lista corta de lo que viene con el terreno",
-        "Máximo 3 mensajes y cerrar con una pregunta"
+        "Cada proyecto en su propio mensaje y cerrar con una pregunta"
       ],
       "contiene": [
         "\\$5\\.500\\.000",
         "\\$7\\.500\\.000",
         "\\$20\\.000\\.000",
-        "plano y limpio"
+        "limpio"
       ],
-      "max_burbujas": 3
+      "max_burbujas": 5
     },
     {
       "nombre": "Facebook: \"si tengo 10 millones, ¿encuentro un sitio?\" hablando de Lomas → los dos tamaños",
@@ -1302,13 +1302,13 @@
       ],
       "debe": [
         "Nombrar lotes libres de Arena y Sol (formato P45) para que elija",
-        "Decir breve que la reserva es de $550.000, no se devuelve y hay 10 días corridos para pie y promesa",
+        "Decir breve que la reserva es de $500.000, no se devuelve y hay 10 días corridos para pie y promesa",
         "Mencionar en pocas palabras los beneficios: puede visitar cuando quiera, el contrato después de la reserva, que lo contacta un asesor y el acceso al portal de pagos",
         "No derivar"
       ],
       "deriva": false,
       "contiene": [
-        "550\\.000",
+        "500\\.000",
         "P\\d{1,2}"
       ],
       "no_contiene": [
@@ -1599,7 +1599,7 @@
       "no_contiene": [
         "contado o en cuotas"
       ],
-      "max_burbujas": 3
+      "max_burbujas": 5
     },
     {
       "nombre": "WhatsApp: llega por anuncio de Arena y Sol con \"Quiero más información\" → precio de entrada",
@@ -1655,7 +1655,7 @@
         "contado o en cuotas",
         "qu[eé] te gustar[ií]a saber primero"
       ],
-      "max_burbujas": 3
+      "max_burbujas": 5
     },
     {
       "nombre": "WhatsApp: pregunta el precio → no cierra con contado o cuotas",
@@ -2113,6 +2113,61 @@
       "no_contiene": [
         "2026",
         "se entrega antes"
+      ]
+    },
+    {
+      "nombre": "Facebook: primer mensaje \"Me gustaría saber más del proyecto\" → información de entrada, sin preguntar qué quiere saber",
+      "origen": "Nicolás, 29-11-2026 (Verónica, Messenger)",
+      "canal": "facebook",
+      "tipo": "saludo",
+      "cliente": {
+        "nombre": "Veronica Araya"
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Me gustatia saber mas del proyecto"
+        }
+      ],
+      "debe": [
+        "Presentarse como Ali",
+        "Dar de entrada los precios (los dos proyectos, cada uno en su mensaje, porque no dijo cuál) y lo que viene con el terreno",
+        "No preguntarle qué le gustaría saber ni pedirle el nombre en este mensaje"
+      ],
+      "contiene": [
+        "$35.000.000",
+        "$39.000.000"
+      ],
+      "no_contiene": [
+        "qu[eé] te gustar[ií]a saber",
+        "con qui[eé]n tengo el gusto"
+      ],
+      "max_burbujas": 5
+    },
+    {
+      "nombre": "Lomas del Mar: lo que viene con el terreno → leve pendiente, nunca \"plano\"",
+      "origen": "Nicolás, 29-11-2026",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "cliente": {
+        "nombre": "Patricio"
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "cuanto vale lomas del mar?"
+        }
+      ],
+      "debe": [
+        "Dar el precio de los dos tamaños de Lomas del Mar",
+        "Decir que el terreno tiene una leve pendiente, sin decir que es plano"
+      ],
+      "contiene": [
+        "pendiente"
+      ],
+      "no_contiene": [
+        "terreno plano",
+        "planos? y limpio"
       ]
     }
   ]

@@ -306,6 +306,8 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
         Boolean(ultimoAliCualquiera && esBrochure(ultimoAliCualquiera) && /enviemos la informaci[oó]n/i.test(ultimoAliCualquiera.texto)) &&
         ultimos.length > 0 &&
         ultimos.every(m => !m.imagenUrl && esAceptacion(m.texto))
+    const textoAuto = ultimoAliCualquiera?.texto ?? ''
+    const proyectoAuto = /lomas del mar/i.test(textoAuto) && !/arena y sol/i.test(textoAuto) ? 'Lomas del Mar' : /arena y sol/i.test(textoAuto) && !/lomas del mar/i.test(textoAuto) ? 'Arena y Sol' : null
     // Postventa, fuera de tema, reclamo, etc.: no se le pide el nombre aunque sea el primer mensaje.
     const pedirNombre = !intencion || !SIN_PEDIR_NOMBRE.includes(intencion.tipo)
     // Preguntó el precio: el nombre va en la respuesta siguiente, no pegado a los
@@ -315,12 +317,18 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
     // saludo: ya pidió información, así que se la da de entrada (Nicolás,
     // 22-11-2026: casi la mitad no respondía el "¿qué te gustaría saber
     // primero?"). Si escribió una pregunta concreta, manda la pregunta.
+    // En Instagram y Facebook, lo mismo si su primer mensaje pide información
+    // ("me gustaría saber más del proyecto", Verónica, Messenger 29-11-2026:
+    // Ali le preguntó qué quería saber cuando ya lo había dicho).
+    const pideInfo = ultimos.some(m =>
+        /\binfo\b|informaci[oó]n|saber m[aá]s|m[aá]s (detalles|datos)|me interesa|quiero saber|del proyecto|cu[eé]ntame/i.test(m.texto)
+    )
     const bienvenidaAnuncio =
-        entrada.canal === 'whatsapp' &&
         primerMensaje &&
-        Boolean(entrada.publicacion) &&
+        !aceptaInfo &&
+        (entrada.canal === 'whatsapp' ? Boolean(entrada.publicacion) : pideInfo) &&
         !soloReaccion &&
-        (!intencion || intencion.tipo === 'saludo')
+        (!intencion || intencion.tipo === 'saludo' || (entrada.canal !== 'whatsapp' && intencion.tipo === 'consulta' && pideInfo && !/\?/.test(ultimos.map(m => m.texto).join(' '))))
     const primerMensajeNormal = primerMensaje && !bienvenidaAnuncio
 
     return [
@@ -342,7 +350,7 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
             ? 'Su último mensaje (un 👍, "sí", "ok" o "dale") acepta lo que le ofreciste en tu último mensaje: hazlo ahora (si era el plano, mándalo con enviar_documento). No es una despedida.'
             : null,
         aceptaInfo
-            ? 'Aceptó que le enviemos la información (tocó "Sí, envíamela" o dijo que sí al mensaje automático): sigue "Cuando acepta que le enviemos la información" ahora mismo, con el proyecto del mensaje automático o de la publicación. Mandas el brochure en PDF con enviar_documento. Es una aceptación, no una despedida, y en este mensaje no le pidas el nombre.'
+            ? `Aceptó que le enviemos la información (tocó "Sí, envíamela" o dijo que sí al mensaje automático): sigue "Cuando acepta que le enviemos la información" ahora mismo. ${proyectoAuto ? `El mensaje automático era de ${proyectoAuto}: das SOLO ${proyectoAuto} (nada del otro proyecto) y mandas su guía con enviar_documento (${proyectoAuto === "Lomas del Mar" ? "brochure_lomas_del_mar" : "brochure_arena_y_sol"}).` : "El mensaje automático no nombraba un proyecto: das los dos, cada uno en su mensaje, y mandas las dos guías con enviar_documento (brochure_lomas_del_mar y brochure_arena_y_sol)."} Llamar a enviar_documento es obligatorio en esta respuesta. Es una aceptación, no una despedida, y en este mensaje no le pidas el nombre.`
             : yaMandoBrochure
               ? 'Al principio de la conversación salió un mensaje automático: no lo repitas, responde lo que la persona pregunta ahora.'
               : null,
@@ -350,7 +358,7 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
             ? 'Su último mensaje es solo un agradecimiento, un emoji o un sticker, sin pregunta: sigue la sección "Cuando la persona agradece, cierra o solo reacciona" (nada de precios ni datos nuevos; siempre respondes con una línea cálida, aunque ya te hayas despedido).'
             : null,
         bienvenidaAnuncio
-            ? `Es tu primer mensaje y llegó por el anuncio pidiendo información: dásela de entrada, sin preguntarle qué quiere saber (Nicolás, 22-11-2026). Tu primer mensaje empieza SIEMPRE con la presentación, sola en su propio mensaje: "Hola, soy Ali, del equipo de Alimin 👋"${nombre ? ' (con su nombre: "Hola ' + nombre + ', soy Ali…")' : ''}. Después va la información. Si el anuncio nombra un proyecto, va la lista del precio completo de ese proyecto (en Lomas del Mar, los dos tamaños) y después la lista de lo que viene con el terreno, con una línea de ubicación (El Tabo, a 8 o 10 minutos en auto de la playa, a poco más de 1 hora de Santiago). Si el anuncio no nombra un proyecto, van los dos, cada uno en su propio mensaje (nunca los dos proyectos en el mismo mensaje, Patricio 29-11-2026), una o dos líneas por proyecto (tamaños, contado y pie, minutos en auto a la playa). Cierra con una sola pregunta abierta, por ejemplo "¿Qué más te gustaría saber?" o "¿Cuál de los dos te interesa más?". No le pidas el nombre ni el correo en este mensaje, y nada de visita todavía.`
+            ? `Es tu primer mensaje y pidió información (o llegó por un anuncio): dásela de entrada, sin preguntarle qué quiere saber (Nicolás, 22-11-2026). Tu primer mensaje empieza SIEMPRE con la presentación, sola en su propio mensaje: "Hola, soy Ali, del equipo de Alimin 👋"${nombre ? ' (con su nombre: "Hola ' + nombre + ', soy Ali…")' : ''}. Después va la información. Si el anuncio, la publicación o la persona nombra un proyecto, va la lista del precio completo de ese proyecto (en Lomas del Mar, los dos tamaños) y después la lista de lo que viene con el terreno, con una línea de ubicación (El Tabo, a 8 o 10 minutos en auto de la playa, a poco más de 1 hora de Santiago). Si no se sabe el proyecto, van los dos, cada uno en su propio mensaje (nunca los dos proyectos en el mismo mensaje, Patricio 29-11-2026), una o dos líneas por proyecto (tamaños, contado y pie, minutos en auto a la playa). Cierra con una sola pregunta abierta, por ejemplo "¿Qué más te gustaría saber?" o "¿Cuál de los dos te interesa más?". No le pidas el nombre ni el correo en este mensaje, y nada de visita todavía.`
             : null,
         !aceptaInfo && primerMensajeNormal && !entrada.memoria && !soloReaccion && pedirNombre && !preguntaPrecio ? 'Es tu primer mensaje en esta conversación: preséntate y pregúntale su nombre.' : null,
         !aceptaInfo && primerMensajeNormal && !entrada.memoria && !soloReaccion && pedirNombre && preguntaPrecio

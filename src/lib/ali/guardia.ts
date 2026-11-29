@@ -137,7 +137,7 @@ export function precioIncompleto(texto: string, yaDijoLoQueViene: boolean, canal
     if (dioPrecio && !yaDijoLoQueViene && !LO_QUE_VIENE.test(texto)) {
         problemas.push(
             canal === 'web'
-                ? 'Diste el precio sin lo que viene con el terreno: súmalo en una frase corta (plano y limpio, agua de pozo potabilizada sin cuenta de agua, luz con medidor, estacionamiento de visitas y que se va a entregar con rol propio).'
+                ? 'Diste el precio sin lo que viene con el terreno: súmalo en una frase corta (que se entrega limpio, plano en Arena y Sol o con una leve pendiente en Lomas del Mar, agua de pozo potabilizada sin cuenta de agua, luz con medidor, estacionamiento de visitas y que se va a entregar con rol propio).'
                 : 'Diste el precio sin lo que viene con el terreno: después de los precios, en un mensaje aparte, va "Y viene con 😊" con las 5 líneas con ✅ de tu ficha, y al final la pregunta. Máximo 3 mensajes: si son varios precios, van todos en el primer mensaje.'
         )
     }
@@ -145,7 +145,7 @@ export function precioIncompleto(texto: string, yaDijoLoQueViene: boolean, canal
 }
 
 /** Ya salió en la conversación (o en esta respuesta) la lista de lo que viene. */
-export const LO_QUE_VIENE = /plano y limpio|agua de pozo potabilizada/i
+export const LO_QUE_VIENE = /limpio|leve pendiente|agua de pozo potabilizada/i
 
 /**
  * Ali nunca pide el RUT por el chat (Nicolás, 22-11-2026: es muy personal para
