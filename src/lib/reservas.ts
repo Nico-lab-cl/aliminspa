@@ -36,8 +36,8 @@ export const PROYECTOS_RESERVA: Record<string, ProyectoReserva> = {
         slug: 'arena-y-sol',
         nombre: 'Arena y Sol',
         prefijo: 'P',
-        // 21-11-2026: lo mismo que Lomas del Mar.
-        monto: 550_000,
+        // 29-11-2026 (Patricio, confirmado por Nicolás): $500.000, igual que Lomas del Mar.
+        monto: 500_000,
         resumen: 'Terrenos de 200 m² en El Tabo · $39.000.000 al contado, o pie de $20.000.000 + 44 cuotas de $500.000',
         lotes: (planoArena as { lotes: LotePlano[] }).lotes,
     },

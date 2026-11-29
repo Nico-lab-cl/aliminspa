@@ -12,7 +12,7 @@ import {
 } from './herramientas'
 import { correrModelo, partirEnBloques } from './motor'
 import { modoCierre } from './cierre'
-import { aceptaOfrecimiento, clasificarMensaje, DESPEDIDA_CORTA, guiaDeIntencion, SIN_PEDIR_NOMBRE, type Intencion } from './intencion'
+import { aceptaOfrecimiento, clasificarMensaje, DESPEDIDA_CORTA, esAceptacion, guiaDeIntencion, SIN_PEDIR_NOMBRE, type Intencion } from './intencion'
 import type { DocumentoParaEnviar } from './documentos'
 
 /**
@@ -286,6 +286,14 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
         m => m.de === 'ali' && /con qui[eé]n tengo el gusto|c[oó]mo te llamas|me (dices|das|compartes) tu nombre|cu[aá]l es tu nombre/i.test(m.texto)
     )
     const ultimoDeAli = [...entrada.mensajes].reverse().find(m => m.de === 'ali' && !esBrochure(m))?.texto ?? null
+    // El automático del comentario pregunta "¿Quieres que te enviemos la
+    // información…?" con un botón "Sí, envíamela" (Patricio, 29-11-2026). Si
+    // contesta que sí, Ali manda la información y el brochure en PDF.
+    const ultimoAliCualquiera = [...entrada.mensajes].reverse().find(m => m.de === 'ali')
+    const aceptaInfo =
+        Boolean(ultimoAliCualquiera && esBrochure(ultimoAliCualquiera) && /enviemos la informaci[oó]n/i.test(ultimoAliCualquiera.texto)) &&
+        ultimos.length > 0 &&
+        ultimos.every(m => !m.imagenUrl && esAceptacion(m.texto))
     // Postventa, fuera de tema, reclamo, etc.: no se le pide el nombre aunque sea el primer mensaje.
     const pedirNombre = !intencion || !SIN_PEDIR_NOMBRE.includes(intencion.tipo)
     // Preguntó el precio: el nombre va en la respuesta siguiente, no pegado a los
@@ -318,29 +326,31 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
         !nombre && yaPidioNombre
             ? 'Ya le preguntaste su nombre en esta conversación y no te lo dio: NO se lo vuelvas a preguntar ("¿con quién tengo el gusto?" ni de otra forma). Sigue atendiendo sin nombre.'
             : null,
-        acepta && !intencion
+        acepta && !intencion && !aceptaInfo
             ? 'Su último mensaje (un 👍, "sí", "ok" o "dale") acepta lo que le ofreciste en tu último mensaje: hazlo ahora (si era el plano, mándalo con enviar_documento). No es una despedida.'
             : null,
-        yaMandoBrochure
-            ? 'Al principio de la conversación salió un mensaje automático con el brochure, los precios y el enlace: no lo repitas, responde lo que la persona pregunta ahora.'
-            : null,
-        soloReaccion && !intencion
+        aceptaInfo
+            ? 'Aceptó que le enviemos la información (tocó "Sí, envíamela" o dijo que sí al mensaje automático): sigue "Cuando acepta que le enviemos la información" ahora mismo, con el proyecto del mensaje automático o de la publicación. Mandas el brochure en PDF con enviar_documento. Es una aceptación, no una despedida, y en este mensaje no le pidas el nombre.'
+            : yaMandoBrochure
+              ? 'Al principio de la conversación salió un mensaje automático: no lo repitas, responde lo que la persona pregunta ahora.'
+              : null,
+        soloReaccion && !intencion && !aceptaInfo
             ? 'Su último mensaje es solo un agradecimiento, un emoji o un sticker, sin pregunta: sigue la sección "Cuando la persona agradece, cierra o solo reacciona" (nada de precios ni datos nuevos; siempre respondes con una línea cálida, aunque ya te hayas despedido).'
             : null,
         bienvenidaAnuncio
-            ? `Es tu primer mensaje y llegó por el anuncio pidiendo información: dásela de entrada, sin preguntarle qué quiere saber (Nicolás, 22-11-2026). Tu primer mensaje empieza SIEMPRE con la presentación, sola en su propio mensaje: "Hola, soy Ali, del equipo de Alimin 👋"${nombre ? ' (con su nombre: "Hola ' + nombre + ', soy Ali…")' : ''}. Después va la información. Si el anuncio nombra un proyecto, va la lista del precio completo de ese proyecto (en Lomas del Mar, los dos tamaños) y después la lista de lo que viene con el terreno, con una línea de ubicación (El Tabo, a 8 o 10 minutos en auto de la playa, a poco más de 1 hora de Santiago). Si el anuncio no nombra un proyecto, van los dos en una sola lista corta, una o dos líneas por proyecto (tamaños, contado y pie, minutos en auto a la playa). Cierra con una sola pregunta abierta, por ejemplo "¿Qué más te gustaría saber?" o "¿Cuál te llama más?". No le pidas el nombre ni el correo en este mensaje, y nada de visita todavía.`
+            ? `Es tu primer mensaje y llegó por el anuncio pidiendo información: dásela de entrada, sin preguntarle qué quiere saber (Nicolás, 22-11-2026). Tu primer mensaje empieza SIEMPRE con la presentación, sola en su propio mensaje: "Hola, soy Ali, del equipo de Alimin 👋"${nombre ? ' (con su nombre: "Hola ' + nombre + ', soy Ali…")' : ''}. Después va la información. Si el anuncio nombra un proyecto, va la lista del precio completo de ese proyecto (en Lomas del Mar, los dos tamaños) y después la lista de lo que viene con el terreno, con una línea de ubicación (El Tabo, a 8 o 10 minutos en auto de la playa, a poco más de 1 hora de Santiago). Si el anuncio no nombra un proyecto, van los dos, cada uno en su propio mensaje (nunca los dos proyectos en el mismo mensaje, Patricio 29-11-2026), una o dos líneas por proyecto (tamaños, contado y pie, minutos en auto a la playa). Cierra con una sola pregunta abierta, por ejemplo "¿Qué más te gustaría saber?" o "¿Cuál de los dos te interesa más?". No le pidas el nombre ni el correo en este mensaje, y nada de visita todavía.`
             : null,
-        primerMensajeNormal && !entrada.memoria && !soloReaccion && pedirNombre && !preguntaPrecio ? 'Es tu primer mensaje en esta conversación: preséntate y pregúntale su nombre.' : null,
-        primerMensajeNormal && !entrada.memoria && !soloReaccion && pedirNombre && preguntaPrecio
+        !aceptaInfo && primerMensajeNormal && !entrada.memoria && !soloReaccion && pedirNombre && !preguntaPrecio ? 'Es tu primer mensaje en esta conversación: preséntate y pregúntale su nombre.' : null,
+        !aceptaInfo && primerMensajeNormal && !entrada.memoria && !soloReaccion && pedirNombre && preguntaPrecio
             ? 'Es tu primer mensaje en esta conversación y te preguntó el precio: preséntate corto y respóndelo. En este mensaje NO le pidas el nombre: cierra con una pregunta abierta ("¿Qué más te gustaría saber?") y pídele el nombre en tu respuesta siguiente.'
             : null,
-        primerMensajeNormal && !entrada.memoria && (soloReaccion || !pedirNombre) ? 'Es tu primer mensaje en esta conversación: preséntate corto, sin pedirle el nombre.' : null,
+        !aceptaInfo && primerMensajeNormal && !entrada.memoria && (soloReaccion || !pedirNombre) ? 'Es tu primer mensaje en esta conversación: preséntate corto, sin pedirle el nombre.' : null,
         primerMensaje && entrada.memoria
             ? `Es tu primer mensaje de hoy, pero esta persona ya habló antes con nosotros (mira la memoria abajo). ${nombre ? 'Salúdala por su nombre y no se lo vuelvas a pedir.' : 'Preséntate corto y pregúntale su nombre.'} Retoma desde lo que pregunta ahora.`
             : null,
         entrada.memoria ? `\n# Memoria del CRM sobre esta persona (solo para ti)\n${entrada.memoria}` : null,
         // La guía de "saludo" dice "nada de precios todavía": no aplica a la bienvenida del anuncio.
-        intencion && !bienvenidaAnuncio ? `\n${guiaDeIntencion(intencion, ultimoDeAli, entrada.canal)}` : null,
+        intencion && !bienvenidaAnuncio && !aceptaInfo ? `\n${guiaDeIntencion(intencion, ultimoDeAli, entrada.canal)}` : null,
     ]
         .filter(Boolean)
         .join('\n')

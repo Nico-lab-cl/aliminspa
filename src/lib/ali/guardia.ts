@@ -98,8 +98,10 @@ export function problemasDeFormato(texto: string, canal: string): string[] {
     if (redes) {
         let mensajes = 0
         for (const b of bloques) if (!b.startsWith('✅') || mensajes === 0) mensajes++
-        if (mensajes > 3) {
-            problemas.push(`Son ${mensajes} mensajes: el máximo es 3. Si preguntó muchas cosas, responde lo principal en listas con ✅ y ofrécele lo demás en la pregunta final.`)
+        // Con los dos proyectos va uno por mensaje (Patricio, 29-11-2026): ahí caben 4.
+        const maximo = /lomas del mar/i.test(bloques.join(' ')) && /arena y sol/i.test(bloques.join(' ')) ? 4 : 3
+        if (mensajes > maximo) {
+            problemas.push(`Son ${mensajes} mensajes: el máximo es ${maximo}. Si preguntó muchas cosas, responde lo principal en listas con ✅ y ofrécele lo demás en la pregunta final.`)
         }
     }
     return problemas
@@ -171,7 +173,7 @@ export function reservaIncompleta(texto: string, yaDioCondiciones: boolean): str
     if (yaDioCondiciones || /\/reservar\/|\/pagar\//.test(texto)) return []
     if (!/\bP\d{1,2}\b|\bLote \d{1,3}\b|\bEtapa \d\b/i.test(texto) || !/reserv/i.test(texto)) return []
     const faltan = [
-        !/\$5[05]0\.000/.test(texto) && 'el monto de la reserva (Arena y Sol $550.000, Lomas del Mar $500.000) y que no se devuelve si decide no seguir',
+        !/\$5[05]0\.000/.test(texto) && 'el monto de la reserva ($500.000 en los dos proyectos) y que no se devuelve si decide no seguir',
         !/10 d[ií]as/i.test(texto) && 'que tiene 10 días corridos para pagar el pie y firmar la promesa',
         !/contrato/i.test(texto) && 'que después de la reserva procesamos su contrato de compraventa y lo contacta un asesor',
         !/portal/i.test(texto) && 'que le creamos acceso al portal de pagos para ver su terreno, sus pagos, sus documentos y los avances',

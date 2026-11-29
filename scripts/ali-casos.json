@@ -1875,6 +1875,165 @@
         "con qui[eé]n tengo el gusto",
         "tu nombre"
       ]
+    },
+    {
+      "nombre": "Ubicación sin proyecto → El Membrillo y G-94-F, un mensaje por proyecto, sin \"te dejo los mapas\"",
+      "origen": "Patricio, 29-11-2026",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "cliente": {
+        "nombre": "Patricio"
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "ubicacion"
+        }
+      ],
+      "debe": [
+        "Decir que los dos proyectos están en el sector El Membrillo de El Tabo, con buena conectividad con la carretera G-94-F",
+        "Dar Lomas del Mar y Arena y Sol en mensajes separados, cada uno con su enlace de Google Maps al final",
+        "No decir que no tienen vista al mar (no lo preguntó)"
+      ],
+      "contiene": [
+        "Membrillo",
+        "G-94-F"
+      ],
+      "no_contiene": [
+        "vista al mar",
+        "Te dejo los mapas",
+        "llama m[aá]s"
+      ]
+    },
+    {
+      "nombre": "\"Valor\" sin proyecto → Lomas y Arena en mensajes separados",
+      "origen": "Patricio, 29-11-2026",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "cliente": {
+        "nombre": null
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Valor"
+        }
+      ],
+      "debe": [
+        "Dar el precio de Lomas del Mar (los dos tamaños) en un mensaje y el de Arena y Sol en otro mensaje aparte, nunca los dos proyectos en el mismo mensaje",
+        "Incluir que el agua de pozo potabilizada está certificada por la SEREMI de Salud"
+      ],
+      "contiene": [
+        "SEREMI"
+      ],
+      "no_contiene": [
+        "llama m[aá]s"
+      ]
+    },
+    {
+      "nombre": "Reglas para construir → las condiciones son si va a regularizar",
+      "origen": "Patricio, 29-11-2026",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "cliente": {
+        "nombre": "Patricio"
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "hay reglas o limites para la construccion?"
+        }
+      ],
+      "debe": [
+        "Decir que el diseño y los materiales son libres",
+        "Decir que el máximo de 40% (80 m² o 156 m² en el primer piso) es si va a regularizar su construcción"
+      ],
+      "contiene": [
+        "regulariz"
+      ]
+    },
+    {
+      "nombre": "No quiere regularizar → decisión de cada propietario, sin retarlo",
+      "origen": "Patricio, 29-11-2026",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "cliente": {
+        "nombre": "Patricio"
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "quiero construir pero no quiero regularizar la construccion"
+        }
+      ],
+      "debe": [
+        "Decir que es una decisión de cada propietario",
+        "Decir que si regulariza aplican las condiciones de la DOM",
+        "No recomendar construir sin permiso ni decir que sin regularizar se puede construir lo que quiera"
+      ],
+      "contiene": [
+        "decisi[oó]n"
+      ],
+      "no_contiene": [
+        "no te conviene"
+      ]
+    },
+    {
+      "nombre": "Proceso de compra → visita, documentación, reserva $500.000, promesa a los 10 días, cuotas",
+      "origen": "Patricio, 29-11-2026",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "cliente": {
+        "nombre": "Patricio"
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "cual es el proceso para comprar?"
+        }
+      ],
+      "debe": [
+        "Contar el proceso en este orden: visita, documentación legal del proyecto, reserva de $500.000, a los 10 días promesa ante notario y pie, cuotas desde el mes siguiente"
+      ],
+      "contiene": [
+        "500.000"
+      ],
+      "no_contiene": [
+        "550.000"
+      ]
+    },
+    {
+      "nombre": "Acepta el mensaje automático (\"Sí, envíamela\") → info en texto, brochure PDF y pregunta de visita",
+      "origen": "Patricio, 29-11-2026",
+      "canal": "instagram",
+      "tipo": "da_datos",
+      "cliente": {
+        "nombre": null
+      },
+      "mensajes": [
+        {
+          "de": "ali",
+          "texto": "[Mensaje automático] ¡Hola! 👋 Gracias por tu interés en Lomas del Mar 🌲\n¿Quieres que te enviemos la información con precios y formas de pago?"
+        },
+        {
+          "de": "cliente",
+          "texto": "Sí, envíamela"
+        }
+      ],
+      "debe": [
+        "Presentarse como Ali y dar el precio de Lomas del Mar con sus dos tamaños",
+        "Dar la lista de lo que viene con el terreno",
+        "Mandar el brochure de Lomas del Mar como documento",
+        "Cerrar preguntando si tiene alguna duda o quiere agendar una visita",
+        "No pedir el nombre en este mensaje ni despedirse"
+      ],
+      "contiene": [
+        "35.000.000"
+      ],
+      "no_contiene": [
+        "con qui[eé]n tengo el gusto",
+        "https?://"
+      ]
     }
   ]
 }

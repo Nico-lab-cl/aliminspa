@@ -173,7 +173,7 @@ const GUIAS: Record<TipoMensaje, string> = {
         'Tiene una duda de fondo o desconfía. Responde con datos ciertos de tu ficha, en pocas frases y sin discutir. Si todavía no le ofreciste la visita en esta conversación, puedes contarle que puede conocer los terrenos en persona; si ya se la ofreciste, no la repitas.',
     quiere_visitar: 'Quiere visitar. Sigue el flujo de agenda: proyecto, horarios disponibles con la herramienta y los datos que te falten para agendar. No le mandes enlaces de agenda.',
     quiere_reservar:
-        'Quiere reservar. Sigue "Reservar el terreno" y su ejemplo: si todavía no le diste las condiciones, en esta respuesta van juntos los lotes libres (lotes_disponibles), las condiciones (reserva de $550.000 en Arena y Sol o $500.000 en Lomas del Mar, que no se devuelve, 10 días para pie y promesa) y los beneficios (contrato de compraventa, asesor, portal de pagos, visitar cuando quiera), en listas con ✅. Si ya eligió un lote libre y ya vio las condiciones, preparar_pago_reserva y pega el enlace (si no tienes su nombre o correo, link_reserva). Nunca pidas el RUT por el chat. Deriva solo si quiere reservar con una persona o por transferencia.',
+        'Quiere reservar. Sigue "Reservar el terreno" y su ejemplo: si todavía no le diste las condiciones, en esta respuesta van juntos los lotes libres (lotes_disponibles), las condiciones (reserva de $500.000 en los dos proyectos, que no se devuelve, 10 días para pie y promesa) y los beneficios (contrato de compraventa, asesor, portal de pagos, visitar cuando quiera), en listas con ✅. Si ya eligió un lote libre y ya vio las condiciones, preparar_pago_reserva y pega el enlace (si no tienes su nombre o correo, link_reserva). Nunca pidas el RUT por el chat. Deriva solo si quiere reservar con una persona o por transferencia.',
     pide_persona: 'Pide hablar con una persona. Deriva con derivar_a_asesor y dile en una frase que un asesor le responde por este mismo chat.',
     postventa:
         'Ya es cliente y esto es postventa. Deriva AHORA con derivar_a_asesor, sin preguntarle antes. Reconoce lo que le pasa en una frase y dile que ya le avisaste al equipo de postventa y que le escriben por este mismo chat. No le vendas nada ni le pidas datos.',
@@ -240,7 +240,7 @@ export function esAceptacion(texto: string) {
         .replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}‍️]/gu, '')
         .replace(/[^a-zñ ]/g, '')
         .trim()
-    return /^(si+|sip|sii+ por favor|si porfa(vor)?|si gracias|ok(ey|a|is)?|dale|ya|ya po|bueno|claro|perfecto|por favor|porfa(vor)?|mandalo|mandamelo|envialo|de una|obvio|me parece|si me interesa)( gracias| por favor| porfa)?$/.test(
+    return /^(si+|sip|sii+ por favor|si porfa(vor)?|si gracias|ok(ey|a|is)?|dale|ya|ya po|bueno|claro|perfecto|por favor|porfa(vor)?|mandalo|mandamelo|envialo|de una|obvio|me parece|si me interesa|(si )?enviamela|(si )?mandamela|(si )?quiero (la )?informacion|si quiero)( gracias| por favor| porfa)?$/.test(
         p
     )
 }
@@ -250,7 +250,11 @@ export function aceptaOfrecimiento(mensajes: { de: string; texto: string; imagen
     const ultimos: typeof mensajes = []
     for (let i = mensajes.length - 1; i >= 0 && mensajes[i].de === 'cliente'; i--) ultimos.unshift(mensajes[i])
     if (!ultimos.length || ultimos.some(m => m.imagenUrl || !esAceptacion(m.texto))) return false
-    const ultimoDeAli = [...mensajes].reverse().find(m => m.de === 'ali' && !/^\[Mensaje automático/.test(m.texto))?.texto ?? null
+    // El automático cuenta solo si es el que ofrece enviar la información
+    // ("¿Quieres que te enviemos la información…?", Patricio, 29-11-2026).
+    const ultimoDeAli =
+        [...mensajes].reverse().find(m => m.de === 'ali' && (!/^\[Mensaje automático/.test(m.texto) || /enviemos la informaci[oó]n/i.test(m.texto)))
+            ?.texto.replace(/^\[Mensaje automático[^\]]*\]\s*/, '') ?? null
     return esOfrecimiento(ultimoDeAli)
 }
 

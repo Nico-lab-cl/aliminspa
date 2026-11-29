@@ -489,3 +489,23 @@
     background: #d64545;
     animation: rebote 1.2s infinite ease-in-out;
 }
+
+/* Enlaces de Ali como botón, como llegan en Instagram y Facebook (29-11-2026). */
+.botonEnlace {
+    display: block;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--verde);
+    border-radius: 10px;
+    color: var(--verde);
+    background: var(--panel);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    white-space: normal;
+}
+
+.botonEnlace:hover,
+.botonEnlace:focus-visible {
+    background: var(--verde-claro);
+}

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import styles from './page.module.css'
+import { separarEnlaces } from '@/lib/ali/enlaces'
 
 /**
  * La conversación vive en el navegador: cada vez se manda el historial
@@ -529,7 +530,20 @@ export default function ChatPrueba() {
                                 <div
                                     className={`${styles.burbuja} ${styles.ali} ${it.voto === 'mal' ? styles.aliMal : it.voto === 'bien' ? styles.aliBien : ''}`}
                                 >
-                                    {it.texto}
+                                    {(() => {
+                                        // Los enlaces se ven como botón, igual que en Instagram y Facebook.
+                                        const { texto, botones } = separarEnlaces(it.texto)
+                                        return (
+                                            <>
+                                                {texto}
+                                                {botones.map(b => (
+                                                    <a key={b.url} href={b.url} target="_blank" rel="noopener noreferrer" className={styles.botonEnlace}>
+                                                        {b.titulo}
+                                                    </a>
+                                                ))}
+                                            </>
+                                        )
+                                    })()}
                                 </div>
                                 <div className={styles.votos}>
                                     <button
