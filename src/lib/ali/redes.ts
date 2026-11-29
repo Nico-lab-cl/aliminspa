@@ -317,6 +317,13 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
     // saludo: ya pidió información, así que se la da de entrada (Nicolás,
     // 22-11-2026: casi la mitad no respondía el "¿qué te gustaría saber
     // primero?"). Si escribió una pregunta concreta, manda la pregunta.
+    // Le ofreció horarios y la persona pregunta otra cosa (la dirección, el
+    // agua): Ali le volvía a ofrecer los horarios (Patricio, 29-11-2026).
+    const textoCliente = ultimos.map(m => m.texto).join(' ')
+    const ofrecioHorariosYCambiaTema =
+        Boolean(ultimoDeAli && /\b\d{1,2}:\d{2}\b/.test(ultimoDeAli) && /acomoda|horario|agend/i.test(ultimoDeAli)) &&
+        ultimos.length > 0 &&
+        !/lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|\b\d{1,2}(:\d{2})?\s*(hrs?|horas?)?\b|hora|agend|visita|ma[nñ]ana|pasado|\bese\b|\besa\b|\bprimer|\bsegund|\bdale\b|^\s*s[ií]\b/i.test(textoCliente)
     // En Instagram y Facebook, lo mismo si su primer mensaje pide información
     // ("me gustaría saber más del proyecto", Verónica, Messenger 29-11-2026:
     // Ali le preguntó qué quería saber cuando ya lo había dicho).
@@ -348,6 +355,9 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
             : null,
         acepta && !intencion && !aceptaInfo
             ? 'Su último mensaje (un 👍, "sí", "ok" o "dale") acepta lo que le ofreciste en tu último mensaje: hazlo ahora (si era el plano, mándalo con enviar_documento). No es una despedida.'
+            : null,
+        ofrecioHorariosYCambiaTema
+            ? 'En tu último mensaje le ofreciste horarios para la visita y ahora pregunta otra cosa: responde SOLO lo que pregunta. En este mensaje NO vuelvas a mencionar los horarios, la visita ni le pidas datos, y no cierres con una pregunta sobre la visita (Patricio, 29-11-2026). Cuando ella vuelva a la visita, retomas.'
             : null,
         aceptaInfo
             ? `Aceptó que le enviemos la información (tocó "Sí, envíamela" o dijo que sí al mensaje automático): sigue "Cuando acepta que le enviemos la información" ahora mismo. ${proyectoAuto ? `El mensaje automático era de ${proyectoAuto}: das SOLO ${proyectoAuto} (nada del otro proyecto) y mandas su guía con enviar_documento (${proyectoAuto === "Lomas del Mar" ? "brochure_lomas_del_mar" : "brochure_arena_y_sol"}).` : "El mensaje automático no nombraba un proyecto: das los dos, cada uno en su mensaje, y mandas las dos guías con enviar_documento (brochure_lomas_del_mar y brochure_arena_y_sol)."} Llamar a enviar_documento es obligatorio en esta respuesta. Es una aceptación, no una despedida, y en este mensaje no le pidas el nombre.`

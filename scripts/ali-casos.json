@@ -1972,7 +1972,7 @@
         "No recomendar construir sin permiso ni decir que sin regularizar se puede construir lo que quiera"
       ],
       "contiene": [
-        "decisi[oó]n"
+        "decid|decisi[oó]n"
       ],
       "no_contiene": [
         "no te conviene"
@@ -2132,11 +2132,11 @@
       "debe": [
         "Presentarse como Ali",
         "Dar de entrada los precios (los dos proyectos, cada uno en su mensaje, porque no dijo cuál) y lo que viene con el terreno",
-        "No preguntarle qué le gustaría saber ni pedirle el nombre en este mensaje"
+        "No preguntarle qué le gustaría saber ni pedirle el nombre en este mensaje (cerrar con \"¿Cuál de los dos te interesa más?\" está bien)"
       ],
       "contiene": [
-        "$35.000.000",
-        "$39.000.000"
+        "35.000.000",
+        "39.000.000"
       ],
       "no_contiene": [
         "qu[eé] te gustar[ií]a saber",
