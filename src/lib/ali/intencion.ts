@@ -38,6 +38,7 @@ export const TIPOS = [
     'postventa',
     'reclamo',
     'confusion',
+    'comercial',
     'fuera_de_tema',
 ] as const
 export type TipoMensaje = (typeof TIPOS)[number]
@@ -65,7 +66,8 @@ const DESCRIPCION_TIPOS = `- saludo: solo saluda o escribe "info", "hola", "prec
 - postventa: YA COMPRÓ (lo dice, o la memoria del CRM dice que ya es cliente) y pregunta o reclama por su terreno, sus pagos, la escritura, el cierre, los abogados o la entrega.
 - reclamo: está molesta o reclama por la atención, y no es postventa.
 - confusion: no entendió lo último que le dijo Ali ("?", "??", "no entiendo", "¿qué?", "¿cómo así?"). Si los signos acompañan una pregunta con contenido ("Valores??", "precio??", "dónde queda??"), no es confusion: es consulta.
-- fuera_de_tema: spam, publicidad, ofrece servicios, busca trabajo, quiere vendernos un terreno o una parcela, es corredor y quiere comercializar nuestros proyectos, propone una alianza, o escribe algo que no tiene que ver con comprar un terreno (Nicolás, 30-11-2026: por correo llegan ofertas de parcelas y de corredores que Ali trataba como compradores).
+- comercial: quiere hacer negocios con Alimin, no comprar un terreno: ofrece vendernos un terreno o una parcela, es corredor y quiere comercializar nuestros proyectos, propone una alianza o le ofrece un servicio a la empresa, o pide hablar con la gerencia o con un dueño por un negocio (Nicolás, 30-11-2026: por correo llegan ofertas de parcelas, corredores y alianzas, que no van a los asesores).
+- fuera_de_tema: spam, publicidad masiva, busca trabajo o escribe algo que no tiene que ver con comprar un terreno ni con hacer negocios con Alimin.`
 
 const HERRAMIENTA: Anthropic.Tool = {
     name: 'clasificar',
@@ -181,6 +183,8 @@ const GUIAS: Record<TipoMensaje, string> = {
         'Está molesta. Reconoce lo que le pasa en una frase, sin excusas largas, ayúdala con lo que sepas y ofrécele una sola vez que una persona del equipo lo revise; si ya se lo ofreciste o insiste, deriva.',
     confusion:
         'No entendió tu último mensaje. No lo repitas igual ni pidas perdón largo: dilo distinto en una frase simple. Si le habías ofrecido algo que necesita (por ejemplo, que la contacte una persona), hazlo ahora.',
+    comercial:
+        'Quiere hacer negocios con Alimin (vendernos un terreno, corredor, alianza, proveedor, hablar con la gerencia), no comprar. En una o dos frases: agradécele y dile que compartes su propuesta con el equipo comercial de Alimin, que la revisará y se pondrá en contacto si hay interés. No le des precios ni información de venta, no le pidas datos y no derives a un asesor.',
     fuera_de_tema:
         'No tiene que ver con comprar un terreno. Un solo mensaje de una o dos frases: amable, dile que por aquí atiendes consultas de los terrenos de Alimin. No te presentes con lista, no le pidas el nombre ni datos y no derives.',
 }
@@ -200,7 +204,7 @@ const GUIAS_WEB: Partial<Record<TipoMensaje, string>> = {
 }
 
 /** Tipos en los que Ali NO debe pedir el nombre aunque sea su primer mensaje. */
-export const SIN_PEDIR_NOMBRE: TipoMensaje[] = ['cierre', 'fuera_de_tema', 'postventa', 'pide_persona', 'quiere_reservar', 'reclamo', 'confusion']
+export const SIN_PEDIR_NOMBRE: TipoMensaje[] = ['cierre', 'comercial', 'fuera_de_tema', 'postventa', 'pide_persona', 'quiere_reservar', 'reclamo', 'confusion']
 
 /**
  * Qué hacer con un cierre, según lo último que escribió Ali (lo decide el
