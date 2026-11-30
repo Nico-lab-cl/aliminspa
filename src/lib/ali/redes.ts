@@ -90,6 +90,8 @@ export interface RespuestaRedes {
     contacto: ContactoAli | null
     derivacion: { motivo: string; resumen: string } | null
     visita: { proyecto: string; fecha: string; hora: string; resumen?: string | null } | null
+    /** La visita que canceló en esta respuesta (cancelar_visita). */
+    visitaCancelada?: { proyecto: string; fecha: string; hora: string; motivo: string | null } | null
     /** Archivos que Ali eligió mandar después de sus mensajes (enviar_documento). */
     documentos: DocumentoParaEnviar[]
     /** Respuesta pública bajo el comentario, sin precios (solo vía comentario). */
@@ -522,6 +524,7 @@ export async function conversarRedes(
         contacto: ctx.contacto ?? null,
         derivacion: ctx.derivacion,
         visita: ctx.visita ?? null,
+        visitaCancelada: ctx.visitaCancelada ?? null,
         documentos: ctx.documentos ?? [],
         publica,
     }

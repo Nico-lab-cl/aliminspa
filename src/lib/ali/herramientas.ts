@@ -4,7 +4,7 @@ import { SITE } from '@/lib/constants'
 import { BLOG_POSTS } from '@/lib/blog-data'
 import { getAvailability } from '@/lib/availability'
 import { isSlotBookable, parseCalendarDate, toCalendarDateInChile, toChileInstant } from '@/lib/booking-rules'
-import { agendarVisita } from '@/lib/agendar-visita'
+import { agendarVisita, cancelarVisitasPendientes } from '@/lib/agendar-visita'
 import { ARENA_Y_SOL, LOMAS_DEL_MAR, type Proyecto } from '@/components/agenda3d/proyectos'
 import { DOCUMENTOS, archivoVigente, documentoPorId, urlDocumento, type DocumentoParaEnviar } from './documentos'
 import { PROYECTOS_RESERVA, clp, enlaceReserva, lotesLibres, lotesTomados, numeroDeLote, refLote } from '@/lib/reservas'
@@ -50,6 +50,8 @@ export interface ContextoHerramientas {
     contacto?: ContactoAli | null
     /** La visita que quedó agendada en esta respuesta, si quedó una. */
     visita?: { proyecto: string; fecha: string; hora: string; resumen?: string | null } | null
+    /** La visita que la persona canceló en esta respuesta (cancelar_visita), si canceló una. */
+    visitaCancelada?: { proyecto: string; fecha: string; hora: string; motivo: string | null } | null
     /** Lo que dejó enviar_documento en esta respuesta (solo redes). */
     documentos?: DocumentoParaEnviar[]
 }
@@ -219,6 +221,22 @@ export const HERRAMIENTAS: Anthropic.Tool[] = [
                 },
             },
             required: ['proyecto', 'fecha', 'hora', 'resumen'],
+            additionalProperties: false,
+        },
+    },
+    {
+        name: 'cancelar_visita',
+        description:
+            'Cancela la visita que la persona tiene agendada y libera el horario. Llamarla solo cuando la persona dijo claramente que quiere cancelar su visita (no para cambiarla de día: para eso agenda la nueva con agendar_visita, que reemplaza la anterior).',
+        input_schema: {
+            type: 'object',
+            properties: {
+                motivo: {
+                    type: 'string',
+                    description: 'Por qué cancela, en una frase y con lo que dijo la persona (por ejemplo "le pareció lejana la entrega de la etapa 3"). Vacío si no lo dijo.',
+                },
+            },
+            required: ['motivo'],
             additionalProperties: false,
         },
     },
@@ -589,6 +607,12 @@ async function agendar(
     )
 
     if (!resultado.ok) return { ok: false, error: resultado.error }
+    // Reagendar: la visita nueva reemplaza a la que tenía pendiente, que se
+    // cancela y libera su horario (30-11-2026).
+    const reemplazadas = await cancelarVisitasPendientes(email, resultado.id).catch(err => {
+        console.error('No se pudo cancelar la visita anterior al reagendar:', err)
+        return []
+    })
     ctx.visita = { proyecto: proyecto.nombre, fecha: entrada.fecha, hora: `${String(hora).padStart(2, '0')}:00`, resumen: limpiarResumen(entrada.resumen) }
     return {
         ok: true,
@@ -596,6 +620,36 @@ async function agendar(
         fecha: entrada.fecha,
         hora: `${String(hora).padStart(2, '0')}:00`,
         mapa: proyecto.mapaLugar,
+        ...(reemplazadas.length ? { nota: 'La visita que tenía antes quedó cancelada: esta la reemplaza.' } : {}),
+    }
+}
+
+/** Fecha y hora de una reserva, en Chile, como las usa Ali ("2026-11-28", "13:00"). */
+function fechaYHoraDe(b: { fecha: Date; hora: string }) {
+    const fecha = b.fecha.toLocaleDateString('en-CA', { timeZone: 'America/Santiago' })
+    return { fecha, hora: b.hora }
+}
+
+async function cancelar(entrada: { motivo?: string }, ctx: ContextoHerramientas) {
+    const email = ctx.cliente.email
+    if (!email) {
+        return { ok: false, error: 'No tienes su correo, así que no puedes encontrar su visita. Deriva a un asesor con derivar_a_asesor para que la cancele.' }
+    }
+    const motivo = String(entrada.motivo || '').trim().slice(0, 300) || null
+    if (ctx.simulacion) {
+        ctx.visitaCancelada = { proyecto: '(prueba)', fecha: '', hora: '', motivo }
+        return { ok: true, nota: 'Prueba: no se canceló nada.' }
+    }
+    const canceladas = await cancelarVisitasPendientes(email)
+    if (!canceladas.length) {
+        return { ok: false, error: 'No encuentro una visita pendiente a su nombre. Si dice que tiene una, deriva a un asesor con derivar_a_asesor.' }
+    }
+    const ultima = canceladas[canceladas.length - 1]
+    ctx.visitaCancelada = { proyecto: ultima.proyecto, ...fechaYHoraDe(ultima), motivo }
+    return {
+        ok: true,
+        canceladas: canceladas.map(b => ({ proyecto: b.proyecto, ...fechaYHoraDe(b) })),
+        nota: 'Quedó cancelada y el asesor queda avisado. Díselo en una frase y, sin insistir, ofrécele agendar otro día cuando le acomode.',
     }
 }
 
@@ -725,6 +779,8 @@ export async function ejecutarHerramienta(
             return horariosDisponibles(datos as { desde?: string; dias?: number })
         case 'agendar_visita':
             return agendar(datos as { proyecto: string; fecha: string; hora: string; lote?: string }, ctx)
+        case 'cancelar_visita':
+            return cancelar(entrada, ctx)
         case 'link_reserva':
             return linkReserva(entrada, ctx)
         case 'preparar_pago_reserva':
