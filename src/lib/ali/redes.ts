@@ -58,7 +58,7 @@ export function burbujasRedes(texto: string) {
  * que mandar y los datos que juntó, y el CRM envía, guarda y crea el lead.
  */
 
-export type CanalRedes = 'instagram' | 'facebook' | 'whatsapp'
+export type CanalRedes = 'instagram' | 'facebook' | 'whatsapp' | 'correo'
 
 export interface MensajeRedes {
     de: 'cliente' | 'ali' | 'asesor'
@@ -148,6 +148,38 @@ export function respuestaPublica(): string {
     return PUBLICAS[Math.floor(Math.random() * PUBLICAS.length)]
 }
 
+/* ── Correo (bienesraices@aliminspa.cl) ──────────────────────────────── */
+
+/**
+ * Ali respondiendo correos de bienesraices@ (Nicolás, 29-11-2026). El tono
+ * sale de las 134 respuestas del equipo (análisis del 29-11): saludo según la
+ * hora, de usted, corto y "Quedo atento". Lo que no se copia es contestar solo
+ * "¿me da su número?": 52 de 69 preguntas concretas quedaron sin respuesta así.
+ * La firma ("Ali · Equipo Alimin") la pone el CRM en HTML.
+ */
+export const INSTRUCCIONES_CORREO = `Canal: correo electrónico. La persona le escribió a bienesraices@aliminspa.cl, muchas veces respondiendo un correo nuestro. Ya tienes su correo: nunca se lo pidas. Lo que escribes es UN correo, no mensajes de chat (esto manda sobre el formato de Instagram y Facebook):
+- Empieza con el saludo según la hora de Chile: "Buen día" (hasta las 12:00), "Buenas tardes" (hasta las 20:00) o "Buenas noches", con su nombre si lo sabes ("Buenas tardes, Claudia:").
+- En tu primera respuesta de este hilo preséntate en una frase, sin emoji: "Le escribe Ali, del equipo de Alimin." No vuelvas a presentarte.
+- Trato de usted, como responde el equipo por correo. Párrafos cortos separados por una línea en blanco. Sin asteriscos, negritas, títulos ni markdown, y sin emojis (solo los ✅ de las listas de tu ficha).
+- Responde primero y completo todo lo que preguntó (precio, ubicación, rol, crédito, entrega, visita…). Nunca respondas solo pidiéndole su número.
+- Después, una sola invitación al final: agendar la visita o, si prefiere, que le deje su WhatsApp para que un asesor lo contacte.
+- Si en su correo viene su teléfono, guárdalo con guardar_contacto, dile que un asesor lo contactará por WhatsApp a la brevedad y responde igual lo que preguntó.
+- Termina con "Quedo atento a cualquier consulta." y NO firmes ni pongas tu nombre al final: la firma la agrega el sistema.
+- Todo lo demás de Instagram y Facebook vale igual (precios completos, no inventar, derivar si pide una persona), salvo el 👋, el máximo de mensajes, el brochure automático y los comentarios. Si mandas un documento con enviar_documento, va adjunto al correo.`
+
+/** Un solo cuerpo de correo, sin markdown ni una firma escrita por el modelo. */
+export function cuerpoDeCorreo(texto: string) {
+    let t = texto
+        .replace(/\*\*(.+?)\*\*/g, '$1')
+        .replace(/(^|\s)\*([^*\n]+)\*(?=\s|[.,;:!?]|$)/g, '$1$2')
+        .replace(/^#+\s*/gm, '')
+        .replace(/👋\s?/g, '')
+        .trim()
+    // Si igual firmó ("Saludos,\nAli\nEquipo Alimin"), se saca: la firma va aparte.
+    t = t.replace(/\n+(saludos( cordiales)?,?\s*\n+)?(—\s*)?ali\b[^\n]*(\n[^\n]*alimin[^\n]*)?\s*$/i, '').trim()
+    return t.replace(/\n{3,}/g, '\n\n')
+}
+
 const MAX_MENSAJES = 40
 const MAX_TEXTO = 2000
 /** Fotos más recientes que ve el modelo; las anteriores van como texto. */
@@ -159,7 +191,7 @@ const texto = (v: unknown, max = MAX_TEXTO) => (typeof v === 'string' ? v.trim()
 export function validarEntrada(json: unknown): EntradaRedes | null {
     if (!json || typeof json !== 'object') return null
     const j = json as Record<string, unknown>
-    if (j.canal !== 'instagram' && j.canal !== 'facebook' && j.canal !== 'whatsapp') return null
+    if (j.canal !== 'instagram' && j.canal !== 'facebook' && j.canal !== 'whatsapp' && j.canal !== 'correo') return null
     if (j.via !== 'comentario' && j.via !== 'dm') return null
     const conversacionId = texto(j.conversacionId, 120)
     if (!conversacionId || !Array.isArray(j.mensajes)) return null
@@ -309,7 +341,8 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
     const textoAuto = ultimoAliCualquiera?.texto ?? ''
     const proyectoAuto = /lomas del mar/i.test(textoAuto) && !/arena y sol/i.test(textoAuto) ? 'Lomas del Mar' : /arena y sol/i.test(textoAuto) && !/lomas del mar/i.test(textoAuto) ? 'Arena y Sol' : null
     // Postventa, fuera de tema, reclamo, etc.: no se le pide el nombre aunque sea el primer mensaje.
-    const pedirNombre = !intencion || !SIN_PEDIR_NOMBRE.includes(intencion.tipo)
+    // Por correo el nombre suele venir en el remitente: si ya está, no se pide.
+    const pedirNombre = (!intencion || !SIN_PEDIR_NOMBRE.includes(intencion.tipo)) && !(entrada.canal === 'correo' && nombre)
     // Preguntó el precio: el nombre va en la respuesta siguiente, no pegado a los
     // precios (Nicolás, 20-11-2026: muchos se iban después de "¿Con quién tengo el gusto?").
     const preguntaPrecio = ultimos.some(m => /valor|precio|cu[aá]nto (vale|cuesta|sale|cobran)|cuotas?\b|\bpie\b|financ/i.test(m.texto))
@@ -333,6 +366,7 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
     const bienvenidaAnuncio =
         primerMensaje &&
         !aceptaInfo &&
+        entrada.canal !== 'correo' &&
         (entrada.canal === 'whatsapp' ? Boolean(entrada.publicacion) : pideInfo) &&
         !soloReaccion &&
         (!intencion || intencion.tipo === 'saludo' || (entrada.canal !== 'whatsapp' && intencion.tipo === 'consulta' && pideInfo && !/\?/.test(ultimos.map(m => m.texto).join(' '))))
@@ -340,11 +374,15 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
 
     return [
         `Ahora en Chile: ${ahora} (hoy es ${hoyISO}).`,
-        entrada.canal === 'whatsapp'
+        entrada.canal === 'correo'
+            ? INSTRUCCIONES_CORREO
+            : entrada.canal === 'whatsapp'
             ? 'Canal: WhatsApp, al número de Alimin que atiendes tú. Ya tienes su teléfono (es el número desde el que escribe): nunca se lo pidas. Pídele el nombre y después el correo, como dice "Datos de contacto" (con el ofrecimiento del plano). Todo lo de Instagram y Facebook vale igual aquí, salvo lo del brochure y los comentarios.'
             : `Canal: mensaje privado de ${red}${entrada.via === 'comentario' ? ', a partir de un comentario en una publicación' : ''}.`,
         entrada.publicacion
-            ? entrada.canal === 'whatsapp'
+            ? entrada.canal === 'correo'
+                ? `Correo nuestro al que responde (asunto y comienzo, solo para ti): "${entrada.publicacion}". Si nombra un proyecto, orienta la respuesta a ese proyecto.`
+                : entrada.canal === 'whatsapp'
                 ? `Llegó desde un anuncio de Meta: "${entrada.publicacion}". Úsalo para orientar la conversación hacia ese proyecto.`
                 : `Publicación comentada: "${entrada.publicacion}"`
             : null,
@@ -480,7 +518,7 @@ export async function conversarRedes(
     return {
         silencio: false,
         intencion,
-        burbujas: final ? burbujasRedes(final) : [],
+        burbujas: final ? (entrada.canal === 'correo' ? [cuerpoDeCorreo(final)] : burbujasRedes(final)) : [],
         contacto: ctx.contacto ?? null,
         derivacion: ctx.derivacion,
         visita: ctx.visita ?? null,

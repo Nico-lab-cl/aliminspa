@@ -80,6 +80,13 @@ const LARGO_MAXIMO = 230
 export function problemasDeFormato(texto: string, canal: string): string[] {
     const t = texto.trim()
     if (!t || /^\[SIN_RESPUESTA\]$/i.test(t)) return []
+    // Correo: un solo cuerpo, con párrafos más largos que un chat.
+    if (canal === 'correo') {
+        const largos = t.split(/\n\s*\n/).filter(b => b.replace(/https?:\/\/\S+/g, '').trim().length > 550)
+        const problemas = largos.length ? ['Tiene párrafos muy largos: en un correo van párrafos cortos (2 a 4 frases), separados por una línea en blanco.'] : []
+        if (/\*\*|^#+\s/m.test(t)) problemas.push('Usa asteriscos o títulos de markdown: en el correo va texto simple.')
+        return problemas
+    }
     const redes = canal !== 'web'
     const bloques = t.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean)
     const problemas: string[] = []

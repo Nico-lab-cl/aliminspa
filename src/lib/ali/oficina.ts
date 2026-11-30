@@ -31,7 +31,7 @@ export function oficinaTrabaja(agente: AgenteOficina, canal: string) {
         agent: agente,
         name: NOMBRE[agente],
         state: 'working',
-        task: canal === 'correo' ? 'Escribiendo un correo post-visita' : `Atendiendo ${CANAL[canal] ?? canal}`,
+        task: canal === 'correo' && agente === 'cierre' ? 'Escribiendo un correo post-visita' : `Atendiendo ${CANAL[canal] ?? canal}`,
     })
 }
 
