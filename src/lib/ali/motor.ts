@@ -52,8 +52,14 @@ export function aliHabilitada() {
     return Boolean(process.env.ANTHROPIC_API_KEY) && process.env.ALI_ACTIVA !== 'false'
 }
 
+/**
+ * Tope por llamada a Claude (01-12-2026). El SDK espera hasta 10 minutos por
+ * intento y reintenta 2 veces: con la conexión rota, un mensaje podía quedar
+ * colgado media hora. El CRM corta a los 60 s y reintenta él, así que basta con
+ * 50 s y un reintento. Una respuesta larga de Haiku tarda ~20 s.
+ */
 function anthropic() {
-    if (!cliente) cliente = new Anthropic()
+    if (!cliente) cliente = new Anthropic({ timeout: 50_000, maxRetries: 1 })
     return cliente
 }
 
