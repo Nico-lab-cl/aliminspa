@@ -2233,6 +2233,37 @@
       "no_contiene": [
         "qu[eé] te gustar[ií]a saber, si"
       ]
+    },
+    {
+      "nombre": "Messenger desde anuncio: metros, playa y agua y luz sin signos de pregunta → responde las tres",
+      "origen": "Antonia, Messenger, 30-11-2026",
+      "canal": "facebook",
+      "publicacion": "Tu terreno en El Tabo, sin banco",
+      "tipo": "varias_preguntas",
+      "cliente": {
+        "nombre": null
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Quiero saber cuantos metros y a cuánto de la playa"
+        },
+        {
+          "de": "cliente",
+          "texto": "Tiene agua y Luz"
+        }
+      ],
+      "debe": [
+        "Responder los metros (200 y 390 m²)",
+        "Responder la distancia a la playa en auto",
+        "Responder que tiene agua de pozo potabilizada y luz"
+      ],
+      "contiene": [
+        "agua",
+        "luz",
+        "playa",
+        "m²|m2|metros"
+      ]
     }
   ]
 }

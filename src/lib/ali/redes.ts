@@ -379,12 +379,22 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
         Boolean(ultimoDeAli && ultimoDeAli.includes('?')) &&
         ultimos.length > 0 &&
         ultimos.every(m => !m.imagenUrl && esAceptacion(m.texto))
+    // Si ya pregunta algo concreto ("cuántos metros y a cuánto de la playa",
+    // "tiene agua y luz"), no va la bienvenida fija: se responde lo que
+    // pregunta, aunque no use signos de pregunta (Antonia, Messenger 30-11-2026:
+    // Ali mandó la bienvenida y no respondió lo del agua y la luz).
+    const preguntaConcreta =
+        (intencion?.tipo === 'varias_preguntas') ||
+        ultimos.some(m =>
+            /metros|m2|m²|tama[nñ]o|playa|agua|luz|precio|valor|cu[aá]nto|cuota|\bpie\b|ubicaci|d[oó]nde|entrega|\brol\b|escritura|visita|construir|condominio|gastos/i.test(m.texto)
+        )
     const bienvenidaAnuncio =
         primerMensaje &&
         !aceptaInfo &&
         entrada.canal !== 'correo' &&
         (entrada.canal === 'whatsapp' ? Boolean(entrada.publicacion) : pideInfo || desdeAnuncio) &&
         !soloReaccion &&
+        !preguntaConcreta &&
         (!intencion || intencion.tipo === 'saludo' || (entrada.canal !== 'whatsapp' && intencion.tipo === 'consulta' && pideInfo && !/\?/.test(ultimos.map(m => m.texto).join(' '))))
     const primerMensajeNormal = primerMensaje && !bienvenidaAnuncio
 
