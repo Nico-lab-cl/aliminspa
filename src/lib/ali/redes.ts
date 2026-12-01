@@ -67,8 +67,27 @@ export interface MensajeRedes {
     imagenUrl?: string | null
 }
 
+/**
+ * Mensajes que Ali escribe sin que la persona le haya escrito recién
+ * (Nicolás, 01-12-2026). Los decide y los manda el CRM móvil:
+ *   - seguimiento_1 / seguimiento_2: IG/FB, a las 3 h de su último mensaje
+ *     sin respuesta y antes de que se cierre la ventana de 24 h de Meta.
+ *   - primer_correo: apenas da su correo en IG/FB, Ali le escribe a
+ *     bienesraices@ → su correo, con la información.
+ *   - seguimiento_correo_1 / _2: a los 2 y 5 días si no respondió el correo.
+ */
+export type TareaRedes = 'seguimiento_1' | 'seguimiento_2' | 'primer_correo' | 'seguimiento_correo_1' | 'seguimiento_correo_2'
+const TAREAS_CHAT: TareaRedes[] = ['seguimiento_1', 'seguimiento_2']
+const TAREAS_CORREO: TareaRedes[] = ['primer_correo', 'seguimiento_correo_1', 'seguimiento_correo_2']
+
 export interface EntradaRedes {
     canal: CanalRedes
+    /** Mensaje que Ali escribe por iniciativa propia (seguimiento o correo). Sin tarea, responde al cliente. */
+    tarea?: TareaRedes | null
+    /** En las tareas de correo: la red donde fue el chat ("instagram" o "facebook"). */
+    origen?: 'instagram' | 'facebook' | null
+    /** En los seguimientos: horas desde el último mensaje de la persona. */
+    horasSinRespuesta?: number | null
     conversacionId: string
     via: 'comentario' | 'dm'
     /** Texto de la publicación comentada, si viene de un comentario. */
@@ -104,6 +123,8 @@ export interface RespuestaRedes {
     silencio: boolean
     /** Qué tipo de mensaje era según el clasificador (Fase 3); null si no se pudo clasificar. */
     intencion: Intencion | null
+    /** Solo en primer_correo: el asunto que escribió Ali. */
+    asunto?: string | null
 }
 
 /** Lo que escribe el modelo cuando no corresponde responder. */
@@ -182,6 +203,87 @@ export function cuerpoDeCorreo(texto: string) {
     return t.replace(/\n{3,}/g, '\n\n')
 }
 
+/* ── Seguimientos y correos que Ali escribe por iniciativa propia ──────── */
+
+const RED_NOMBRE = { instagram: 'Instagram', facebook: 'Facebook' } as const
+
+/** Cuándo no se escribe: la conversación terminó o ya no le corresponde a Ali. */
+const CUANDO_CALLAR =
+    'Si ya no corresponde escribirle (se despidió, dijo que no le interesa o que no le escriban, ya agendó la visita y no hay nada pendiente, o la pasaste a un asesor), responde solo [SIN_RESPUESTA].'
+
+function instruccionesDeTarea(entrada: EntradaRedes): string {
+    const red = RED_NOMBRE[entrada.origen || (entrada.canal === 'instagram' ? 'instagram' : 'facebook')]
+    const horas = entrada.horasSinRespuesta
+    switch (entrada.tarea) {
+        case 'seguimiento_1':
+            return `# Tarea: seguimiento
+La persona no responde tu último mensaje${horas ? ` hace unas ${horas} horas` : ''} y la conversación quedó a medias. Escríbele UN solo mensaje corto (una o dos líneas) para retomarla: nombra lo último que conversaron o lo que te preguntó (el proyecto, el precio, la visita) y termina con una pregunta simple, fácil de contestar.
+- No repitas información que ya le diste: nada de listas ni precios de nuevo.
+- No te vuelvas a presentar, no pidas disculpas por escribir y no la presiones.
+- Mismo trato que en el chat.
+${CUANDO_CALLAR}`
+        case 'seguimiento_2':
+            return `# Tarea: último seguimiento por este chat
+Le escribiste antes y sigue sin responder; en pocas horas ya no vamos a poder escribirle por ${red}. Escríbele UN mensaje corto y amable (una o dos líneas).
+${entrada.cliente.email
+    ? '- Ya tienes su correo: cuéntale que la información le queda en su correo para revisarla con calma y ofrécele agendar la visita, con una pregunta simple.'
+    : '- No tienes su correo: ofrécele seguir por correo. Pídele su correo para enviarle la información del proyecto que le interesa (la guía con los precios y las formas de pago), en una sola pregunta. Si te lo da, guárdalo con guardar_contacto.'}
+- No repitas precios ni listas, no te vuelvas a presentar y no la presiones.
+${CUANDO_CALLAR}`
+        case 'primer_correo':
+            return `# Tarea: primer correo
+La conversación de arriba es el chat de ${red}, donde la persona te dio su correo. Escríbele ahora el primer correo desde bienesraices@aliminspa.cl.
+- La primera línea es el asunto, así: "Asunto: Información de Lomas del Mar" (corto, con el proyecto que le interesa; si no está claro, "Asunto: Información de nuestros terrenos en El Tabo"). Después una línea en blanco y el cuerpo.
+- Después del saludo, preséntate y di por qué le escribes: "Le escribe Ali, del equipo de Alimin. Le escribo por lo que conversamos por ${red}."
+- Dale por escrito la información del proyecto que le interesa (si no está claro, los dos): el precio completo (contado; pie, cuotas y total con crédito), lo que viene con el terreno y la ubicación. Si en el chat quedó una pregunta sin responder, respóndela aquí.
+- Manda la guía de ese proyecto con enviar_documento (en el correo va como botón).
+- Si en el chat ya quedó agendada una visita, no ofrezcas otra: recuérdale el día y la hora. Si no, invítalo a agendarla: puede responder este correo con el día que le acomoda o entrar a aliminspa.cl/agendar-visita.
+- Termina con "Quedo atento a cualquier consulta."`
+        case 'seguimiento_correo_1':
+            return `# Tarea: seguimiento por correo
+Hace dos días le enviaste un correo (es tu último mensaje de arriba) y no ha respondido. Escribe un correo corto de seguimiento, que va en el mismo hilo: sin asunto, con el saludo y una o dos frases preguntándole si pudo revisar la información, ofreciéndole resolver sus dudas o agendar la visita (una pregunta simple). No repitas precios ni listas y no te vuelvas a presentar. Termina con "Quedo atento a cualquier consulta."
+${CUANDO_CALLAR}`
+        case 'seguimiento_correo_2':
+            return `# Tarea: último correo de seguimiento
+Le escribiste dos correos y no ha respondido. Este es el último: muy corto, cordial y sin presión. Déjale la puerta abierta (si más adelante le interesa conocer el proyecto, puede responder este correo o agendar su visita en aliminspa.cl/agendar-visita). No repitas precios ni listas y no te vuelvas a presentar. Termina con "Quedo atento a cualquier consulta."
+${CUANDO_CALLAR}`
+        default:
+            return ''
+    }
+}
+
+/** El turno que pide escribir: la tarea no es un mensaje de la persona. */
+function avisoInterno(tarea: TareaRedes) {
+    const que = TAREAS_CORREO.includes(tarea) ? (tarea === 'primer_correo' ? 'el primer correo' : 'el correo de seguimiento') : 'el mensaje de seguimiento'
+    return `[Aviso interno del sistema, no lo escribió la persona: escribe ahora ${que} según "# Tarea" en tus instrucciones.]`
+}
+
+/** Datos del momento para una tarea: sin las reglas de "primer mensaje" ni de responder lo último. */
+function datosDeTarea(entrada: EntradaRedes) {
+    const ahora = new Date().toLocaleString('es-CL', { timeZone: TIMEZONE, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+    const hoyISO = new Date().toLocaleDateString('en-CA', { timeZone: TIMEZONE })
+    const { nombre, telefono, email } = entrada.cliente
+    const red = RED_NOMBRE[entrada.origen || (entrada.canal === 'instagram' ? 'instagram' : 'facebook')]
+    return [
+        `Ahora en Chile: ${ahora} (hoy es ${hoyISO}).`,
+        entrada.canal === 'correo' ? INSTRUCCIONES_CORREO : `Canal: mensaje privado de ${red}.`,
+        entrada.publicacion ? `Llegó desde un anuncio o publicación de Meta: "${entrada.publicacion}". Úsalo para saber qué proyecto le interesa.` : null,
+        `Datos que ya tienes del cliente: nombre ${nombre || '(no lo sabes)'}, teléfono ${telefono ? 'sí' : 'no'}, correo ${email ? 'sí' : 'no'}. No le pidas datos que ya tienes.`,
+        entrada.memoria ? `\n# Memoria del CRM sobre esta persona (solo para ti)\n${entrada.memoria}` : null,
+        `\n${instruccionesDeTarea(entrada)}`,
+    ]
+        .filter(Boolean)
+        .join('\n')
+}
+
+/** "Asunto: …" de la primera línea del primer correo. */
+function separarAsunto(texto: string): { asunto: string | null; cuerpo: string } {
+    const m = texto.match(/^\s*\**asunto\**\s*:\s*(.+?)\s*(\n|$)/i)
+    if (!m) return { asunto: null, cuerpo: texto }
+    const asunto = m[1].replace(/[*"“”]/g, '').trim().slice(0, 120) || null
+    return { asunto, cuerpo: texto.slice(m[0].length).trim() }
+}
+
 const MAX_MENSAJES = 40
 const MAX_TEXTO = 2000
 /** Fotos más recientes que ve el modelo; las anteriores van como texto. */
@@ -211,8 +313,17 @@ export function validarEntrada(json: unknown): EntradaRedes | null {
     }
     if (!mensajes.length) return null
 
+    // Una tarea solo vale en su canal: seguimientos en IG/FB, correos en "correo".
+    const tarea = typeof j.tarea === 'string' && ([...TAREAS_CHAT, ...TAREAS_CORREO] as string[]).includes(j.tarea) ? (j.tarea as TareaRedes) : null
+    if (tarea && TAREAS_CHAT.includes(tarea) && j.canal !== 'instagram' && j.canal !== 'facebook') return null
+    if (tarea && TAREAS_CORREO.includes(tarea) && j.canal !== 'correo') return null
+    const horas = Number(j.horasSinRespuesta)
+
     return {
         canal: j.canal,
+        tarea,
+        origen: j.origen === 'instagram' || j.origen === 'facebook' ? j.origen : null,
+        horasSinRespuesta: Number.isFinite(horas) && horas > 0 ? Math.round(horas) : null,
         via: j.via,
         conversacionId,
         publicacion: texto(j.publicacion, 800) || null,
@@ -301,6 +412,7 @@ function historial(entrada: EntradaRedes, fotos: Map<number, FotoBase64>): Anthr
 }
 
 function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
+    if (entrada.tarea) return datosDeTarea(entrada)
     const ahora = new Date().toLocaleString('es-CL', {
         timeZone: TIMEZONE,
         weekday: 'long',
@@ -464,17 +576,21 @@ export async function conversarRedes(
     opciones: { prueba?: boolean } = {}
 ): Promise<RespuestaRedes> {
     const nombres = HERRAMIENTAS.map(h => h.name)
+    const tarea = entrada.tarea ?? null
     // Fase 3: el clasificador corre en paralelo con la config, así casi no suma espera.
+    // En una tarea (seguimiento o correo) no hay mensaje nuevo que clasificar.
     const [remota, cierre, clasificada] = await Promise.all([
         configRemota(),
         modoCierre(entrada.agente, nombres),
-        clasificarMensaje({
-            mensajes: entrada.mensajes.map(m => ({ de: m.de, texto: m.texto || (m.imagenUrl ? '[foto]' : '') })),
-            memoria: entrada.memoria,
-            conversacionId: entrada.conversacionId,
-            canal: entrada.canal,
-            prueba: opciones.prueba,
-        }),
+        tarea
+            ? Promise.resolve(null)
+            : clasificarMensaje({
+                  mensajes: entrada.mensajes.map(m => ({ de: m.de, texto: m.texto || (m.imagenUrl ? '[foto]' : '') })),
+                  memoria: entrada.memoria,
+                  conversacionId: entrada.conversacionId,
+                  canal: entrada.canal,
+                  prueba: opciones.prueba,
+              }),
     ])
     // Un 👍 o un "sí" a algo que Ali ofreció es aceptarlo, aunque el clasificador
     // lo marque como cierre (Marcela, 27-11-2026).
@@ -490,7 +606,13 @@ export async function conversarRedes(
     }
     const config = remota?.agente.activo ? remota : null
     const apagadas = [...(config ? herramientasApagadas(config) : []), ...cierre.apagadas]
-    const tools = [...HERRAMIENTAS.filter(h => !apagadas.includes(h.name)), HERRAMIENTA_GUARDAR_CONTACTO, HERRAMIENTA_ENVIAR_DOCUMENTO]
+    // En las tareas, solo lo que esa tarea necesita: la guía en el correo y
+    // guardar el correo que pide el último seguimiento del chat.
+    const tools = !tarea
+        ? [...HERRAMIENTAS.filter(h => !apagadas.includes(h.name)), HERRAMIENTA_GUARDAR_CONTACTO, HERRAMIENTA_ENVIAR_DOCUMENTO]
+        : TAREAS_CORREO.includes(tarea)
+          ? [HERRAMIENTA_ENVIAR_DOCUMENTO]
+          : [HERRAMIENTA_GUARDAR_CONTACTO]
     const extra = config ? bloqueRemoto(config, nombres) : null
 
     // Mismo prefijo que el chat web (ficha + config aprobada) para compartir el
@@ -519,6 +641,14 @@ export async function conversarRedes(
 
     const mensajes = historial(entrada, await descargarFotos(entrada))
     if (!mensajes.length) return { burbujas: [], contacto: null, derivacion: null, visita: null, documentos: [], publica, silencio: false, intencion }
+    if (tarea) {
+        // Lo último es de Ali (nadie le escribió): la API necesita terminar en
+        // un turno del usuario, que acá es el aviso interno de la tarea.
+        const aviso: Anthropic.TextBlockParam = { type: 'text', text: avisoInterno(tarea) }
+        const ultimo = mensajes[mensajes.length - 1]
+        if (ultimo.role === 'user') (ultimo.content as Anthropic.ContentBlockParam[]).push(aviso)
+        else mensajes.push({ role: 'user', content: [aviso] })
+    }
 
     let final = await correrModelo({
         system,
@@ -537,6 +667,26 @@ export async function conversarRedes(
     // y avisaba al grupo "Ali no pudo responder después de 2 intentos".
     const quiereCallar = Boolean(final && SIN_RESPUESTA.test(final))
     if (final) final = final.replace(/\[SIN_RESPUESTA\]/gi, '').trim()
+    if (tarea) {
+        // En una tarea, callar es válido (la conversación ya terminó): no hay
+        // despedida de reemplazo, el CRM simplemente no manda nada.
+        if (quiereCallar || !final) {
+            return { burbujas: [], contacto: ctx.contacto ?? null, derivacion: null, visita: null, documentos: [], publica: null, silencio: true, intencion: null }
+        }
+        const correo = TAREAS_CORREO.includes(tarea)
+        const { asunto, cuerpo } = tarea === 'primer_correo' ? separarAsunto(final) : { asunto: null, cuerpo: final }
+        return {
+            silencio: false,
+            intencion: null,
+            asunto,
+            burbujas: correo ? [cuerpoDeCorreo(cuerpo)] : burbujasRedes(cuerpo),
+            contacto: ctx.contacto ?? null,
+            derivacion: null,
+            visita: null,
+            documentos: correo ? (ctx.documentos ?? []) : [],
+            publica: null,
+        }
+    }
     if (!final && ctx.derivacion) final = 'Ya le avisé a un asesor y te responde por este mismo chat a la brevedad 🙌'
     const ultimoCliente = [...entrada.mensajes].reverse().find(m => m.de === 'cliente')
     const esCierre = intencion
