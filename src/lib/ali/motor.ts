@@ -542,7 +542,12 @@ export async function correrModelo(p: {
                 mensajes.push({ role: 'assistant', content: respuesta.content.length ? respuesta.content : [{ type: 'text', text: texto }] })
                 mensajes.push({
                     role: 'user',
-                    content: `[Revisión interna antes de enviar, no es un mensaje del cliente] Tu respuesta tiene que corregirse.\n${partes.join('\n')}\nEscribe de nuevo tu respuesta completa para el cliente, ${precio.length ? 'con lo que falta, sin párrafos' : 'con los mismos datos, más breve y ordenada'}, siguiendo "Cómo se ven tus mensajes": las listas con ✅ se mantienen. No menciones esta revisión.`,
+                    // En correo la respuesta sigue siendo un correo completo (01-12-2026:
+                    // la versión de chat dejaba un fragmento tuteando y con emojis).
+                    content:
+                        p.canal === 'correo'
+                            ? `[Revisión interna antes de enviar, no es un mensaje del cliente] Tu correo tiene que corregirse.\n${partes.join('\n')}\nEscribe de nuevo el correo COMPLETO (si tenía una línea "Asunto:", va igual al principio), con lo que falta: saludo, de usted, párrafos cortos, sin emojis salvo los ✅ de las listas, y "Quedo atento a cualquier consulta." al final. No menciones esta revisión.`
+                            : `[Revisión interna antes de enviar, no es un mensaje del cliente] Tu respuesta tiene que corregirse.\n${partes.join('\n')}\nEscribe de nuevo tu respuesta completa para el cliente, ${precio.length ? 'con lo que falta, sin párrafos' : 'con los mismos datos, más breve y ordenada'}, siguiendo "Cómo se ven tus mensajes": las listas con ✅ se mantienen. No menciones esta revisión.`,
                 })
                 continue
             }

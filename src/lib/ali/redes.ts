@@ -233,6 +233,8 @@ ${CUANDO_CALLAR}`
         case 'primer_correo':
             return `# Tarea: primer correo
 La conversación de arriba es el chat de ${red}, donde la persona te dio su correo. Escríbele ahora el primer correo desde bienesraices@aliminspa.cl.
+- Orden obligatorio: PRIMERO llama a enviar_documento con la guía de su proyecto, sin escribir nada todavía. Cuando tengas el resultado, escribe el correo COMPLETO en esa última respuesta (asunto y cuerpo enteros): solo se envía lo que escribas al final.
+- Es un correo, no un chat: trato de usted, sin emojis y sin preguntas de chat como "¿Qué más te gustaría saber?".
 - La primera línea es el asunto, así: "Asunto: Información de Lomas del Mar" (corto, con el proyecto que le interesa; si no está claro, "Asunto: Información de nuestros terrenos en El Tabo"). Después una línea en blanco y el cuerpo.
 - Después del saludo, preséntate y di por qué le escribes: "Le escribe Ali, del equipo de Alimin. Le escribo por lo que conversamos por ${red}."
 - Dale por escrito la información del proyecto que le interesa (si no está claro, los dos): el precio completo (contado; pie, cuotas y total con crédito), lo que viene con el terreno y la ubicación. Si en el chat quedó una pregunta sin responder, respóndela aquí.
