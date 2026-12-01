@@ -2169,6 +2169,70 @@
         "terreno plano",
         "planos? y limpio"
       ]
+    },
+    {
+      "nombre": "Messenger desde anuncio: \"Si\" a nombre + qué quiere saber → da la información, no \"escríbeme tu duda\"",
+      "origen": "Nayadeth Navarro, Messenger, 30-11-2026",
+      "canal": "facebook",
+      "tipo": "da_datos",
+      "cliente": {
+        "nombre": null
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "hola"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋"
+        },
+        {
+          "de": "ali",
+          "texto": "¿Con quién tengo el gusto? Y cuéntame qué te gustaría saber, si el precio, la ubicación o cómo son los terrenos."
+        },
+        {
+          "de": "cliente",
+          "texto": "Si"
+        }
+      ],
+      "debe": [
+        "Dar la información (precio y lo que viene con el terreno) en vez de devolver la pregunta",
+        "No volver a pedir el nombre"
+      ],
+      "contiene": [
+        "\\$\\s?\\d"
+      ],
+      "no_contiene": [
+        "escr[ií]beme tu duda",
+        "con qui[eé]n tengo el gusto"
+      ]
+    },
+    {
+      "nombre": "Messenger desde anuncio: solo \"hola\" → presentación + información de entrada",
+      "origen": "Nayadeth Navarro, Messenger, 30-11-2026",
+      "canal": "facebook",
+      "publicacion": "Tu terreno en El Tabo, sin banco",
+      "tipo": "saludo",
+      "cliente": {
+        "nombre": null
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "hola"
+        }
+      ],
+      "debe": [
+        "Presentarse como Ali",
+        "Dar la información de entrada (precio y lo que viene con el terreno) sin preguntar qué quiere saber"
+      ],
+      "contiene": [
+        "\\$\\s?\\d"
+      ],
+      "no_contiene": [
+        "qu[eé] te gustar[ií]a saber, si"
+      ]
     }
   ]
 }

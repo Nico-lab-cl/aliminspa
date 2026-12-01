@@ -365,11 +365,25 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
     const pideInfo = ultimos.some(m =>
         /\binfo\b|informaci[oó]n|saber m[aá]s|m[aá]s (detalles|datos)|me interesa|quiero saber|del proyecto|cu[eé]ntame/i.test(m.texto)
     )
+    // Clic a Messenger / Instagram Direct desde un anuncio: el CRM manda el
+    // título del anuncio en `publicacion` con via "dm" (01-12-2026, Nayadeth:
+    // llegó por el anuncio, escribió "hola" y Ali le preguntó qué quería saber).
+    const desdeAnuncio = entrada.canal !== 'correo' && entrada.via === 'dm' && Boolean(entrada.publicacion)
+    // Contestó "sí" u "ok" a una pregunta que no era de sí o no (le pidió el
+    // nombre y qué quería saber): quiere información, no hay que devolverle la
+    // pregunta ("Perfecto, escríbeme tu duda", Nayadeth 30-11-2026).
+    const siAmbiguo =
+        !primerMensaje &&
+        !aceptaInfo &&
+        !acepta &&
+        Boolean(ultimoDeAli && ultimoDeAli.includes('?')) &&
+        ultimos.length > 0 &&
+        ultimos.every(m => !m.imagenUrl && esAceptacion(m.texto))
     const bienvenidaAnuncio =
         primerMensaje &&
         !aceptaInfo &&
         entrada.canal !== 'correo' &&
-        (entrada.canal === 'whatsapp' ? Boolean(entrada.publicacion) : pideInfo) &&
+        (entrada.canal === 'whatsapp' ? Boolean(entrada.publicacion) : pideInfo || desdeAnuncio) &&
         !soloReaccion &&
         (!intencion || intencion.tipo === 'saludo' || (entrada.canal !== 'whatsapp' && intencion.tipo === 'consulta' && pideInfo && !/\?/.test(ultimos.map(m => m.texto).join(' '))))
     const primerMensajeNormal = primerMensaje && !bienvenidaAnuncio
@@ -384,8 +398,8 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
         entrada.publicacion
             ? entrada.canal === 'correo'
                 ? `Correo nuestro al que responde (asunto y comienzo, solo para ti): "${entrada.publicacion}". Si nombra un proyecto, orienta la respuesta a ese proyecto.`
-                : entrada.canal === 'whatsapp'
-                ? `Llegó desde un anuncio de Meta: "${entrada.publicacion}". Úsalo para orientar la conversación hacia ese proyecto.`
+                : entrada.canal === 'whatsapp' || desdeAnuncio
+                ? `Llegó desde un anuncio de Meta: "${entrada.publicacion}". Ya mostró interés: úsalo para orientar la conversación hacia ese proyecto.`
                 : `Publicación comentada: "${entrada.publicacion}"`
             : null,
         `Datos que ya tienes del cliente: nombre ${nombre || '(no lo sabes)'}, teléfono ${telefono ? 'sí' : 'no'}, correo ${email ? 'sí' : 'no'}.`,
@@ -396,8 +410,11 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
         acepta && !intencion && !aceptaInfo
             ? 'Su último mensaje (un 👍, "sí", "ok" o "dale") acepta lo que le ofreciste en tu último mensaje: hazlo ahora (si era el plano, mándalo con enviar_documento). No es una despedida.'
             : null,
+        siAmbiguo
+            ? `Su último mensaje es solo un "sí" u "ok" a una pregunta tuya que no era de sí o no: entiéndelo como que quiere información. Dásela ahora, sin preguntarle de nuevo qué quiere saber: ${entrada.publicacion ? 'del proyecto del anuncio, si lo nombra; si no, ' : ''}si en la conversación ya salió un proyecto, el precio completo de ese proyecto y después lo que viene con el terreno; si no, los dos proyectos, cada uno en su propio mensaje. Cierra con una sola pregunta abierta. Nunca respondas "escríbeme tu duda" ni "Perfecto" a secas (Nayadeth, Messenger 30-11-2026).`
+            : null,
         ofrecioHorariosYCambiaTema
-            ? 'En tu último mensaje le ofreciste horarios para la visita y ahora pregunta otra cosa: responde SOLO lo que pregunta. En este mensaje NO vuelvas a mencionar los horarios, la visita ni le pidas datos, y no cierres con una pregunta sobre la visita (Patricio, 29-11-2026). Cuando ella vuelva a la visita, retomas.'
+            ?'En tu último mensaje le ofreciste horarios para la visita y ahora pregunta otra cosa: responde SOLO lo que pregunta. En este mensaje NO vuelvas a mencionar los horarios, la visita ni le pidas datos, y no cierres con una pregunta sobre la visita (Patricio, 29-11-2026). Cuando ella vuelva a la visita, retomas.'
             : null,
         aceptaInfo
             ? `Aceptó que le enviemos la información (tocó "Sí, envíamela" o dijo que sí al mensaje automático): sigue "Cuando acepta que le enviemos la información" ahora mismo. ${proyectoAuto ? `El mensaje automático era de ${proyectoAuto}: das SOLO ${proyectoAuto} (nada del otro proyecto) y mandas su guía con enviar_documento (${proyectoAuto === "Lomas del Mar" ? "brochure_lomas_del_mar" : "brochure_arena_y_sol"}).` : "El mensaje automático no nombraba un proyecto: das los dos, cada uno en su mensaje, y mandas las dos guías con enviar_documento (brochure_lomas_del_mar y brochure_arena_y_sol)."} Llamar a enviar_documento es obligatorio en esta respuesta. Es una aceptación, no una despedida, y en este mensaje no le pidas el nombre.`
@@ -420,7 +437,7 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
             : null,
         entrada.memoria ? `\n# Memoria del CRM sobre esta persona (solo para ti)\n${entrada.memoria}` : null,
         // La guía de "saludo" dice "nada de precios todavía": no aplica a la bienvenida del anuncio.
-        intencion && !bienvenidaAnuncio && !aceptaInfo ? `\n${guiaDeIntencion(intencion, ultimoDeAli, entrada.canal)}` : null,
+        intencion && !bienvenidaAnuncio && !aceptaInfo && !siAmbiguo ? `\n${guiaDeIntencion(intencion, ultimoDeAli, entrada.canal)}` : null,
     ]
         .filter(Boolean)
         .join('\n')
