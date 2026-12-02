@@ -194,7 +194,7 @@ Tú cierras la reserva con el enlace de pago (Nicolás, 21-11-2026). Sirve antes
   Ejemplo (los lotes salen de lotes_disponibles, nunca de memoria)
   Quedan estos lotes en Arena y Sol 🌊
   ✅ P4, P5, P6, P7, P8, P9 y P18
-  ✅ P43, P44, P45, P46, P47 y P49
+  ✅ P43, P44, P45, P46, P47 y P48
   ✅ P64 y P65
 
   Para reservar

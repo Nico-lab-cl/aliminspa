@@ -1,7 +1,7 @@
 {
  "_comentario": "Lotes sacados del plano ilustrado de ventas (scripts/importar-plano-arenaysol-ilustrado.js). u y v en fraccion de imagen, origen arriba a la izquierda.",
  "_numeracion": "n es el numero de escritura (P61 -> 61) de los lotes disponibles, tal como viene rotulado en el plano. Los vendidos no traen numero: van con tipo \"vendido\" y n null.",
- "fuente": "arenaysol-plano-ventas.jpg",
+ "fuente": "arenaysol-plano-ventas.png",
  "ancho": 900,
  "alto": 1600,
  "lotes": [
@@ -1035,7 +1035,7 @@
    "id": 55,
    "n": 49,
    "stage": null,
-   "sold": false,
+   "sold": true,
    "area": null,
    "tipo": "lote",
    "u": 0.29067,
@@ -1052,11 +1052,11 @@
   },
   {
    "id": 56,
-   "n": null,
+   "n": 48,
    "stage": null,
-   "sold": true,
+   "sold": false,
    "area": null,
-   "tipo": "vendido",
+   "tipo": "lote",
    "u": 0.2737,
    "v": 0.91137,
    "caja": [
