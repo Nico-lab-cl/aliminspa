@@ -267,7 +267,6 @@ export default function VentaTerrenosClient({ variante }: { variante?: VarianteL
     return (
         <div id="venta-terrenos" style={s("font-family:'Roboto',sans-serif;background:#0e1a24;color:#fff;overflow-x:hidden")}>
             <MetaTrackPageView eventName="ViewContent" customData={{ content_name: 'Venta de Terrenos Litoral Central', content_category: 'Real Estate' }} />
-            <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
             <style dangerouslySetInnerHTML={{ __html: CSS }} />
 
             {/* ===================== HEADER ===================== */}

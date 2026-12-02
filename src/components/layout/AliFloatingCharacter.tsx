@@ -12,11 +12,6 @@ import styles from './AliFloatingCharacter.module.css';
 // Dynamic import of Spline to prevent SSR window/WebGL issues
 const Spline = dynamic(() => import('@splinetool/react-spline'), {
   ssr: false,
-  loading: () => (
-    <div className={styles.avatarFallback}>
-      🤖
-    </div>
-  ),
 });
 
 const ADVISORS = [
@@ -108,19 +103,15 @@ export default function AliFloatingCharacter({
     return () => clearTimeout(timer);
   }, [enMapa, enPortada]);
 
-  // Defer the heavy 3D scene until the page has settled, so it never
-  // competes with initial/critical page rendering on any route.
-  useEffect(() => {
-    if (enPortada) return;
-    const load = () => setShouldLoadScene(true);
-    const idle = (window as any).requestIdleCallback
-      ? (window as any).requestIdleCallback(load, { timeout: 2500 })
-      : setTimeout(load, 1500);
-    return () => {
-      if ((window as any).cancelIdleCallback) (window as any).cancelIdleCallback(idle);
-      else clearTimeout(idle);
-    };
-  }, [enPortada]);
+  /* Ali se ve como imagen (≈20 KB). La escena 3D (≈4 MB entre el motor de
+     Spline y la escena) se carga solo en computador, cuando la persona pasa
+     el mouse por encima: antes se bajaba en todas las páginas y en todos los
+     equipos, y era lo más pesado del sitio. En el celular no se carga. */
+  const pedirEscena3D = () => {
+    if (shouldLoadScene) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    setShouldLoadScene(true);
+  };
 
   // Cuando el visitante sale por un enlace, la navegación ya mueve el
   // historial: no hay que consumir además la entrada del modal.
@@ -336,12 +327,23 @@ export default function AliFloatingCharacter({
       <div
         className={styles.characterBox}
         onClick={handleCharacterClick}
+        onPointerEnter={pedirEscena3D}
         title="Hablar con Ali"
         role="button"
         tabIndex={0}
       >
-        <div className={styles.splineCanvasContainer}>
-          {shouldLoadScene ? (
+        {/* eslint-disable-next-line @next/next/no-img-element -- archivo chico ya optimizado */}
+        <img
+          src="/images/ali-personaje.webp"
+          alt=""
+          aria-hidden="true"
+          width={249}
+          height={300}
+          decoding="async"
+          className={`${styles.aliImagen} ${splineLoaded ? styles.aliImagenOculta : ''}`}
+        />
+        {shouldLoadScene && (
+          <div className={styles.splineCanvasContainer}>
             <Spline
               scene="https://prod.spline.design/0Qi8WYg90phYDOHs/scene.splinecode"
               style={{ width: '100%', height: '100%', pointerEvents: 'none' }}
@@ -355,10 +357,8 @@ export default function AliFloatingCharacter({
                 setSplineLoaded(true);
               }}
             />
-          ) : (
-            <div className={styles.avatarFallback}>🌿</div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

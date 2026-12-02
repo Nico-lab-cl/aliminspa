@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import Link from 'next/link'
 import { getImageProps } from 'next/image'
 import { SITE } from '@/lib/constants'
@@ -13,15 +13,13 @@ import styles from './Hero.module.css'
 //   - Celular: 1080 × 2400 px (9:20 vertical)    → HERO_BG_MOVIL
 // Lo importante de la foto debe ir al centro; el tercio inferior queda bajo
 // el degradado y, en PC, el lado derecho queda tapado por el formulario.
-// Las imágenes son el primer cuadro de cada video: se ven al instante y quedan
-// de respaldo si el video no carga o el usuario prefiere menos movimiento.
+// Las imágenes son el primer cuadro del video de fondo que diseñó Christian
+// (hero-pc.mp4 / hero-movil.mp4). Esos videos nunca llegaron al repositorio
+// (.gitignore ignora *.mp4) y daban 404 en cada visita, así que se sacó la
+// etiqueta <video>: la portada ya se veía solo con estas imágenes. Si vuelven
+// los archivos, agregarlos con `git add -f` y cargarlos con VideoDiferido.
 const HERO_BG_PC = '/assets/homepage-v2/hero-pc-poster.webp'
 const HERO_BG_MOVIL = '/assets/homepage-v2/hero-movil-poster.webp'
-// Video de fondo (H.264, sin audio, 12 s en loop; el final se funde con el
-// inicio para que no se note el salto). Fuente 2K. PC: 1920×1080. Celular/tablet:
-// recorte central 1080×1440.
-const HERO_VIDEO_PC = '/assets/homepage-v2/hero-pc.mp4'
-const HERO_VIDEO_MOVIL = '/assets/homepage-v2/hero-movil.mp4'
 // Coincide con el breakpoint donde el formulario pasa debajo del texto.
 const HERO_BG_MEDIA_PC = '(min-width: 1025px)'
 
@@ -36,19 +34,6 @@ export default function Hero() {
         props: { srcSet: heroBgPcSrcSet },
     } = getImageProps({ ...heroBgCommon, src: HERO_BG_PC })
     const { props: heroBgMovilProps } = getImageProps({ ...heroBgCommon, src: HERO_BG_MOVIL })
-
-    const videoRef = useRef<HTMLVideoElement>(null)
-
-    useEffect(() => {
-        // React no siempre deja el atributo `muted` en el HTML; sin él, iOS no
-        // reproduce el video automáticamente.
-        const video = videoRef.current
-        if (!video) return
-        video.muted = true
-        video.play().catch(() => {
-            // Autoplay bloqueado (ahorro de batería/datos): queda la imagen.
-        })
-    }, [])
 
     useEffect(() => {
         const header = document.querySelector('header')
@@ -78,20 +63,6 @@ export default function Hero() {
                         style={{ ...heroBgMovilProps.style, objectPosition: 'center 40%' }}
                     />
                 </picture>
-                <video
-                    ref={videoRef}
-                    className={styles.bgVideo}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    preload="auto"
-                    aria-hidden="true"
-                    tabIndex={-1}
-                >
-                    <source src={HERO_VIDEO_PC} type="video/mp4" media={HERO_BG_MEDIA_PC} />
-                    <source src={HERO_VIDEO_MOVIL} type="video/mp4" />
-                </video>
                 <div className={styles.overlay} />
             </div>
 

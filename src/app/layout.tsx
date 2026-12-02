@@ -86,6 +86,10 @@ export default function RootLayout({
     <html lang="es-CL">
       <head>
         <meta name="theme-color" content="#FFFFFF" />
+        {/* Las dos fuentes del texto: se piden junto con el HTML en vez de
+            esperar a que el CSS las descubra. Ver @font-face en globals.css. */}
+        <link rel="preload" href="/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <RealEstateAgentSchema />
         <LocalBusinessSchema />
       </head>

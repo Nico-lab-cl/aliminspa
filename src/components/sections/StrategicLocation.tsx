@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import LocationMap from './LocationMap'
 import styles from './StrategicLocation.module.css'
 
@@ -5,10 +6,14 @@ export default function StrategicLocation() {
     return (
         <section className={styles.section} id="ubicacion">
             <div className={styles.bgWrapper}>
-                <img
-                    src="https://images.pexels.com/photos/34671903/pexels-photo-34671903.jpeg?auto=compress&cs=tinysrgb&w=2400"
+                {/* Antes, foto de Pexels a 2400 px (~650 KB) bajada al abrir la
+                    portada. Ver HomeContactForm. */}
+                <Image
+                    src="/assets/homepage-v2/costa-ubicacion.webp"
                     alt="Costa del Litoral Central de Chile"
                     className={styles.bgImage}
+                    fill
+                    sizes="100vw"
                 />
             </div>
             <div className={styles.overlay} />

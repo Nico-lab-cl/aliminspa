@@ -146,7 +146,7 @@ export default function TerrenosBaratosLanding({ variante }: { variante?: Varian
                     blancas de precio, que son lo que tiene que leerse primero. */}
                 <div className={styles.preciosBgWrapper}>
                     <img
-                        src="https://images.pexels.com/photos/7573616/pexels-photo-7573616.jpeg?auto=compress&cs=tinysrgb&w=1400"
+                        src="/assets/homepage-v2/precios-fondo.webp"
                         alt=""
                         aria-hidden="true"
                         className={styles.preciosBgImage}
@@ -426,7 +426,7 @@ export default function TerrenosBaratosLanding({ variante }: { variante?: Varian
             <section className={styles.formSection} id="cotizar">
                 <div className={styles.formBgWrapper}>
                     <img
-                        src="https://images.pexels.com/photos/34671904/pexels-photo-34671904.jpeg?auto=compress&cs=tinysrgb&w=2400"
+                        src="/assets/homepage-v2/costa-formulario-1600.webp"
                         alt="Costa del Litoral Central de Chile"
                         className={styles.formBgImage}
                         loading="lazy"
