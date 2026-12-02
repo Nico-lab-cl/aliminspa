@@ -8,7 +8,7 @@
 
 .intro {
     text-align: center;
-    margin-bottom: 4rem;
+    margin-bottom: 3rem;
 }
 
 .titleContainer {
@@ -20,120 +20,254 @@
 
 .titleLine {
     height: 2px;
-    background-color: var(--verde-lima);
-    width: 60px; /* Adjust as needed */
+    background: linear-gradient(90deg, var(--verde-lima), var(--verde-solido));
+    width: 60px;
 }
 
+/* Misma tipografía de los títulos de la página de inicio. */
 .title {
-    font-size: 2.5rem;
-    font-weight: 300;
-    font-family: var(--font);
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    line-height: 1.2;
     color: var(--sec-text);
+    margin: 0;
 }
 
 .grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 2rem;
+    gap: 24px;
     max-width: 1200px;
     margin: 0 auto;
 }
 
 .card {
-    border: var(--borde-tarjeta);
-    background: #ffffff;
-    border-radius: 24px;
-    padding: 2rem 1.5rem;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
-    height: 100%;
-}
-
-.projectTitle {
-    font-family: "Times New Roman", Times, serif;
-    font-size: 2.8rem;
-    font-style: italic;
-    font-weight: 500;
-    margin-bottom: 1.5rem;
-    color: var(--sec-text);
-    min-height: 7.2rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.imageWrapper {
-    width: 100%;
-    position: relative;
+    background: #fff;
+    border: var(--borde-tarjeta);
+    border-radius: 22px;
     overflow: hidden;
-    aspect-ratio: 1 / 1;
-    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(50, 83, 102, 0.08);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+@media (hover: hover) {
+    .card:hover {
+        border-color: var(--borde-tarjeta-hover);
+        box-shadow: 0 16px 40px rgba(50, 83, 102, 0.14);
+        transform: translateY(-4px);
+    }
+
+    .card:hover .image {
+        transform: scale(1.04);
+    }
+}
+
+/* Foto 4:5 (1080×1350), recortada para llenar el cuadro. */
+.imageWrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: #1c2831;
 }
 
 .image {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    transition: transform 0.4s ease;
+    object-fit: cover;
+    transition: transform 0.5s ease;
 }
 
-.card:hover .image {
-    transform: scale(1.02);
+/* Mientras un proyecto no tenga foto nueva, su flyer se ve completo. */
+.imageFlyer .image {
+    object-fit: contain;
+}
+
+.statusBadge {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    background: rgba(118, 216, 69, 0.92);
+    backdrop-filter: blur(6px);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.72rem;
+    color: #fff;
+    letter-spacing: 0.02em;
+}
+
+.cardVendido .statusBadge {
+    background: rgba(28, 40, 49, 0.85);
+}
+
+.cardBody {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 22px 22px 24px;
+}
+
+.projectTitle {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.6rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--sec-text);
+    margin: 0 0 4px;
 }
 
 .subtitle {
-    font-size: 1.4rem;
+    font-family: var(--font-heading);
     font-weight: 700;
-    font-style: italic;
-    margin-bottom: 0.5rem;
+    font-size: 1rem;
     color: var(--verde-solido);
-    min-height: 2.2rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    margin: 0 0 8px;
 }
 
 .lotInfo {
-    font-size: 1.05rem;
-    margin-bottom: 1.5rem;
-    color: var(--sec-text);
-    min-height: 1.5rem;
+    font-family: var(--font);
+    font-size: 0.9rem;
+    color: var(--sec-text-muted);
+    margin: 0 0 14px;
+    /* Una sola línea, para que los iconos queden alineados entre tarjetas. */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Características: iconos en una línea, cada uno en un círculo verde con el
+   trazo blanco y el texto pequeño debajo. Saltan al pasar el cursor. */
+.features {
+    list-style: none;
+    margin: 4px 0 18px;
+    padding: 14px 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    border-top: 1px solid rgba(50, 83, 102, 0.1);
+    border-bottom: 1px solid rgba(50, 83, 102, 0.1);
+}
+
+.feature {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    cursor: default;
+}
+
+.featureIcon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
+    background: linear-gradient(135deg, var(--verde-lima), var(--verde-solido));
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(75, 166, 70, 0.3);
+    transition: box-shadow 0.3s ease;
+}
+
+.featureIcon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.featureText {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.66rem;
+    line-height: 1.25;
+    color: var(--sec-text);
+}
+
+@media (hover: hover) {
+    .feature:hover .featureIcon {
+        animation: iconoBrinca 0.6s ease;
+        box-shadow: 0 8px 18px rgba(75, 166, 70, 0.45);
+    }
+}
+
+/* En celular el salto se ve al tocar el icono. */
+.feature:active .featureIcon {
+    animation: iconoBrinca 0.6s ease;
+}
+
+@keyframes iconoBrinca {
+    0%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-9px); }
+    50% { transform: translateY(0); }
+    70% { transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .feature:hover .featureIcon,
+    .feature:active .featureIcon {
+        animation: none;
+    }
+}
+
+.precios {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.precios > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #f4f6fc;
+}
+
+.precioLabel {
+    font-family: var(--font);
+    font-size: 0.7rem;
+    color: var(--sec-text-muted);
+}
+
+.precioValor {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--sec-text);
 }
 
 .description {
-    font-size: 0.95rem;
+    font-family: var(--font);
+    font-size: 0.88rem;
     line-height: 1.6;
     color: var(--sec-text-muted);
-    margin-bottom: 2rem;
-    max-width: 90%;
-    min-height: 6rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    margin: 0 0 20px;
 }
 
 .buttonContainer {
-    margin-top: auto; /* Push to bottom */
+    margin-top: auto;
 }
 
 .btnAction {
-    background: linear-gradient(135deg, var(--verde-lima), var(--verde-solido));
-    color: #fff;
-    padding: 0.8rem 1.8rem;
-    border-radius: var(--radius-full);
-    font-size: 1.05rem;
-    font-weight: 700;
-    display: inline-flex;
+    display: flex;
+    justify-content: center;
     align-items: center;
     gap: 0.5rem;
-    transition: all 0.3s ease;
+    width: 100%;
+    background: linear-gradient(135deg, var(--verde-lima), var(--verde-solido));
+    color: #fff;
+    padding: 0.85rem 1.5rem;
+    border-radius: var(--radius-full);
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
 }
 
 .btnAction:hover {
@@ -141,36 +275,98 @@
     transform: translateY(-2px);
 }
 
-/* responsive */
+.deslizaHint {
+    display: none;
+}
+
+/* Tablet y celular: carrusel manual (sin movimiento automático). Se desliza con
+   el dedo y deja ver parte de la siguiente tarjeta. */
 @media (max-width: 1024px) {
     .grid {
-        grid-template-columns: repeat(2, 1fr);
+        display: flex;
+        gap: 16px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding: 0 1.5rem;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        margin: 0 -1.5rem;
+        padding: 4px 1.5rem 12px;
+        scrollbar-width: none;
+    }
+
+    .grid::-webkit-scrollbar {
+        display: none;
+    }
+
+    .card {
+        flex: 0 0 46%;
+        scroll-snap-align: start;
+    }
+
+    .deslizaHint {
+        display: block;
+        margin: 10px 0 0;
+        text-align: center;
+        font-family: var(--font-heading);
+        font-weight: 600;
+        font-size: 0.75rem;
+        letter-spacing: 0.04em;
+        color: var(--sec-text-muted);
     }
 }
+
 @media (max-width: 768px) {
-    .grid {
-        grid-template-columns: 1fr;
-        gap: 4rem;
+    /* Espacio al final para que Ali (abajo a la derecha) no tape los botones. */
+    .page {
+        padding-top: calc(var(--navbar-height) + 2rem);
+        padding-bottom: 120px;
     }
-    
-    .title {
-        font-size: 2rem;
+
+    .intro {
+        margin-bottom: 2rem;
     }
-    
+
+    .titleContainer {
+        gap: 0.9rem;
+    }
+
     .titleLine {
         width: 30px;
     }
-    
-    .projectTitle {
-        font-size: 2.2rem;
-        min-height: auto;
+
+    .grid {
+        margin: 0 -1rem;
+        padding: 4px 1rem 12px;
+        scroll-padding: 0 1rem;
+        gap: 14px;
     }
 
-    .subtitle, .lotInfo, .description {
-        min-height: auto;
+    .cardBody {
+        padding: 18px 18px 20px;
+    }
+
+    .projectTitle {
+        font-size: 1.45rem;
+    }
+
+    .lotInfo {
+        font-size: 0.8rem;
+        letter-spacing: -0.01em;
     }
 }
 
-.card:hover {
-    border-color: var(--borde-tarjeta-hover);
+/* Celular: una tarjeta casi completa y el borde de la siguiente. */
+@media (max-width: 600px) {
+    .card {
+        flex-basis: 84%;
+    }
+}
+
+/* Escritorio angosto (3 columnas apretadas): texto del tamaño un poco menor
+   para que siga cabiendo en una línea. */
+@media (min-width: 1025px) and (max-width: 1240px) {
+    .lotInfo {
+        font-size: 0.8rem;
+    }
 }
