@@ -44,6 +44,51 @@ type TrackingWindow = {
   AliminCRM?: { identify: (contact: Record<string, string>) => Promise<unknown> }
 }
 
+// Lugares cercanos: misma foto, textos y alt que antes; al tocar la tarjeta gira
+// y muestra qué encontrará el cliente (igual que en la página de inicio).
+const LUGARES = [
+  { img: '/assets/minipie/pasted-1782761706285-0.webp', alt: 'Playa El Tabo', min: '5 min', cat: 'Playa', titulo: 'El Tabo',
+    desc: 'Playa icónica del litoral con arena extensa y aguas del Pacífico',
+    info: ['Playa extensa de arena y costanera para caminar', 'Supermercados, comercio y restaurantes', 'Consultorio, bancos y bencineras', 'Centro del pueblo y feria'] },
+  { img: '/assets/minipie/pasted-1782761902415-0.webp', alt: 'Quebrada de Córdova', min: '8 min', cat: 'Naturaleza', titulo: 'Quebrada de Córdova',
+    desc: 'Paisaje natural único donde el río se une al océano Pacífico',
+    info: ['Santuario de la naturaleza con senderos', 'Bosque nativo y un estero que llega al mar', 'Avistamiento de aves', 'Ideal para caminatas y fotografía'] },
+  { img: '/assets/minipie/pasted-1782761935471-0.webp', alt: 'Isla Negra — Casa de Pablo Neruda', min: '12 min', cat: 'Cultura · Patrimonio', titulo: 'Isla Negra',
+    desc: 'La Casa Museo de Pablo Neruda, Monumento Histórico Nacional',
+    info: ['Casa Museo Pablo Neruda, Monumento Histórico Nacional', 'Feria de artesanía', 'Playa de roca para caminar al atardecer', 'Cafés y restaurantes'] },
+  { img: '/assets/minipie/pasted-1782761947129-0.webp', alt: 'Algarrobo — San Alfonso del Mar y su gran laguna cristalina', min: '20 min', cat: 'Turismo · Recreación', titulo: 'Algarrobo',
+    desc: 'San Alfonso del Mar y su gran laguna cristalina · Playas exclusivas del Litoral',
+    info: ['Playas y deportes náuticos', 'San Alfonso del Mar y su gran laguna cristalina', 'Islote Pájaros Niños, con pingüinos de Humboldt', 'Restaurantes y vida de verano'] },
+]
+
+// Cintillo bajo la portada: datos de ubicación del proyecto con su icono.
+const UBICACION = [
+  { titulo: 'El Tabo · Región de Valparaíso', sub: 'Litoral Central, Chile', icono: <><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></> },
+  { titulo: '1 hora desde Santiago', sub: 'Autopista del Sol · Ruta 78', icono: <><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4l3 3"></path></> },
+  { titulo: '10 min a playa El Tabo', sub: 'Cartagena · El Quisco · Algarrobo', icono: <><path d="M3 17l4-8 4 5 3-3 4 6"></path></> },
+  { titulo: '4 años de experiencia', sub: 'Proyectos inmobiliarios en Chile', icono: <><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path></> },
+  { titulo: 'Sector de alta plusvalía', sub: 'Mayor valorización costera de Chile', icono: <><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></> },
+]
+
+// Características de las tarjetas de terreno: icono blanco en círculo verde y texto pequeño debajo.
+const TERRENO_CARACT: { texto: string; icono: React.ReactNode }[] = [
+  { texto: 'Rol propio', icono: <><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h4" /></> },
+  { texto: 'Agua cert.', icono: <path d="M12 3.5c3.5 4.2 6 7.4 6 10.5a6 6 0 0 1-12 0c0-3.1 2.5-6.3 6-10.5z" /> },
+  { texto: 'Luz eléctrica', icono: <path d="M13 2.5L4.5 13.5H12l-1 8 8.5-11H12z" /> },
+  { texto: 'Portón auto.', icono: <><path d="M3 21V8l9-4.5L21 8v13" /><path d="M7 21v-9h10v9M10 12v9M14 12v9" /></> },
+]
+
+// Galería bajo los terrenos: cada foto muestra una frase corta al quedar a la vista.
+const GALERIA = [
+  { img: '/assets/minipie/galeria/lomas-1.webp', alt: 'Vista aérea del bosque y la bahía del Litoral Central', frase: 'Despertar con el mar a pocos minutos.' },
+  { img: '/assets/minipie/galeria/lomas-2.webp', alt: 'Bosque de Lomas del Mar con el océano de fondo', frase: 'El horizonte que siempre soñaste, cerca de tu terreno.' },
+  { img: '/assets/minipie/galeria/lomas-3.webp', alt: 'Sendero entre eucaliptos en Lomas del Mar', frase: 'Un camino propio hacia una vida más tranquila.' },
+  { img: '/assets/minipie/galeria/lomas-4.webp', alt: 'Vista aérea del sector con casas y la carretera', frase: 'Un sector que ya está creciendo.' },
+  { img: '/assets/minipie/galeria/lomas-5.webp', alt: 'Carretera junto al bosque con el mar al fondo', frase: 'A un paso de la playa, lejos del ruido.' },
+  { img: '/assets/minipie/galeria/lomas-6.webp', alt: 'Terreno con pasto y eucaliptos bajo el cielo azul', frase: 'Aquí puede empezar tu casa en la costa.' },
+  { img: '/assets/minipie/galeria/lomas-7.webp', alt: 'Vista aérea de Lomas del Mar junto a la carretera', frase: 'Tu terreno, tu rol propio, tu lugar junto al mar.' },
+]
+
 export default function LomasDelMarClient({ variante }: { variante?: VarianteLanding } = {}) {
   // /google/terrenos-en-el-tabo usa esta misma página con otro H1 y otra etiqueta de lead.
   const utmPorDefecto = variante?.utm ?? UTM_CHAT
@@ -64,6 +109,34 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
   const consentimiento = useConsentimiento()
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [showPlan, setShowPlan] = useState(false)
+  // Tarjeta de lugar girada (muestra la información). Solo una a la vez.
+  // Tarjeta de beneficio abierta (se desliza y muestra la ventaja). Una a la vez.
+  const [beneficioAbierto, setBeneficioAbierto] = useState<number | null>(null)
+  const girarBeneficio = (i: number) => setBeneficioAbierto((prev) => (prev === i ? null : i))
+  const [lugarAbierto, setLugarAbierto] = useState<string | null>(null)
+  const girarLugar = (t: string) => setLugarAbierto((prev) => (prev === t ? null : t))
+
+  // La animación del terreno sobre la foto aérea parte cuando la tarjeta se ve en pantalla.
+  useEffect(() => {
+    const fotos = document.querySelectorAll('.lm-aereo')
+    if (!fotos.length) return
+    const io = new IntersectionObserver((entradas) => {
+      entradas.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('lm-aereo-ver'); io.unobserve(e.target) } })
+    }, { threshold: 0.35 })
+    fotos.forEach((f) => io.observe(f))
+    return () => io.disconnect()
+  }, [])
+
+  // Galería: la frase de cada foto aparece cuando la foto queda a la vista.
+  useEffect(() => {
+    const items = document.querySelectorAll('.lm-gal-item')
+    if (!items.length) return
+    const io = new IntersectionObserver((entradas) => {
+      entradas.forEach((e) => e.target.classList.toggle('lm-gal-ver', e.isIntersecting))
+    }, { threshold: 0.6 })
+    items.forEach((it) => io.observe(it))
+    return () => io.disconnect()
+  }, [])
 
   // Handlers
   // Los inputs usan onInput y los selects onChange, así que el tipo tiene que
@@ -102,15 +175,6 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
       const y = el.getBoundingClientRect().top + window.pageYOffset - 64 - bannerH
       window.scrollTo({ top: y, behavior: 'smooth' })
     }
-  }
-
-  // El hero es un scroll pegajoso de dos paneles: el panel 1 (ubicación) aparece
-  // pasado el 65% del recorrido del sticky-wrap.
-  const irAPanel = (n: 0 | 1) => () => {
-    const wrap = document.getElementById('sticky-wrap')
-    if (!wrap) return
-    const recorrido = wrap.offsetHeight - window.innerHeight
-    window.scrollTo({ top: wrap.offsetTop + (n === 1 ? recorrido * 0.75 : 0), behavior: 'smooth' })
   }
 
   const selectTerreno = (val: string) => () => {
@@ -309,19 +373,20 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
     // vertical en movil, y baja una sola. El poster es el primer frame exacto
     // del video, asi la portada pinta al instante en vez de quedar en negro
     // mientras el video carga.
-    const heroEnMovil = window.matchMedia('(max-width:768px)').matches
+    // Mismo video de portada que la página de inicio (horizontal en PC,
+    // vertical en celular y tablet). El poster es su primer cuadro.
+    const heroEnMovil = window.matchMedia('(max-width:1024px)').matches
     const heroEl = document.getElementById('hero-video') as HTMLVideoElement | null
     if (heroEl) {
       heroEl.poster = heroEnMovil
-        ? '/videos/lomas-del-mar/hero-mobile-poster.webp'
-        : '/videos/lomas-del-mar/hero-desktop-poster.webp'
+        ? '/assets/homepage-v2/hero-movil-poster.webp'
+        : '/assets/homepage-v2/hero-pc-poster.webp'
     }
-    // El video del hero (5,7 MB en celular) se pide cuando la página terminó
-    // de cargar: antes competía con el formulario y las imágenes, y la página
-    // completa pesaba 16 MB en PageSpeed. Mientras tanto se ve el poster.
+    // El video se pide cuando la página terminó de cargar, para no competir
+    // con el formulario. Mientras tanto se ve el poster.
     const cargarHero = () => setupVideo(
       'hero-video',
-      heroEnMovil ? '/videos/lomas-del-mar/hero-mobile.mp4' : '/videos/lomas-del-mar/hero-desktop.mp4',
+      heroEnMovil ? '/assets/homepage-v2/hero-movil.mp4' : '/assets/homepage-v2/hero-pc.mp4',
       true
     )
     if (document.readyState === 'complete') cargarHero()
@@ -337,106 +402,11 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
       }, { rootMargin: '600px 0px' })
       io.observe(el)
     }
-    const cargarUbicacion = () => {
-      window.removeEventListener('scroll', cargarUbicacion)
-      setupVideo('location-video', '/assets/minipie/1-ff5c0f74.mp4', true)
-      setupVideo('terrain-video',  '/assets/minipie/1-ff5c0f74.mp4', true)
-    }
-    window.addEventListener('scroll', cargarUbicacion, { passive: true })
-    cuandoCerca('urbano-video', () => setupVideo('urbano-video', '/assets/minipie/Rural_terrain_transforming_into_..._202606290523.mp4', true))
-
-    // ── Scrollytelling sticky ──
-    const wrap        = document.getElementById('sticky-wrap')
-    const panelHero   = document.getElementById('panel-hero')
-    const panelUbic   = document.getElementById('panel-ubicacion')
-    const overlayHero = document.getElementById('overlay-hero')
-    const overlayLoc  = document.getElementById('overlay-loc')
-    const heroVid     = document.getElementById('hero-video') as HTMLVideoElement
-    const locVid      = document.getElementById('location-video') as HTMLVideoElement
-    const terrainVid  = document.getElementById('terrain-video') as HTMLVideoElement
-    const dot0        = document.getElementById('dot-0')
-    const dot1        = document.getElementById('dot-1')
-    const label0      = document.getElementById('label-0')
-    const label1      = document.getElementById('label-1')
-    const progressBar = document.getElementById('progress-bar')
-    const scrollHint  = document.getElementById('scroll-hint')
-
-    let locPlaying = false
-
-    const onScroll = () => {
-      if (!wrap) return
-      const scrolled = window.pageYOffset
-      const wrapTop  = wrap.offsetTop
-      const wrapH    = wrap.offsetHeight - window.innerHeight
-      const p        = wrapH > 0 ? Math.max(0, Math.min(1, (scrolled - wrapTop) / wrapH)) : 0
-
-      // Crossfade zone: 0.35 → 0.65
-      const fade = Math.max(0, Math.min(1, (p - 0.35) / 0.3))
-
-      // ── Progress bar ──
-      if (progressBar) progressBar.style.width = `${Math.round(p * 100)}%`
-
-      // ── Videos ──
-      if (heroVid) heroVid.style.opacity = String(1 - fade)
-      if (locVid)  locVid.style.opacity  = String(fade)
-
-      // ── Overlays ──
-      if (overlayHero) overlayHero.style.opacity = String(1 - fade)
-      if (overlayLoc)  overlayLoc.style.opacity  = String(fade)
-
-      // ── Panels: slide + fade ──
-      if (panelHero) {
-        panelHero.style.opacity      = String(1 - fade)
-        panelHero.style.transform    = `translateY(${-fade * 28}px)`
-        panelHero.style.pointerEvents = fade > 0.5 ? 'none' : 'auto'
-      }
-      if (panelUbic) {
-        panelUbic.style.opacity      = String(fade)
-        panelUbic.style.transform    = `translateY(${(1 - fade) * 28}px)`
-        panelUbic.style.pointerEvents = fade > 0.5 ? 'auto' : 'none'
-      }
-
-      // ── Location video: play/pause ──
-      if (fade > 0.05 && !locPlaying) {
-        locPlaying = true
-        locVid && locVid.play().catch(() => {})
-        terrainVid && terrainVid.play().catch(() => {})
-      }
-      if (fade < 0.02 && locPlaying) {
-        locPlaying = false
-        locVid && locVid.pause()
-        terrainVid && terrainVid.pause()
-      }
-
-      // ── Dots + labels ──
-      const onPanel1 = fade < 0.5
-      if (dot0) {
-        dot0.style.width      = onPanel1 ? '28px' : '4px'
-        dot0.style.background = onPanel1 ? '#76d845' : 'rgba(255,255,255,.3)'
-        dot0.style.boxShadow  = onPanel1 ? '0 0 8px rgba(118,216,69,.6)' : 'none'
-      }
-      if (dot1) {
-        dot1.style.width      = onPanel1 ? '4px' : '28px'
-        dot1.style.background = onPanel1 ? 'rgba(255,255,255,.3)' : '#76d845'
-        dot1.style.boxShadow  = onPanel1 ? 'none' : '0 0 8px rgba(118,216,69,.6)'
-      }
-      if (label0) {
-        label0.style.color   = onPanel1 ? '#76d845' : 'rgba(255,255,255,.3)'
-        label0.style.opacity = onPanel1 ? '1' : '0.4'
-      }
-      if (label1) {
-        label1.style.color   = onPanel1 ? 'rgba(255,255,255,.3)' : '#76d845'
-        label1.style.opacity = onPanel1 ? '0.4' : '1'
-      }
-
-      // ── Scroll hint ──
-      if (scrollHint) {
-        scrollHint.style.opacity = String(Math.max(0, 1 - p * 4))
-      }
+    // Celular: en vez de los dos videos de dron va el video de Lomas del Mar de la página de inicio.
+    if (window.matchMedia('(max-width:768px)').matches) {
+      cuandoCerca('lomas-video-movil', () => setupVideo('lomas-video-movil', '/assets/homepage-v2/video-lomas-del-mar.mp4', true))
     }
 
-    window.addEventListener('scroll', onScroll, { passive: true })
-    onScroll() // init
 
     // ── Persistent nav: enters when exiting sticky hero ──
     const persistentNav = document.getElementById('persistent-nav')
@@ -520,7 +490,6 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
     })
 
     return () => {
-      window.removeEventListener('scroll', onScroll)
       window.removeEventListener('scroll', onNavScroll)
     }
   }, [])
@@ -678,8 +647,6 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
       .hero-ctas>button,.hero-ctas>a{width:100%!important;justify-content:center!important;text-align:center!important;padding:13px 20px!important}
       .hero-trust{gap:10px;padding-top:14px!important;flex-wrap:wrap}
       .hero-trust>div{font-size:12px}
-      /* Ocultar tarjeta terrain-video en mobile (panel Ubicación) */
-      #terrain-video-card{display:none!important}
       #panel-ubicacion>div{grid-template-columns:1fr!important}
       /* Ocultar badge promo en mobile */
       .hero-promo-badge{display:none!important}
@@ -762,7 +729,306 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
       #main-nav #minipie-landing img{width:auto!important;height:60px!important}
       .hero-panel-inner{padding:160px 60px 120px}
     }
-  ` }} />
+
+    /* ── Portada como la del inicio ── */
+    .lm-hero{position:relative;min-height:100dvh;display:flex;align-items:center;background:#0e1a24;overflow:hidden;padding:calc(var(--mp-banner-h) + 96px) 24px 64px;color:#fff}
+    .lm-hero-bg{position:absolute;inset:0;z-index:0}
+    .lm-hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;pointer-events:none}
+    .lm-hero-overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,21,32,.55) 0%,rgba(10,21,32,.15) 55%,transparent 100%),linear-gradient(180deg,rgba(10,21,32,.45) 0%,rgba(10,21,32,.3) 40%,rgba(10,21,32,.65) 88%,rgba(14,26,36,.97) 100%)}
+    .lm-hero-grid{position:relative;z-index:1;width:100%;max-width:1200px;margin:0 auto}
+    #minipie-landing .lm-hero-content{padding:0;max-width:600px;margin:0}
+    .lm-hero-content h1{font-size:clamp(2.6rem,5.2vw,4.6rem)!important}
+    .lm-hero-content .hero-ctas{margin-bottom:28px}
+    @media (prefers-reduced-motion: reduce){.lm-hero-video{display:none}}
+
+
+
+    @media(max-width:1024px){
+      .lm-hero{padding:calc(var(--mp-banner-h) + 84px) 20px 48px}
+      #minipie-landing .lm-hero-content{max-width:none}
+    }
+    @media(max-width:768px){
+      .lm-hero{padding:calc(var(--mp-banner-h) + 72px) 16px 40px}
+      .lm-hero-content h1{font-size:clamp(2.4rem,11vw,3.4rem)!important}
+      /* Celular: título arriba y centrado, tarjetas centradas y botones abajo */
+      .lm-hero{align-items:stretch;padding-top:calc(var(--mp-banner-h) + 64px)!important;padding-bottom:100px!important}
+      /* (abajo queda espacio para que Ali no tape los iconos) */
+      .lm-hero-grid{display:flex;flex-direction:column}
+      #minipie-landing .lm-hero-content{flex:1;display:flex;flex-direction:column;text-align:center}
+      .lm-hero-content .hero-promo-badge{align-self:center}
+      #minipie-landing .lm-hero-content .price-cards-row{justify-content:center}
+      #minipie-landing .lm-hero-content .hero-ctas{margin-top:auto;margin-bottom:18px!important}
+      #minipie-landing .hero-trust{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px!important;padding-top:16px!important}
+      #minipie-landing .hero-trust>div{flex-direction:column!important;gap:6px!important;text-align:center;font-size:11px!important;line-height:1.25}
+      .lm-trust-icon{width:34px;height:34px}
+      .lm-trust-icon svg{width:16px;height:16px}
+    }
+  
+    /* Iconos de la portada: círculo verde con icono blanco, como en el inicio */
+    .lm-trust-icon{width:30px;height:30px;border-radius:50%;background:#4ba646;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(75,166,70,.35);transition:transform .3s}
+    .lm-trust-icon svg{width:15px;height:15px}
+    #minipie-landing .hero-trust>div{color:rgba(255,255,255,.85)!important;font-weight:500!important}
+    @media (hover:hover){.hero-trust>div:hover .lm-trust-icon{animation:lmBrinca .6s ease}}
+    @keyframes lmBrinca{0%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}50%{transform:translateY(0)}70%{transform:translateY(-3px)}}
+
+    /* Beneficios con el estilo de "Estándar de urbanización" del inicio */
+    #minipie-landing .lm-benefits{background:#f4f6fc!important;padding:72px 24px!important}
+    #minipie-landing .lm-benefits .benefits-bar{gap:20px;border:none}
+    #minipie-landing .lm-benefits .benefit-item{display:block;position:relative;overflow:hidden;cursor:pointer;background:#fff;border:2px solid rgba(118,216,69,.25);border-radius:18px;padding:0;box-shadow:0 8px 24px rgba(50,83,102,.07);outline:none}
+    #minipie-landing .lm-benefits .benefit-item:hover{border-color:rgba(118,216,69,.6)}
+    #minipie-landing .lm-benefits .lm-ben-cara>div:first-of-type{background:#4ba646!important;border-radius:14px!important;box-shadow:0 6px 16px rgba(75,166,70,.25)!important}
+    #minipie-landing .lm-benefits .lm-ben-cara>div:last-child>div:nth-child(1){color:#1c2831!important}
+    #minipie-landing .lm-benefits .lm-ben-cara>div:last-child>div:nth-child(2){color:#4ba646!important}
+    #minipie-landing .lm-benefits .lm-ben-cara>div:last-child>div:nth-child(3){color:#64748b!important}
+    @media(max-width:768px){
+      #minipie-landing .lm-benefits{padding:48px 16px!important}
+      #minipie-landing .lm-benefits .benefits-bar{gap:12px}
+    }
+  
+    /* Lugares cercanos: tarjetas que giran, como en el inicio */
+    .lm-lugares-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+    .lm-lugar{position:relative;aspect-ratio:3/4;perspective:1400px;cursor:pointer;outline:none;border-radius:20px}
+    .lm-lugar:focus-visible .lm-lugar-cara{box-shadow:0 0 0 3px rgba(75,166,70,.6)}
+    .lm-lugar-flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+    .lm-girada{transform:rotateY(180deg)}
+    .lm-lugar-cara{position:absolute;inset:0;border-radius:20px;overflow:hidden;border:2px solid rgba(118,216,69,.4);-webkit-backface-visibility:hidden;backface-visibility:hidden;background:#1c2831}
+    .lm-lugar-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .lm-lugar-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,18,28,.92) 0%,rgba(10,18,28,.3) 45%,transparent 100%)}
+    .lm-lugar-badge{position:absolute;top:14px;left:14px;background:rgba(118,216,69,.9);border-radius:100px;padding:5px 12px;font:700 11px 'Montserrat',sans-serif;color:#fff;white-space:nowrap}
+    .lm-lugar-mas{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(6px);color:#fff;transition:background .25s,transform .25s}
+    .lm-lugar-mas svg{width:16px;height:16px}
+    @media (hover:hover){.lm-lugar:hover .lm-lugar-mas{background:#4ba646;transform:rotate(90deg)}}
+    .lm-lugar-texto{position:absolute;bottom:0;left:0;right:0;padding:24px 20px}
+    .lm-lugar-cat{font:700 10px 'Montserrat',sans-serif;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px}
+    .lm-lugar-titulo{font:800 22px/1.1 'Montserrat',sans-serif;color:#fff;margin-bottom:6px}
+    .lm-lugar-desc{font:400 13px/1.5 'Roboto',sans-serif;color:rgba(255,255,255,.6)}
+    .lm-lugar-reverso{transform:rotateY(180deg);display:flex;flex-direction:column;padding:22px 20px 18px}
+    .lm-rev-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+    .lm-rev-top .lm-lugar-cat{margin:0;text-align:right}
+    .lm-rev-badge{position:static}
+    .lm-rev-titulo{font:800 22px/1.15 'Montserrat',sans-serif;letter-spacing:-.02em;color:#fff;margin-bottom:14px}
+    #minipie-landing .lm-rev-lista{list-style:none;display:flex;flex-direction:column;gap:10px}
+    .lm-rev-lista li{position:relative;padding-left:22px;font:400 14px/1.42 'Roboto',sans-serif;color:rgba(255,255,255,.72)}
+    .lm-rev-lista li::before{content:'';position:absolute;left:0;top:.42em;width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,#76d845,#4ba646)}
+    .lm-rev-hint{margin-top:auto;padding-top:12px;font:600 11px 'Montserrat',sans-serif;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.1em}
+    @media (prefers-reduced-motion: reduce){.lm-lugar-flip{transition:none}}
+  
+    /* Testimonios como en el inicio: fondo sólido y, en celular, cintillo de
+       reseñas bajo el video que corre de izquierda a derecha. */
+    #minipie-landing .lm-testimonios{background:#eef0ef!important}
+    #minipie-landing .lm-testimonios>div[style*="radial-gradient"]{display:none}
+    .lm-dup,.lm-solo-movil{display:none!important}
+    #minipie-landing .lm-reviews-track{display:contents}
+    @media(max-width:640px){
+      #minipie-landing .testimonio-featured>div:nth-child(2){display:none!important}
+      #minipie-landing .testimonials-grid{display:block!important;margin:0 -20px!important;overflow:hidden;padding:4px 0 8px;-webkit-mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent)}
+      #minipie-landing .lm-reviews-track{display:flex;gap:14px;width:max-content;padding:0 7px;animation:lmReviews 34s linear infinite}
+      #minipie-landing .lm-reviews-track:active{animation-play-state:paused}
+      #minipie-landing .lm-reviews-track>.gr-card{width:260px;flex-shrink:0}
+      .lm-dup,.lm-solo-movil{display:block!important}
+    }
+    @keyframes lmReviews{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+    @media(max-width:640px) and (prefers-reduced-motion: reduce){
+      #minipie-landing .testimonials-grid{overflow-x:auto}
+      #minipie-landing .lm-reviews-track{animation:none}
+      .lm-dup{display:none!important}
+    }
+  
+    /* Fondos de color sólido, como en el inicio: se ocultan las fotos de fondo,
+       sus velos y los círculos decorativos de cada sección. */
+    #minipie-landing section>div[style*="url("],
+    #minipie-landing section>div[style*="radial-gradient"],
+    #minipie-landing section>div[style*="linear-gradient(160deg"]{display:none!important}
+    #minipie-landing #el-proyecto{background:#25333e!important}
+  
+    /* Cintillo de ubicación: fondo del cintillo del inicio e iconos destacados */
+    .lm-cintillo{background:#365662;color:#fff;overflow:hidden;padding:20px 0}
+    .lm-cintillo-pista{display:flex;width:max-content;animation:lmCintillo 45s linear infinite}
+    .lm-cintillo:hover .lm-cintillo-pista{animation-play-state:paused}
+    .lm-cintillo-grupo{display:flex;align-items:center;flex-shrink:0}
+    .lm-cintillo-item{display:flex;align-items:center;gap:14px;padding-right:56px;white-space:nowrap}
+    .lm-cintillo-icono{width:46px;height:46px;flex-shrink:0;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(118,216,69,.12);border:1px solid rgba(118,216,69,.4);box-shadow:0 0 18px rgba(118,216,69,.18)}
+    .lm-cintillo-icono svg{width:20px;height:20px}
+    .lm-cintillo-titulo{display:block;font:600 17px/1.25 'Montserrat',sans-serif;color:#fff}
+    .lm-cintillo-sub{display:block;font:400 13px/1.3 'Roboto',sans-serif;color:rgba(255,255,255,.55)}
+    @keyframes lmCintillo{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    @media(max-width:640px){
+      .lm-cintillo{padding:14px 0}
+      .lm-cintillo-pista{animation-duration:38s}
+      .lm-cintillo-item{gap:10px;padding-right:36px}
+      .lm-cintillo-icono{width:38px;height:38px;border-radius:10px}
+      .lm-cintillo-icono svg{width:17px;height:17px}
+      .lm-cintillo-titulo{font-size:14px}
+      .lm-cintillo-sub{font-size:11.5px}
+    }
+    @media (prefers-reduced-motion: reduce){.lm-cintillo-pista{animation:none}.lm-cintillo{overflow-x:auto}}
+  
+    /* Beneficios: al tocar, el contenido se desliza a la izquierda y aparece la ventaja */
+    .lm-ben-pista{display:flex;width:200%;height:100%;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+    .lm-ben-abierta .lm-ben-pista{transform:translateX(-50%)}
+    .lm-ben-cara,.lm-ben-reverso{width:50%;flex-shrink:0;position:relative;padding:30px 24px}
+    .lm-ben-cara{display:flex;flex-direction:column;gap:16px}
+    .lm-ben-reverso{display:flex;flex-direction:column;justify-content:center;gap:14px;background:linear-gradient(135deg,#4ba646,#3d8f39);color:#fff}
+    #minipie-landing .lm-ben-texto{font:500 15px/1.55 'Roboto',sans-serif;color:#fff}
+    .lm-ben-volver{font:700 11px 'Montserrat',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+    .lm-ben-flecha{position:absolute;top:18px;right:18px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(118,216,69,.14);color:#4ba646;font:700 15px 'Montserrat',sans-serif;transition:transform .25s,background .25s,color .25s}
+    @media (hover:hover){.lm-ben:hover .lm-ben-flecha{background:#4ba646;color:#fff;transform:translateX(3px)}}
+    .lm-ben:focus-visible{box-shadow:0 0 0 3px rgba(75,166,70,.5)!important}
+    @media (prefers-reduced-motion: reduce){.lm-ben-pista{transition:none}}
+    /* Celular: tarjetas más chicas para que la sección sea más corta */
+    @media(max-width:768px){
+      .lm-ben-cara,.lm-ben-reverso{padding:14px 12px}
+      .lm-ben-cara{gap:8px}
+      #minipie-landing .lm-benefits .lm-ben-cara>div:first-of-type{width:38px!important;height:38px!important;min-width:38px;border-radius:11px!important}
+      .lm-benefits .lm-ben-cara>div:first-of-type svg{width:18px;height:18px}
+      #minipie-landing .lm-benefits .lm-ben-cara>div:last-child>div:nth-child(1){font-size:15px!important;line-height:1.15!important}
+      #minipie-landing .lm-benefits .lm-ben-cara>div:last-child>div:nth-child(2){font-size:9.5px!important;margin-bottom:3px!important}
+      #minipie-landing .lm-benefits .lm-ben-cara>div:last-child>div:nth-child(3){font-size:11px!important;line-height:1.4!important}
+      #minipie-landing .lm-ben-texto{font-size:12px;line-height:1.45}
+      .lm-ben-volver{font-size:9.5px}
+      .lm-ben-flecha{top:10px;right:10px;width:24px;height:24px;font-size:12px}
+      .lm-ben-reverso{gap:8px}
+    }
+
+    /* Terreno 200 m² sobre foto aérea: el contorno se dibuja y se rellena, y se repite cada 5 s */
+    #minipie-landing #terrenos{background:#25333e!important}
+    .lm-aereo{position:absolute;inset:0;overflow:hidden}
+    .lm-aereo-svg{width:100%;height:100%;display:block}
+    .lm-aereo-zoom{transform-box:view-box;transform-origin:557px 635px;animation:lmAereoZoom 16s ease-in-out infinite alternate}
+    .lm-lote-relleno{fill:rgba(118,216,69,.3);opacity:0}
+    .lm-lote-borde{fill:none;stroke:#76d845;stroke-width:4;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 0 6px rgba(118,216,69,.9))}
+    .lm-lote-punto{fill:#76d845;stroke:#fff;stroke-width:2.5;opacity:0;transition:opacity .4s ease 1.3s}
+    .lm-lote-medida{opacity:0;transition:opacity .6s ease 1.6s}
+    .lm-lote-medida-2{transition-delay:1.8s}
+    .lm-lote-medida line{stroke:#fff;stroke-width:2.5;stroke-dasharray:6 5}
+    .lm-lote-medida text{font:800 24px 'Montserrat',sans-serif;fill:#fff;text-anchor:middle;filter:drop-shadow(0 2px 4px rgba(0,0,0,.55))}
+    .lm-aereo-ver .lm-lote-borde{animation:lmLoteBorde 5s ease-in-out infinite}
+    .lm-aereo-ver .lm-lote-relleno{animation:lmLoteRelleno 5s ease-in-out infinite}
+    .lm-aereo-ver .lm-lote-punto,.lm-aereo-ver .lm-lote-medida{opacity:1}
+    .lm-aereo-nota{position:absolute;right:10px;bottom:8px;font:600 9px 'Montserrat',sans-serif;color:rgba(255,255,255,.85);background:rgba(0,0,0,.35);padding:2px 7px;border-radius:100px;letter-spacing:.04em}
+    @keyframes lmAereoZoom{from{transform:scale(1)}to{transform:scale(1.07)}}
+    @keyframes lmLoteBorde{0%{stroke-dashoffset:100;opacity:1}30%{stroke-dashoffset:0;opacity:1}85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+    @keyframes lmLoteRelleno{0%,25%{opacity:0}45%,85%{opacity:1}100%{opacity:0}}
+    @media (prefers-reduced-motion:reduce){.lm-aereo-zoom{animation:none}.lm-aereo-ver .lm-lote-borde{animation:none;stroke-dashoffset:0}.lm-aereo-ver .lm-lote-relleno{animation:none;opacity:1}}
+
+    /* Tarjetas de terreno: sin marco verde, botones como el resto del sitio y carrusel manual en celular */
+    #minipie-landing #terrenos .terrenos-grid>div{border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 8px 32px rgba(0,0,0,.3)!important}
+    #minipie-landing #terrenos .terrenos-grid>div:hover{border-color:rgba(255,255,255,.16)!important;box-shadow:0 16px 44px rgba(0,0,0,.38)!important}
+    #minipie-landing .lm-btn-terreno{background:linear-gradient(135deg,#76d845 0%,#4ba646 100%)!important;border-radius:14px!important;padding:15px!important;font:700 15px 'Montserrat',sans-serif!important;box-shadow:0 6px 28px rgba(118,216,69,.38)!important;transition:transform .2s,box-shadow .2s!important}
+    #minipie-landing .lm-btn-terreno:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(118,216,69,.5)!important}
+    .lm-desliza{display:none}
+    @media (max-width:768px){
+      #minipie-landing #terrenos .terrenos-grid{display:flex!important;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;width:100vw;margin:0 0 0 calc(50% - 50vw)!important;padding:4px 20px 12px;scroll-padding:0 20px;scrollbar-width:none}
+      #minipie-landing #terrenos .terrenos-grid::-webkit-scrollbar{display:none}
+      #minipie-landing #terrenos .terrenos-grid>div{flex:0 0 86%;scroll-snap-align:start;min-width:0}
+      #minipie-landing #terrenos .terrenos-grid>div>div:last-child{padding:20px!important}
+      .lm-desliza{display:block;margin:10px 0 0;text-align:center;font:600 12px 'Montserrat',sans-serif;letter-spacing:.04em;color:rgba(255,255,255,.55)}
+    }
+    /* Tablet: caben las dos tarjetas completas, sin indicación de deslizar */
+    @media (min-width:600px) and (max-width:768px){
+      #minipie-landing #terrenos .terrenos-grid>div{flex-basis:calc(50% - 7px)}
+      .lm-desliza{display:none}
+    }
+
+    /* Tarjetas de terreno: título y botón en una línea, características como iconos */
+    #minipie-landing #terrenos .terrenos-grid h3{white-space:nowrap}
+    #minipie-landing .lm-btn-terreno{white-space:nowrap}
+    .lm-ter-caract{list-style:none;margin:0 0 20px;padding:14px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
+    .lm-ter-caract li{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
+    .lm-ter-icono{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#76d845,#4ba646);color:#fff;box-shadow:0 4px 12px rgba(75,166,70,.3)}
+    .lm-ter-icono svg{width:19px;height:19px}
+    .lm-ter-texto{font:600 11px/1.2 'Montserrat',sans-serif;color:rgba(255,255,255,.8);white-space:nowrap}
+    @media (hover:hover){.lm-ter-caract li:hover .lm-ter-icono{animation:lmBrinca .6s ease}}
+    .lm-ter-caract li:active .lm-ter-icono{animation:lmBrinca .6s ease}
+    @media (max-width:768px){
+      #minipie-landing #terrenos .terrenos-grid h3{font-size:24px!important}
+      #minipie-landing .lm-btn-terreno{font-size:13.5px!important;padding:14px 10px!important}
+      .lm-ter-icono{width:34px;height:34px}
+      .lm-ter-icono svg{width:16px;height:16px}
+      .lm-ter-texto{font-size:9.5px}
+    }
+
+    /* Menos aire al final de la sección de terrenos y botón siempre en una línea */
+    @media (max-width:768px){
+      #minipie-landing #terrenos{padding-bottom:28px!important}
+      #minipie-landing #terrenos{padding-top:32px!important}
+      #minipie-landing #terrenos>.footer-inner{padding-top:0!important}
+      #minipie-landing #terrenos .footer-inner>div:first-child{margin-bottom:22px!important}
+      .lm-desliza{margin:4px 0 0!important}
+      #minipie-landing .lm-desliza+div{margin-top:10px!important}
+      #minipie-landing .lm-desliza+div p{margin:0!important;font-size:12.5px!important;line-height:1.5!important}
+      #minipie-landing .lm-btn-terreno{font-size:clamp(12px,3.6vw,13.5px)!important;padding:14px 8px!important;letter-spacing:0!important}
+    }
+
+    /* Galería */
+    .lm-galeria{background:#25333e;padding:8px 20px 64px}
+    .lm-gal-cab{text-align:center;margin:0 auto 22px;max-width:1160px}
+    .lm-gal-kicker{display:inline-block;font:600 12px 'Montserrat',sans-serif;color:#76d845;text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px}
+    .lm-gal-titulo{font:800 clamp(1.5rem,3vw,2.1rem)/1.2 'Montserrat',sans-serif;color:#fff;margin:0}
+    .lm-gal-pista{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:14px}
+    .lm-gal-1{grid-column:span 2;grid-row:span 2}
+    /* PC: solo las 5 primeras (mosaico de 2 filas completo); en celular y tablet se ven las 7 en el carrusel */
+    @media (min-width:769px){.lm-gal-6,.lm-gal-7{display:none}}
+    .lm-gal-item{position:relative;margin:0;border-radius:18px;overflow:hidden;background:#1c2831}
+    .lm-gal-item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s ease}
+    .lm-gal-item::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(10,20,28,.78) 100%);pointer-events:none}
+    .lm-gal-frase{position:absolute;left:16px;right:16px;bottom:14px;z-index:1;font:700 15px/1.3 'Montserrat',sans-serif;color:#fff;opacity:0;transform:translateY(14px);transition:opacity .7s ease .15s,transform .7s ease .15s;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+    .lm-gal-1 .lm-gal-frase{font-size:22px}
+    .lm-gal-ver .lm-gal-frase{opacity:1;transform:none}
+    .lm-gal-ver img{transform:scale(1.04)}
+    .lm-gal-desliza{display:none}
+    @media (max-width:768px){
+      .lm-galeria{padding:4px 0 36px}
+      .lm-gal-cab{margin-bottom:16px;padding:0 20px}
+      .lm-gal-pista{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;padding:0 20px 6px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
+      .lm-gal-pista::-webkit-scrollbar{display:none}
+      .lm-gal-item{flex:0 0 78%;aspect-ratio:4/5;scroll-snap-align:start}
+      .lm-gal-frase,.lm-gal-1 .lm-gal-frase{font-size:16px}
+      .lm-gal-desliza{display:block;margin:8px 0 0;text-align:center;font:600 12px 'Montserrat',sans-serif;letter-spacing:.04em;color:rgba(255,255,255,.55)}
+    }
+    @media (min-width:600px) and (max-width:768px){.lm-gal-item{flex-basis:44%}}
+    @media (prefers-reduced-motion:reduce){.lm-gal-frase{transition:none}.lm-gal-item img{transition:none}}
+
+    /* Celular: video de la página de inicio en lugar de los videos de dron */
+    .lm-video-movil{display:none}
+    @media (max-width:768px){
+      #minipie-landing .drone-grid{display:none!important}
+      .lm-video-movil{display:block;position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/5;background:#071510;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+      .lm-video-movil video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+      .lm-video-movil-sombra{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,21,32,0) 60%,rgba(10,21,32,.8) 100%);pointer-events:none}
+      .lm-video-movil-texto{position:absolute;left:20px;right:20px;bottom:20px;pointer-events:none}
+      .lm-video-movil-texto>div:first-child{font:800 22px 'Montserrat',sans-serif;color:#fff}
+      .lm-video-movil-texto>div:last-child{font:400 13px 'Roboto',sans-serif;color:rgba(255,255,255,.75);margin-top:4px}
+    }
+
+    /* Sección del dron: agua, luz y portón como iconos; versión compacta en celular */
+    .lm-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .lm-proy-iconos{display:flex;justify-content:center;gap:8px;margin-top:6px}
+    .lm-proy-iconos>span[title]{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#76d845,#4ba646);color:#fff;box-shadow:0 3px 10px rgba(75,166,70,.3)}
+    .lm-proy-iconos svg{width:14px;height:14px}
+    @media (max-width:768px){
+      #minipie-landing #el-proyecto{padding:32px 20px 36px!important}
+      #minipie-landing #el-proyecto>div>div:first-child{margin-bottom:20px!important}
+      #minipie-landing .lm-proy-datos{display:grid!important;grid-template-columns:1fr 1fr;gap:16px 10px!important;margin-top:22px!important;padding-top:20px!important}
+      #minipie-landing .lm-proy-datos>div[style*="width"]{display:none}
+      #minipie-landing .lm-proy-datos>div:first-child{grid-column:1/-1}
+      #minipie-landing .lm-proy-datos>div>div:first-child{font-size:21px!important;margin-bottom:2px!important}
+      #minipie-landing .lm-proy-datos>div>div:nth-child(2):not(.lm-proy-iconos){font-size:12px!important}
+    }
+
+    /* Todo lo que te espera: carrusel manual en celular y menos espacio arriba y abajo */
+    .lm-lugares-desliza{display:none}
+    @media (max-width:768px){
+      #minipie-landing .lm-lugares{padding:32px 20px 30px!important}
+      #minipie-landing .lm-lugares>div>div:first-child{margin-bottom:20px!important}
+      #minipie-landing .lm-lugares-grid{display:flex!important;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;width:100vw;margin-left:calc(50% - 50vw);padding:0 20px 6px;scrollbar-width:none}
+      #minipie-landing .lm-lugares-grid::-webkit-scrollbar{display:none}
+      #minipie-landing .lm-lugares-grid>.lm-lugar{flex:0 0 76%;scroll-snap-align:start}
+      #minipie-landing .lm-lugares-desliza+div{margin-top:16px!important}
+      .lm-lugares-desliza{display:block;margin:8px 0 0;text-align:center;font:600 12px 'Montserrat',sans-serif;letter-spacing:.04em;color:#64748b}
+    }
+    @media (min-width:600px) and (max-width:768px){#minipie-landing .lm-lugares-grid>.lm-lugar{flex-basis:44%}}
+    ` }} />
 
       {/* Barra superior con la propuesta permanente */}
       <div id="promo-banner">
@@ -782,32 +1048,28 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
 
 
 
-<div id="sticky-wrap" style={{"height":"200dvh","position":"relative","background":"#0e1a24"}}>
-  <div style={{"position":"sticky","top":"0","height":"100dvh","overflow":"hidden","background":"#0e1a24"}}>
-
-    
-    <video id="hero-video" style={{"position":"absolute","inset":"0","width":"100%","height":"100%","objectFit":"cover","zIndex":"1","transition":"opacity 1s ease"}} preload="auto"></video>
-
-    
-    <video id="location-video" style={{"position":"absolute","inset":"0","width":"100%","height":"100%","objectFit":"cover","zIndex":"1","opacity":"0","transition":"opacity 1s ease"}} preload="auto"></video>
-
-    
-    <div id="overlay-hero" style={{"position":"absolute","inset":"0","zIndex":"2","transition":"opacity .9s ease","pointerEvents":"none"}}>
-      <div style={{"position":"absolute","inset":"0","background":"radial-gradient(ellipse at 50% 40%,rgba(0,0,0,.15) 0%,rgba(0,0,0,.52) 100%)"}}></div>
-      <div style={{"position":"absolute","bottom":"0","left":"0","right":"0","height":"62%","background":"linear-gradient(to top,rgba(10,18,28,.75) 0%,transparent 100%)"}}></div>
-      <div style={{"position":"absolute","top":"0","left":"0","right":"0","height":"130px","background":"linear-gradient(to bottom,rgba(10,18,28,.5) 0%,transparent 100%)"}}></div>
-      <div style={{"position":"absolute","bottom":"0","right":"0","width":"210px","height":"100px","background":"linear-gradient(135deg,transparent 25%,rgba(0,0,0,.94) 100%)"}}></div>
-    </div>
-
-    
-    <div id="overlay-loc" style={{"position":"absolute","inset":"0","zIndex":"2","opacity":"0","transition":"opacity .9s ease","pointerEvents":"none"}}>
-      <div style={{"position":"absolute","inset":"0","background":"linear-gradient(to right,rgba(10,18,28,.88) 0%,rgba(10,18,28,.55) 45%,rgba(10,18,28,.75) 100%)"}}></div>
-      <div style={{"position":"absolute","inset":"0","background":"linear-gradient(to bottom,rgba(10,18,28,.45) 0%,transparent 30%,transparent 70%,rgba(10,18,28,.55) 100%)"}}></div>
-    </div>
-
-    
-    <div id="panel-hero" style={{"position":"absolute","inset":"0","zIndex":"5","display":"flex","alignItems":"center","transition":"opacity .9s ease,transform .9s ease"}}>
-      <div className="hero-panel-inner">
+{/* Portada con el mismo diseño del inicio: video de fondo y el contenido a la
+    izquierda. El formulario va más abajo, en "Reserva tu terreno". */}
+<section id="sticky-wrap" className="lm-hero">
+  <div className="lm-hero-bg" aria-hidden="true">
+    <video id="hero-video" className="lm-hero-video" muted loop playsInline preload="none"></video>
+    <div className="lm-hero-overlay"></div>
+  </div>
+    <nav id="main-nav" style={{"position":"absolute","top":"var(--mp-banner-h)","left":"0","right":"0","zIndex":"20","background":"linear-gradient(to bottom,rgba(0,0,0,.52) 0%,transparent 100%)"}}>
+      <div className="nav-inner">
+        <div style={{"display":"flex","alignItems":"center","gap":"12px","flexShrink":"0"}}>
+          <img src="/images/logo-alimin-imagotipo.webp" alt="Alimin SpA" style={{"height":"52px","width":"auto","objectFit":"contain","objectPosition":"left center","display":"block"}} />
+        </div>
+        <div style={{"display":"flex","alignItems":"center","gap":"8px"}}>
+          <div className="nav-badge" style={{"background":"rgba(118,216,69,.15)","border":"1px solid rgba(118,216,69,.35)","borderRadius":"100px","padding":"4px 12px","font":"700 11px 'Montserrat',sans-serif","color":"#b8f07a"}}>✓ Crédito directo</div>
+          <button onClick={toForm} className="btn-destello" style={{"background":"linear-gradient(135deg,#76d845,#4ba646)","color":"#fff","border":"none","padding":"10px 20px","borderRadius":"100px","font":"700 13px 'Montserrat',sans-serif","cursor":"pointer","whiteSpace":"nowrap","boxShadow":"0 4px 16px rgba(118,216,69,.4)"}}>
+            Cotizar
+          </button>
+        </div>
+      </div>
+    </nav>
+  <div className="lm-hero-grid">
+    <div id="panel-hero" className="hero-panel-inner lm-hero-content">
         <div className="hero-promo-badge" style={{"animation":"fadeInUp .35s ease both","display":"inline-flex","alignItems":"center","gap":"8px","background":"rgba(118,216,69,.18)","border":"1px solid rgba(118,216,69,.4)","borderRadius":"100px","padding":"5px 14px","marginBottom":"16px"}}>
           <span style={{"width":"7px","height":"7px","background":"#76d845","borderRadius":"50%","display":"inline-block"}}></span>
           <span style={{"font":"700 12px 'Montserrat',sans-serif","color":"#b8f07a","textTransform":"uppercase","letterSpacing":".1em"}}>Lomas del Mar · El Tabo</span>
@@ -852,170 +1114,41 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
         </div>
         <div className="hero-trust" style={{"animation":"fadeInUp .35s ease both"}}>
           <div style={{"font":"400 13px 'Roboto',sans-serif","color":"rgba(255,255,255,.5)","display":"flex","alignItems":"center","gap":"7px"}}>
-            <span style={{"width":"18px","height":"18px","background":"rgba(118,216,69,.2)","borderRadius":"50%","display":"flex","alignItems":"center","justifyContent":"center","fontSize":"10px","color":"#76d845","flexShrink":"0"}}>✓</span> Sin banco
+            <span className="lm-trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/></svg></span> Sin banco
           </div>
           <div style={{"font":"400 13px 'Roboto',sans-serif","color":"rgba(255,255,255,.5)","display":"flex","alignItems":"center","gap":"7px"}}>
-            <span style={{"width":"18px","height":"18px","background":"rgba(118,216,69,.2)","borderRadius":"50%","display":"flex","alignItems":"center","justifyContent":"center","fontSize":"10px","color":"#76d845","flexShrink":"0"}}>✓</span> Rol propio incluido
+            <span className="lm-trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span> Rol propio incluido
           </div>
           <div style={{"font":"400 13px 'Roboto',sans-serif","color":"rgba(255,255,255,.5)","display":"flex","alignItems":"center","gap":"7px"}}>
-            <span style={{"width":"18px","height":"18px","background":"rgba(118,216,69,.2)","borderRadius":"50%","display":"flex","alignItems":"center","justifyContent":"center","fontSize":"10px","color":"#76d845","flexShrink":"0"}}>✓</span> Agua certificada
+            <span className="lm-trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2.69s-5 6.14-5 10.13a5 5 0 0 0 10 0c0-3.99-5-10.13-5-10.13z"/></svg></span> Agua certificada
           </div>
         </div>
-      </div>
     </div>
+  </div>
+</section>
 
-    
-    <div id="panel-ubicacion" style={{"position":"absolute","inset":"0","zIndex":"4","display":"flex","alignItems":"center","opacity":"0","pointerEvents":"none","transition":"opacity .9s ease,transform .9s ease"}}>
-      <div style={{"maxWidth":"1200px","margin":"0 auto","padding":"88px 28px 72px","width":"100%","display":"grid","gridTemplateColumns":"1fr 1fr","gap":"52px","alignItems":"center"}}>
-
-        
-        <div style={{"textAlign":"left"}}>
-          <div style={{"display":"inline-flex","alignItems":"center","gap":"8px","marginBottom":"16px"}}>
-            <span style={{"display":"inline-block","width":"28px","height":"2px","background":"linear-gradient(90deg,#76d845,#4ba646)"}}></span>
-            <span style={{"font":"600 11px 'Montserrat',sans-serif","color":"#76d845","textTransform":"uppercase","letterSpacing":".14em"}}>Ubicación</span>
+{/* Cintillo con los datos de ubicación (mismo fondo que el cintillo del inicio). */}
+<div className="lm-cintillo">
+  <div className="lm-cintillo-pista">
+    {[0, 1].map((copia) => (
+      <div key={copia} className="lm-cintillo-grupo" aria-hidden={copia === 1 || undefined}>
+        {UBICACION.map((u) => (
+          <div key={u.titulo} className="lm-cintillo-item">
+            <span className="lm-cintillo-icono">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#76d845" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">{u.icono}</svg>
+            </span>
+            <span>
+              <span className="lm-cintillo-titulo">{u.titulo}</span>
+              <span className="lm-cintillo-sub">{u.sub}</span>
+            </span>
           </div>
-          <h2 style={{"font":"900 clamp(2rem,4vw,3rem)/1.05 'Montserrat',sans-serif","color":"#fff","marginBottom":"12px","letterSpacing":"-.02em"}}>
-            A 1 hora<br />de Santiago
-          </h2>
-          <p style={{"font":"400 14px/1.7 'Roboto',sans-serif","color":"rgba(255,255,255,.55)","marginBottom":"28px","maxWidth":"380px"}}>
-            Lomas del Mar, El Tabo — Litoral Central. Una de las zonas con mayor plusvalía costera de Chile.
-          </p>
-
-          
-          <div style={{"display":"flex","flexDirection":"column","gap":"12px","marginBottom":"28px"}}>
-            <div style={{"display":"flex","alignItems":"center","gap":"12px"}}>
-              <div style={{"width":"38px","height":"38px","background":"rgba(118,216,69,.15)","border":"1px solid rgba(118,216,69,.3)","borderRadius":"10px","display":"flex","alignItems":"center","justifyContent":"center","flexShrink":"0"}}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#76d845" strokeWidth="2.5" strokeLinecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              </div>
-              <div>
-                <div style={{"font":"600 13px 'Montserrat',sans-serif","color":"#fff"}}>El Tabo · Región de Valparaíso</div>
-                <div style={{"font":"400 11px 'Roboto',sans-serif","color":"rgba(255,255,255,.4)"}}>Litoral Central, Chile</div>
-              </div>
-            </div>
-            <div style={{"display":"flex","alignItems":"center","gap":"12px"}}>
-              <div style={{"width":"38px","height":"38px","background":"rgba(118,216,69,.15)","border":"1px solid rgba(118,216,69,.3)","borderRadius":"10px","display":"flex","alignItems":"center","justifyContent":"center","flexShrink":"0"}}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#76d845" strokeWidth="2.5" strokeLinecap="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4l3 3"></path></svg>
-              </div>
-              <div>
-                <div style={{"font":"600 13px 'Montserrat',sans-serif","color":"#fff"}}>1 hora desde Santiago</div>
-                <div style={{"font":"400 11px 'Roboto',sans-serif","color":"rgba(255,255,255,.4)"}}>Autopista del Sol · Ruta 78</div>
-              </div>
-            </div>
-            <div style={{"display":"flex","alignItems":"center","gap":"12px"}}>
-              <div style={{"width":"38px","height":"38px","background":"rgba(118,216,69,.15)","border":"1px solid rgba(118,216,69,.3)","borderRadius":"10px","display":"flex","alignItems":"center","justifyContent":"center","flexShrink":"0"}}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#76d845" strokeWidth="2.5" strokeLinecap="round"><path d="M3 17l4-8 4 5 3-3 4 6"></path></svg>
-              </div>
-              <div>
-                <div style={{"font":"600 13px 'Montserrat',sans-serif","color":"#fff"}}>10 min a playa El Tabo</div>
-                <div style={{"font":"400 11px 'Roboto',sans-serif","color":"rgba(255,255,255,.4)"}}>Cartagena · El Quisco · Algarrobo</div>
-              </div>
-            </div>
-            <div style={{"display":"flex","alignItems":"center","gap":"12px"}}>
-              <div style={{"width":"38px","height":"38px","background":"rgba(118,216,69,.15)","border":"1px solid rgba(118,216,69,.3)","borderRadius":"10px","display":"flex","alignItems":"center","justifyContent":"center","flexShrink":"0"}}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#76d845" strokeWidth="2.5" strokeLinecap="round"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path></svg>
-              </div>
-              <div>
-                <div style={{"font":"600 13px 'Montserrat',sans-serif","color":"#fff"}}>4 años de experiencia</div>
-                <div style={{"font":"400 11px 'Roboto',sans-serif","color":"rgba(255,255,255,.4)"}}>Proyectos inmobiliarios en Chile</div>
-              </div>
-            </div>
-            <div style={{"display":"flex","alignItems":"center","gap":"12px"}}>
-              <div style={{"width":"38px","height":"38px","background":"rgba(118,216,69,.15)","border":"1px solid rgba(118,216,69,.3)","borderRadius":"10px","display":"flex","alignItems":"center","justifyContent":"center","flexShrink":"0"}}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#76d845" strokeWidth="2.5" strokeLinecap="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
-              </div>
-              <div>
-                <div style={{"font":"600 13px 'Montserrat',sans-serif","color":"#fff"}}>Sector de alta plusvalía</div>
-                <div style={{"font":"400 11px 'Roboto',sans-serif","color":"rgba(255,255,255,.4)"}}>Mayor valorización costera de Chile</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        
-        <div id="terrain-video-card" style={{"position":"relative"}}>
-
-          <div style={{"borderRadius":"20px","overflow":"hidden","position":"relative","boxShadow":"0 24px 64px rgba(0,0,0,.55)","border":"2px solid rgba(118,216,69,.25)","aspectRatio":"4/3"}}>
-            <video id="terrain-video" style={{"width":"100%","height":"100%","objectFit":"cover","display":"block"}} muted loop playsInline preload="auto"></video>
-            
-            <div style={{"position":"absolute","inset":"0","background":"linear-gradient(to bottom,transparent 60%,rgba(10,18,28,.65) 100%)"}}></div>
-            
-            <div style={{"position":"absolute","top":"14px","left":"14px","background":"rgba(10,18,28,.82)","backdropFilter":"blur(8px)","border":"1px solid rgba(118,216,69,.35)","borderRadius":"100px","padding":"5px 12px","display":"flex","alignItems":"center","gap":"6px"}}>
-              <span style={{"width":"6px","height":"6px","background":"#76d845","borderRadius":"50%","display":"inline-block"}}></span>
-              <span style={{"font":"600 11px 'Montserrat',sans-serif","color":"#fff"}}>Lomas del Mar · El Tabo</span>
-            </div>
-            
-            <div style={{"position":"absolute","bottom":"14px","left":"14px","right":"14px"}}>
-              <div style={{"display":"flex","gap":"8px","flexWrap":"wrap"}}>
-                <div style={{"background":"rgba(10,18,28,.82)","backdropFilter":"blur(8px)","border":"1px solid rgba(118,216,69,.3)","borderRadius":"8px","padding":"6px 12px"}}>
-                  <div style={{"font":"700 13px 'Montserrat',sans-serif","color":"#76d845"}}>200 m²</div>
-
-                </div>
-                <div style={{"background":"rgba(10,18,28,.82)","backdropFilter":"blur(8px)","border":"1px solid rgba(118,216,69,.3)","borderRadius":"8px","padding":"6px 12px"}}>
-                  <div style={{"font":"700 13px 'Montserrat',sans-serif","color":"#76d845"}}>390 m²</div>
-
-                </div>
-              </div>
-            </div>
-          </div>
-
-          
-          <svg viewBox="0 0 400 20" style={{"width":"100%","height":"20px","display":"block","marginTop":"6px"}} xmlns="http://www.w3.org/2000/svg">
-            <line x1="0" y1="10" x2="400" y2="10" stroke="rgba(118,216,69,.3)" strokeWidth="1" strokeDasharray="4,4"></line>
-            <line x1="0" y1="4" x2="0" y2="16" stroke="rgba(118,216,69,.4)" strokeWidth="1.5"></line>
-            <line x1="400" y1="4" x2="400" y2="16" stroke="rgba(118,216,69,.4)" strokeWidth="1.5"></line>
-            <text x="200" y="14" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="9" fill="rgba(118,216,69,.6)" font-weight="600">TERRENO LOMAS DEL MAR · LITORAL CENTRAL</text>
-          </svg>
-        </div>
-
+        ))}
       </div>
-    </div>
-
-    
-    <nav id="main-nav" style={{"position":"absolute","top":"var(--mp-banner-h)","left":"0","right":"0","zIndex":"20","background":"linear-gradient(to bottom,rgba(0,0,0,.52) 0%,transparent 100%)"}}>
-      <div className="nav-inner">
-        <div style={{"display":"flex","alignItems":"center","gap":"12px","flexShrink":"0"}}>
-          <img src="/images/logo-alimin-imagotipo.webp" alt="Alimin SpA" style={{"height":"52px","width":"auto","objectFit":"contain","objectPosition":"left center","display":"block"}} />
-        </div>
-        <div style={{"display":"flex","alignItems":"center","gap":"8px"}}>
-          <div className="nav-badge" style={{"background":"rgba(118,216,69,.15)","border":"1px solid rgba(118,216,69,.35)","borderRadius":"100px","padding":"4px 12px","font":"700 11px 'Montserrat',sans-serif","color":"#b8f07a"}}>✓ Crédito directo</div>
-          <button onClick={toForm} className="btn-destello" style={{"background":"linear-gradient(135deg,#76d845,#4ba646)","color":"#fff","border":"none","padding":"10px 20px","borderRadius":"100px","font":"700 13px 'Montserrat',sans-serif","cursor":"pointer","whiteSpace":"nowrap","boxShadow":"0 4px 16px rgba(118,216,69,.4)"}}>
-            Cotizar
-          </button>
-        </div>
-      </div>
-    </nav>
-
-    
-    <div style={{"position":"absolute","top":"var(--mp-banner-h)","left":"0","right":"0","height":"3px","background":"rgba(255,255,255,.1)","zIndex":"25"}}>
-      <div id="progress-bar" style={{"height":"100%","width":"0%","background":"linear-gradient(90deg,#76d845,#4ba646)","borderRadius":"0 2px 2px 0","transition":"width .1s linear"}}></div>
-    </div>
-
-    
-    <div style={{"position":"absolute","bottom":"28px","left":"50%","transform":"translateX(-50%)","zIndex":"20","display":"flex","flexDirection":"column","alignItems":"center","gap":"10px"}}>
-      
-      <div style={{"display":"flex","alignItems":"center","gap":"20px"}}>
-        {/* Parecían pestañas y se tocaban sin respuesta (clics muertos en Clarity):
-            ahora llevan a cada parte del hero. */}
-        <div role="button" tabIndex={0} aria-label="Ver el terreno" onClick={irAPanel(0)} style={{"display":"flex","flexDirection":"column","alignItems":"center","gap":"5px","cursor":"pointer","padding":"6px"}}>
-          <div id="dot-0"style={{"width":"28px","height":"4px","background":"#76d845","borderRadius":"3px","transition":"all .45s ease","boxShadow":"0 0 8px rgba(118,216,69,.6)"}}></div>
-          <span id="label-0" style={{"font":"700 9px 'Montserrat',sans-serif","color":"#76d845","textTransform":"uppercase","letterSpacing":".08em","transition":"opacity .45s ease","whiteSpace":"nowrap"}}>El terreno</span>
-        </div>
-        <div role="button" tabIndex={0} aria-label="Ver la ubicación" onClick={irAPanel(1)} style={{"display":"flex","flexDirection":"column","alignItems":"center","gap":"5px","cursor":"pointer","padding":"6px"}}>
-          <div id="dot-1"style={{"width":"4px","height":"4px","background":"rgba(255,255,255,.3)","borderRadius":"3px","transition":"all .45s ease"}}></div>
-          <span id="label-1" style={{"font":"700 9px 'Montserrat',sans-serif","color":"rgba(255,255,255,.3)","textTransform":"uppercase","letterSpacing":".08em","transition":"opacity .45s ease","whiteSpace":"nowrap"}}>Ubicación</span>
-        </div>
-      </div>
-      
-      <div id="scroll-hint" style={{"display":"flex","flexDirection":"column","alignItems":"center","gap":"4px","transition":"opacity .5s ease"}}>
-        <span style={{"font":"500 10px 'Roboto',sans-serif","color":"rgba(255,255,255,.4)","letterSpacing":".06em"}}>SCROLL PARA VER MÁS</span>
-        <svg width="16" height="10" viewBox="0 0 16 10" fill="none"><path d="M1 1l7 7 7-7" stroke="rgba(255,255,255,.35)" strokeWidth="2" strokeLinecap="round"></path></svg>
-      </div>
-    </div>
-
-    
-
+    ))}
   </div>
 </div>
+
+
 
 
 <nav id="persistent-nav" style={{"position":"fixed","top":"var(--mp-banner-h)","left":"0","right":"0","zIndex":"200","background":"linear-gradient(135deg,#3a9e48 0%,#4ba646 40%,#62c247 100%)","backdropFilter":"blur(12px)","WebkitBackdropFilter":"blur(12px)","borderBottom":"2px solid rgba(255,255,255,.2)","transform":"translateY(-100%)","transition":"transform .4s cubic-bezier(.16,1,.3,1)","boxShadow":"0 4px 24px rgba(75,166,70,.5)"}}>
@@ -1035,59 +1168,91 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
   </div>
 </nav>
 
-<section style={{"position":"relative","overflow":"hidden","padding":"0","background":"#0e1a24"}}>
-  
-  <div style={{"position":"absolute","inset":"0","background":"url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1600&auto=format&fit=crop&q=80') center/cover no-repeat"}}></div>
-
-  <div style={{"position":"absolute","inset":"0","background":"rgba(18,37,58,.87)"}}></div>
+<section className="lm-benefits" style={{"position":"relative","overflow":"hidden","padding":"0","background":"#0e1a24"}}>
 
   <div className="benefits-bar" style={{"position":"relative","zIndex":"1","maxWidth":"1160px","margin":"0 auto"}}>
 
     
-    <div className="benefit-item" style={{"textAlign":"left","cursor":"default"}}  data-animate="">
-      <div style={{"width":"52px","height":"52px","background":"linear-gradient(135deg,#76d845,#4ba646)","borderRadius":"16px","display":"flex","alignItems":"center","justifyContent":"center","flexShrink":"0","boxShadow":"0 6px 20px rgba(118,216,69,.45)"}}>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+    <div className={`benefit-item lm-ben${beneficioAbierto === 0 ? ' lm-ben-abierta' : ''}`} style={{"textAlign":"left"}} data-animate="" role="button" tabIndex={0} aria-expanded={beneficioAbierto === 0} onClick={() => girarBeneficio(0)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); girarBeneficio(0) } }}>
+      <div className="lm-ben-pista">
+      <div className="lm-ben-cara" aria-hidden={beneficioAbierto === 0}>
+      <span className="lm-ben-flecha" aria-hidden="true">→</span>
+        <div style={{"width":"52px","height":"52px","background":"linear-gradient(135deg,#76d845,#4ba646)","borderRadius":"16px","display":"flex","alignItems":"center","justifyContent":"center","flexShrink":"0","boxShadow":"0 6px 20px rgba(118,216,69,.45)"}}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+        </div>
+        <div>
+          <div style={{"font":"800 22px 'Montserrat',sans-serif","color":"#fff","lineHeight":"1","marginBottom":"3px"}}>Pie desde</div>
+          <div style={{"font":"700 11px 'Montserrat',sans-serif","color":"#76d845","textTransform":"uppercase","letterSpacing":".06em","marginBottom":"4px"}}>$5.500.000 CLP</div>
+          <div style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.6)","lineHeight":"1.5"}}>El resto en cuotas<br />mensuales fijas</div>
+        </div>
       </div>
-      <div>
-        <div style={{"font":"800 22px 'Montserrat',sans-serif","color":"#fff","lineHeight":"1","marginBottom":"3px"}}>Pie desde</div>
-        <div style={{"font":"700 11px 'Montserrat',sans-serif","color":"#76d845","textTransform":"uppercase","letterSpacing":".06em","marginBottom":"4px"}}>$5.500.000 CLP</div>
-        <div style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.6)","lineHeight":"1.5"}}>El resto en cuotas<br />mensuales fijas</div>
+      <div className="lm-ben-reverso" aria-hidden={beneficioAbierto !== 0}>
+        <p className="lm-ben-texto">Con el pie aseguras tu terreno y el resto lo pagas en cuotas mensuales fijas, directo con Alimin. Sabes desde el primer día cuánto vas a pagar.</p>
+        <span className="lm-ben-volver">← Volver</span>
       </div>
-    </div>
-
-    
-    <div className="benefit-item" style={{"textAlign":"left","cursor":"default"}}  data-animate="">
-      <div style={{"width":"52px","height":"52px","background":"linear-gradient(135deg,#76d845,#4ba646)","borderRadius":"16px","display":"flex","alignItems":"center","justifyContent":"center","flexShrink":"0","boxShadow":"0 6px 20px rgba(118,216,69,.45)"}}>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-      </div>
-      <div>
-        <div style={{"font":"800 24px 'Montserrat',sans-serif","color":"#fff","lineHeight":"1","marginBottom":"3px"}}>Pesos</div>
-        <div style={{"font":"700 11px 'Montserrat',sans-serif","color":"#76d845","textTransform":"uppercase","letterSpacing":".06em","marginBottom":"4px"}}>No en UF</div>
-        <div style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.6)","lineHeight":"1.5"}}>Precios fijos,<br />sin sorpresas</div>
       </div>
     </div>
 
     
-    <div className="benefit-item" style={{"textAlign":"left","cursor":"default"}}  data-animate="">
-      <div style={{"width":"52px","height":"52px","background":"linear-gradient(135deg,#76d845,#4ba646)","borderRadius":"16px","display":"flex","alignItems":"center","justifyContent":"center","flexShrink":"0","boxShadow":"0 6px 20px rgba(118,216,69,.45)"}}>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+    <div className={`benefit-item lm-ben${beneficioAbierto === 1 ? ' lm-ben-abierta' : ''}`} style={{"textAlign":"left"}} data-animate="" role="button" tabIndex={0} aria-expanded={beneficioAbierto === 1} onClick={() => girarBeneficio(1)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); girarBeneficio(1) } }}>
+      <div className="lm-ben-pista">
+      <div className="lm-ben-cara" aria-hidden={beneficioAbierto === 1}>
+      <span className="lm-ben-flecha" aria-hidden="true">→</span>
+        <div style={{"width":"52px","height":"52px","background":"linear-gradient(135deg,#76d845,#4ba646)","borderRadius":"16px","display":"flex","alignItems":"center","justifyContent":"center","flexShrink":"0","boxShadow":"0 6px 20px rgba(118,216,69,.45)"}}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+        </div>
+        <div>
+          <div style={{"font":"800 24px 'Montserrat',sans-serif","color":"#fff","lineHeight":"1","marginBottom":"3px"}}>Pesos</div>
+          <div style={{"font":"700 11px 'Montserrat',sans-serif","color":"#76d845","textTransform":"uppercase","letterSpacing":".06em","marginBottom":"4px"}}>No en UF</div>
+          <div style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.6)","lineHeight":"1.5"}}>Precios fijos,<br />sin sorpresas</div>
+        </div>
       </div>
-      <div>
-        <div style={{"font":"800 18px/1.2 'Montserrat',sans-serif","color":"#fff","marginBottom":"3px"}}>No nos importa<br />tu Dicom</div>
-        <div style={{"font":"700 11px 'Montserrat',sans-serif","color":"#76d845","textTransform":"uppercase","letterSpacing":".06em","marginBottom":"4px"}}>Sin evaluación bancaria</div>
-        <div style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.6)","lineHeight":"1.5"}}>Aprobación 100% propia</div>
+      <div className="lm-ben-reverso" aria-hidden={beneficioAbierto !== 1}>
+        <p className="lm-ben-texto">Tus cuotas van en pesos chilenos, no en UF: no suben con la inflación y siempre sabes cuánto pagas cada mes.</p>
+        <span className="lm-ben-volver">← Volver</span>
+      </div>
       </div>
     </div>
 
     
-    <div className="benefit-item" style={{"textAlign":"left","cursor":"default"}}  data-animate="">
-      <div style={{"width":"52px","height":"52px","background":"linear-gradient(135deg,#76d845,#4ba646)","borderRadius":"16px","display":"flex","alignItems":"center","justifyContent":"center","flexShrink":"0","boxShadow":"0 6px 20px rgba(118,216,69,.45)"}}>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"></path></svg>
+    <div className={`benefit-item lm-ben${beneficioAbierto === 2 ? ' lm-ben-abierta' : ''}`} style={{"textAlign":"left"}} data-animate="" role="button" tabIndex={0} aria-expanded={beneficioAbierto === 2} onClick={() => girarBeneficio(2)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); girarBeneficio(2) } }}>
+      <div className="lm-ben-pista">
+      <div className="lm-ben-cara" aria-hidden={beneficioAbierto === 2}>
+      <span className="lm-ben-flecha" aria-hidden="true">→</span>
+        <div style={{"width":"52px","height":"52px","background":"linear-gradient(135deg,#76d845,#4ba646)","borderRadius":"16px","display":"flex","alignItems":"center","justifyContent":"center","flexShrink":"0","boxShadow":"0 6px 20px rgba(118,216,69,.45)"}}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        </div>
+        <div>
+          <div style={{"font":"800 18px/1.2 'Montserrat',sans-serif","color":"#fff","marginBottom":"3px"}}>No nos importa<br />tu Dicom</div>
+          <div style={{"font":"700 11px 'Montserrat',sans-serif","color":"#76d845","textTransform":"uppercase","letterSpacing":".06em","marginBottom":"4px"}}>Sin evaluación bancaria</div>
+          <div style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.6)","lineHeight":"1.5"}}>Aprobación 100% propia</div>
+        </div>
       </div>
-      <div>
-        <div style={{"font":"800 22px 'Montserrat',sans-serif","color":"#fff","lineHeight":"1","marginBottom":"3px"}}>Crédito directo</div>
-        <div style={{"font":"700 11px 'Montserrat',sans-serif","color":"#76d845","textTransform":"uppercase","letterSpacing":".06em","marginBottom":"4px"}}>Sin banco</div>
-        <div style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.65)","lineHeight":"1.5"}} data-comment-anchor-extra="8397cb5da8-div">Financiamiento 100% por parte de la inmobiliaria</div>
+      <div className="lm-ben-reverso" aria-hidden={beneficioAbierto !== 2}>
+        <p className="lm-ben-texto">Evaluamos tu caso directamente, sin bancos ni informes comerciales. Aunque estés en Dicom, puedes acceder a tu terreno.</p>
+        <span className="lm-ben-volver">← Volver</span>
+      </div>
+      </div>
+    </div>
+
+    
+    <div className={`benefit-item lm-ben${beneficioAbierto === 3 ? ' lm-ben-abierta' : ''}`} style={{"textAlign":"left"}} data-animate="" role="button" tabIndex={0} aria-expanded={beneficioAbierto === 3} onClick={() => girarBeneficio(3)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); girarBeneficio(3) } }}>
+      <div className="lm-ben-pista">
+      <div className="lm-ben-cara" aria-hidden={beneficioAbierto === 3}>
+      <span className="lm-ben-flecha" aria-hidden="true">→</span>
+        <div style={{"width":"52px","height":"52px","background":"linear-gradient(135deg,#76d845,#4ba646)","borderRadius":"16px","display":"flex","alignItems":"center","justifyContent":"center","flexShrink":"0","boxShadow":"0 6px 20px rgba(118,216,69,.45)"}}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"></path></svg>
+        </div>
+        <div>
+          <div style={{"font":"800 22px 'Montserrat',sans-serif","color":"#fff","lineHeight":"1","marginBottom":"3px"}}>Crédito directo</div>
+          <div style={{"font":"700 11px 'Montserrat',sans-serif","color":"#76d845","textTransform":"uppercase","letterSpacing":".06em","marginBottom":"4px"}}>Sin banco</div>
+          <div style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.65)","lineHeight":"1.5"}} data-comment-anchor-extra="8397cb5da8-div">Financiamiento 100% por parte de la inmobiliaria</div>
+        </div>
+      </div>
+      <div className="lm-ben-reverso" aria-hidden={beneficioAbierto !== 3}>
+        <p className="lm-ben-texto">Alimin financia tu terreno: sin crédito hipotecario, sin aval y sin trámites bancarios. Todo lo ves directamente con nosotros.</p>
+        <span className="lm-ben-volver">← Volver</span>
+      </div>
       </div>
     </div>
 
@@ -1122,64 +1287,30 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
       {/* Toda la tarjeta elige el terreno: en Clarity el plano SVG, el pie y "Sin banco · Sin aval" eran lo más tocado y no respondían. */}
       <div onClick={select200} style={{"background":"rgba(14,26,36,.75)","backdropFilter":"blur(16px)","borderRadius":"22px","overflow":"hidden","border":card200Border,"boxShadow":card200Shadow,"transition":"border-color .3s,box-shadow .3s,transform .3s","cursor":"pointer"}} >
         
-        <div style={{"background":"linear-gradient(180deg,#EAF3EC 0%,#DDF0E2 100%)","padding":"0","overflow":"hidden","position":"relative","height":"220px"}}>
-          <svg viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg" style={{"width":"100%","height":"100%","display":"block"}}>
-            
-            <rect width="360" height="230" fill="#EAF3EC"></rect>
-            
-            <rect x="0" y="192" width="360" height="38" fill="#2d6b35"></rect>
-            <circle cx="22" cy="212" r="13" fill="#1a4a22" opacity="0.85"></circle>
-            <circle cx="22" cy="212" r="8" fill="#2d6b35" opacity="0.7"></circle>
-            <circle cx="65" cy="215" r="11" fill="#1a4a22" opacity="0.8"></circle>
-            <circle cx="110" cy="210" r="14" fill="#1a4a22" opacity="0.85"></circle>
-            <circle cx="110" cy="210" r="9" fill="#3a7a40" opacity="0.6"></circle>
-            <circle cx="160" cy="214" r="10" fill="#1a4a22" opacity="0.75"></circle>
-            <circle cx="210" cy="211" r="13" fill="#1a4a22" opacity="0.85"></circle>
-            <circle cx="255" cy="215" r="11" fill="#1a4a22" opacity="0.8"></circle>
-            <circle cx="300" cy="210" r="14" fill="#1a4a22" opacity="0.85"></circle>
-            <circle cx="340" cy="213" r="10" fill="#1a4a22" opacity="0.75"></circle>
-            
-            <rect x="0" y="18" width="68" height="174" fill="#b8ddb8" stroke="#7ab87a" strokeWidth="0.8" strokeDasharray="5,3"></rect>
-            <text x="34" y="108" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8" fill="#4a8a4a" transform="rotate(-90 34 108)">VECINO</text>
-            <rect x="282" y="18" width="78" height="174" fill="#b8ddb8" stroke="#7ab87a" strokeWidth="0.8" strokeDasharray="5,3"></rect>
-            <text x="321" y="108" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8" fill="#4a8a4a" transform="rotate(90 321 108)">VECINO</text>
-            
-            <rect x="72" y="18" width="206" height="174" fill="#C8E6CB" rx="2"></rect>
-            <rect x="72" y="18" width="206" height="174" fill="none" stroke="#4ba646" strokeWidth="2.5" strokeDasharray="10,5" rx="2"></rect>
-            
-            <circle cx="100" cy="44" r="16" fill="#325366" opacity="0.55"></circle>
-            <circle cx="100" cy="44" r="10" fill="#3d7a9a" opacity="0.45"></circle>
-            <circle cx="254" cy="44" r="16" fill="#325366" opacity="0.55"></circle>
-            <circle cx="254" cy="44" r="10" fill="#3d7a9a" opacity="0.45"></circle>
-            <circle cx="100" cy="166" r="13" fill="#325366" opacity="0.5"></circle>
-            <circle cx="100" cy="166" r="8" fill="#3d7a9a" opacity="0.4"></circle>
-            <circle cx="254" cy="166" r="13" fill="#325366" opacity="0.5"></circle>
-            <circle cx="254" cy="166" r="8" fill="#3d7a9a" opacity="0.4"></circle>
-            
-            <text x="175" y="105" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="42" font-weight="900" fill="#325366" opacity="0.18">200</text>
-            <text x="175" y="128" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="18" font-weight="700" fill="#325366" opacity="0.18">M²</text>
-            
-            <line x1="72" y1="9" x2="278" y2="9" stroke="#4ba646" strokeWidth="1.5"></line>
-            <line x1="72" y1="5" x2="72" y2="13" stroke="#4ba646" strokeWidth="1.5"></line>
-            <line x1="278" y1="5" x2="278" y2="13" stroke="#4ba646" strokeWidth="1.5"></line>
-            <rect x="145" y="3" width="60" height="13" fill="#EAF3EC" rx="2"></rect>
-            <text x="175" y="12" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="10" font-weight="700" fill="#4ba646">10 metros</text>
-            
-            <line x1="289" y1="18" x2="289" y2="192" stroke="#4ba646" strokeWidth="1.5"></line>
-            <line x1="285" y1="18" x2="293" y2="18" stroke="#4ba646" strokeWidth="1.5"></line>
-            <line x1="285" y1="192" x2="293" y2="192" stroke="#4ba646" strokeWidth="1.5"></line>
-            <rect x="295" y="96" width="12" height="60" fill="#EAF3EC" rx="2"></rect>
-            <text x="300" y="130" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="10" font-weight="700" fill="#4ba646" transform="rotate(90 300 115)">20 metros</text>
-            
-            <circle cx="336" cy="30" r="14" fill="white" stroke="#4ba646" strokeWidth="1.5" opacity="0.95"></circle>
-            <polygon points="336,16 332,28 336,25 340,28" fill="#4ba646"></polygon>
-            <text x="336" y="36" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="9" font-weight="800" fill="#4ba646">N</text>
-            
-            <line x1="72" y1="220" x2="122" y2="220" stroke="#888" strokeWidth="1.5"></line>
-            <line x1="72" y1="217" x2="72" y2="223" stroke="#888" strokeWidth="1.5"></line>
-            <line x1="122" y1="217" x2="122" y2="223" stroke="#888" strokeWidth="1.5"></line>
-            <text x="97" y="215" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8" fill="#888">5 m</text>
-          </svg>
+        <div style={{"background":"#2b3a2e","padding":"0","overflow":"hidden","position":"relative","height":"220px"}}>
+          {/* Foto aérea real del loteo con el terreno de 200 m² marcado (10 × 20 m). El contorno se vuelve a dibujar cada 5 s. */}
+          <div className="lm-aereo" role="img" aria-label="Terreno de 200 m² (10 × 20 metros) marcado sobre una foto aérea de Lomas del Mar">
+            <svg viewBox="187 430 740 420" preserveAspectRatio="xMidYMid slice" className="lm-aereo-svg" aria-hidden="true">
+              <g className="lm-aereo-zoom">
+                <image href="/assets/minipie/terreno-aereo-200-v2.webp" x="0" y="0" width="1254" height="1254" />
+                <polygon className="lm-lote-relleno" points="380,640 475,535 735,630 640,735" />
+                <polygon className="lm-lote-borde" points="380,640 475,535 735,630 640,735" pathLength={100} />
+                <circle className="lm-lote-punto" cx="380" cy="640" r="6" />
+                <circle className="lm-lote-punto" cx="475" cy="535" r="6" />
+                <circle className="lm-lote-punto" cx="735" cy="630" r="6" />
+                <circle className="lm-lote-punto" cx="640" cy="735" r="6" />
+                <g className="lm-lote-medida">
+                  <line x1="375.9" y1="651.3" x2="635.9" y2="746.3" />
+                  <text x="498" y="722" transform="rotate(20.1 498 722)">20 metros</text>
+                </g>
+                <g className="lm-lote-medida lm-lote-medida-2">
+                  <line x1="648.9" y1="743.1" x2="743.9" y2="638.1" />
+                  <text x="713" y="707" transform="rotate(-47.9 713 707)">10 metros</text>
+                </g>
+              </g>
+            </svg>
+            <span className="lm-aereo-nota">Imagen referencial</span>
+          </div>
           
           <div style={{"position":"absolute","top":"12px","left":"14px","background":"rgba(50,83,102,.9)","backdropFilter":"blur(8px)","color":"#fff","padding":"5px 12px","borderRadius":"100px","font":"700 11px 'Montserrat',sans-serif","display":"flex","alignItems":"center","gap":"5px"}}>
             <span style={{"width":"6px","height":"6px","background":"#76d845","borderRadius":"50%","display":"inline-block"}}></span> 200 M²
@@ -1230,15 +1361,19 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
           </div>
 
           
-          <div style={{"display":"flex","flexWrap":"wrap","gap":"6px","marginBottom":"20px"}}>
-            <span style={{"background":"rgba(118,216,69,.15)","color":"#b8f07a","padding":"4px 10px","borderRadius":"100px","font":"600 11px 'Montserrat',sans-serif","border":"1px solid rgba(118,216,69,.25)"}}>✓ Rol propio</span>
-            <span style={{"background":"rgba(118,216,69,.15)","color":"#b8f07a","padding":"4px 10px","borderRadius":"100px","font":"600 11px 'Montserrat',sans-serif","border":"1px solid rgba(118,216,69,.25)"}}>✓ Agua cert.</span>
-            <span style={{"background":"rgba(118,216,69,.15)","color":"#b8f07a","padding":"4px 10px","borderRadius":"100px","font":"600 11px 'Montserrat',sans-serif","border":"1px solid rgba(118,216,69,.25)"}}>✓ Luz eléctrica</span>
-            <span style={{"background":"rgba(118,216,69,.15)","color":"#b8f07a","padding":"4px 10px","borderRadius":"100px","font":"600 11px 'Montserrat',sans-serif","border":"1px solid rgba(118,216,69,.25)"}}>✓ Portón auto.</span>
-          </div>
+          <ul className="lm-ter-caract">
+            {TERRENO_CARACT.map((c) => (
+              <li key={c.texto}>
+                <span className="lm-ter-icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{c.icono}</svg>
+                </span>
+                <span className="lm-ter-texto">{c.texto}</span>
+              </li>
+            ))}
+          </ul>
 
           
-          <button onClick={select200} style={{"width":"100%","background":btn200Bg,"color":"#fff","border":"none","padding":"14px","borderRadius":"12px","font":"700 14px 'Montserrat',sans-serif","cursor":"pointer","transition":"background .25s,transform .2s,box-shadow .2s","letterSpacing":".01em","boxShadow":"0 4px 16px rgba(50,83,102,.3)"}}>
+          <button onClick={select200} className="btn-destello lm-btn-terreno" style={{"width":"100%","background":btn200Bg,"color":"#fff","border":"none","padding":"14px","borderRadius":"12px","font":"700 14px 'Montserrat',sans-serif","cursor":"pointer","transition":"background .25s,transform .2s,box-shadow .2s","letterSpacing":".01em","boxShadow":"0 4px 16px rgba(50,83,102,.3)"}}>
             Quiero el terreno de 200 m² →
           </button>
         </div>
@@ -1252,65 +1387,30 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
         </div>
 
         
-        <div style={{"background":"linear-gradient(180deg,#FDF6E3 0%,#F8EDCA 100%)","padding":"0","overflow":"hidden","position":"relative","height":"220px"}}>
-          <svg viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg" style={{"width":"100%","height":"100%","display":"block"}}>
-            
-            <rect width="360" height="230" fill="#FDF6E3"></rect>
-            
-            <rect x="0" y="192" width="360" height="38" fill="#2d6b35"></rect>
-            <circle cx="20" cy="213" r="12" fill="#1a4a22" opacity="0.85"></circle>
-            <circle cx="55" cy="210" r="14" fill="#1a4a22" opacity="0.8"></circle>
-            <circle cx="55" cy="210" r="9" fill="#3a7a40" opacity="0.6"></circle>
-            <circle cx="100" cy="215" r="11" fill="#1a4a22" opacity="0.75"></circle>
-            <circle cx="150" cy="211" r="13" fill="#1a4a22" opacity="0.85"></circle>
-            <circle cx="200" cy="214" r="10" fill="#1a4a22" opacity="0.8"></circle>
-            <circle cx="245" cy="210" r="14" fill="#1a4a22" opacity="0.85"></circle>
-            <circle cx="290" cy="213" r="11" fill="#1a4a22" opacity="0.75"></circle>
-            <circle cx="335" cy="211" r="12" fill="#1a4a22" opacity="0.8"></circle>
-            
-            <rect x="0" y="18" width="44" height="174" fill="#F5EDD5" stroke="#D4C090" strokeWidth="0.8" strokeDasharray="5,3"></rect>
-            <text x="22" y="108" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8" fill="#B8A870" transform="rotate(-90 22 108)">VECINO</text>
-            <rect x="308" y="18" width="52" height="174" fill="#F5EDD5" stroke="#D4C090" strokeWidth="0.8" strokeDasharray="5,3"></rect>
-            <text x="334" y="108" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8" fill="#B8A870" transform="rotate(90 334 108)">VECINO</text>
-            
-            <rect x="48" y="18" width="256" height="174" fill="#F0E0A8" rx="2"></rect>
-            <rect x="48" y="18" width="256" height="174" fill="none" stroke="#76d845" strokeWidth="2.5" strokeDasharray="10,5" rx="2"></rect>
-            
-            <circle cx="80" cy="46" r="17" fill="#325366" opacity="0.45"></circle>
-            <circle cx="80" cy="46" r="11" fill="#A88B3A" opacity="0.4"></circle>
-            <circle cx="280" cy="46" r="17" fill="#325366" opacity="0.45"></circle>
-            <circle cx="280" cy="46" r="11" fill="#A88B3A" opacity="0.4"></circle>
-            <circle cx="80" cy="166" r="14" fill="#325366" opacity="0.4"></circle>
-            <circle cx="80" cy="166" r="9" fill="#A88B3A" opacity="0.35"></circle>
-            <circle cx="280" cy="166" r="14" fill="#325366" opacity="0.4"></circle>
-            <circle cx="280" cy="166" r="9" fill="#A88B3A" opacity="0.35"></circle>
-            <circle cx="176" cy="46" r="12" fill="#325366" opacity="0.35"></circle>
-            <circle cx="176" cy="166" r="12" fill="#325366" opacity="0.35"></circle>
-            
-            <text x="176" y="105" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="42" font-weight="900" fill="#325366" opacity="0.18">390</text>
-            <text x="176" y="128" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="18" font-weight="700" fill="#325366" opacity="0.18">M²</text>
-            
-            <line x1="48" y1="9" x2="304" y2="9" stroke="#76d845" strokeWidth="1.5"></line>
-            <line x1="48" y1="5" x2="48" y2="13" stroke="#76d845" strokeWidth="1.5"></line>
-            <line x1="304" y1="5" x2="304" y2="13" stroke="#76d845" strokeWidth="1.5"></line>
-            <rect x="145" y="3" width="62" height="13" fill="#FDF6E3" rx="2"></rect>
-            <text x="176" y="12" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="10" font-weight="700" fill="#76d845">15 metros</text>
-            
-            <line x1="315" y1="18" x2="315" y2="192" stroke="#76d845" strokeWidth="1.5"></line>
-            <line x1="311" y1="18" x2="319" y2="18" stroke="#76d845" strokeWidth="1.5"></line>
-            <line x1="311" y1="192" x2="319" y2="192" stroke="#76d845" strokeWidth="1.5"></line>
-            <rect x="321" y="96" width="12" height="60" fill="#FDF6E3" rx="2"></rect>
-            <text x="326" y="130" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="10" font-weight="700" fill="#76d845" transform="rotate(90 326 115)">26 metros</text>
-            
-            <circle cx="336" cy="30" r="14" fill="white" stroke="#76d845" strokeWidth="1.5" opacity="0.95"></circle>
-            <polygon points="336,16 332,28 336,25 340,28" fill="#76d845"></polygon>
-            <text x="336" y="36" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="9" font-weight="800" fill="#76d845">N</text>
-            
-            <line x1="48" y1="220" x2="106" y2="220" stroke="#888" strokeWidth="1.5"></line>
-            <line x1="48" y1="217" x2="48" y2="223" stroke="#888" strokeWidth="1.5"></line>
-            <line x1="106" y1="217" x2="106" y2="223" stroke="#888" strokeWidth="1.5"></line>
-            <text x="77" y="215" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8" fill="#888">5 m</text>
-          </svg>
+        <div style={{"background":"#2b3a2e","padding":"0","overflow":"hidden","position":"relative","height":"220px"}}>
+          {/* Foto aérea real del loteo con el terreno de 390 m² marcado (15 × 26 m). El contorno se vuelve a dibujar cada 5 s. */}
+          <div className="lm-aereo" role="img" aria-label="Terreno de 390 m² (15 × 26 metros) marcado sobre una foto aérea de Lomas del Mar">
+            <svg viewBox="0 348 740 420" preserveAspectRatio="xMidYMid slice" className="lm-aereo-svg" aria-hidden="true">
+              <g className="lm-aereo-zoom" style={{"transformOrigin":"365px 558px"}}>
+                <image href="/assets/minipie/terreno-aereo-200-v2.webp" x="0" y="0" width="1254" height="1254" />
+                <polygon className="lm-lote-relleno" points="150,560 260,440 580,556 470,676" />
+                <polygon className="lm-lote-borde" points="150,560 260,440 580,556 470,676" pathLength={100} />
+                <circle className="lm-lote-punto" cx="150" cy="560" r="6" />
+                <circle className="lm-lote-punto" cx="260" cy="440" r="6" />
+                <circle className="lm-lote-punto" cx="580" cy="556" r="6" />
+                <circle className="lm-lote-punto" cx="470" cy="676" r="6" />
+                <g className="lm-lote-medida">
+                  <line x1="145.9" y1="571.3" x2="465.9" y2="687.3" />
+                  <text x="298" y="652" transform="rotate(19.9 298 652)">26 metros</text>
+                </g>
+                <g className="lm-lote-medida lm-lote-medida-2">
+                  <line x1="478.8" y1="684.1" x2="588.8" y2="564.1" />
+                  <text x="549" y="639" transform="rotate(-47.5 549 639)">15 metros</text>
+                </g>
+              </g>
+            </svg>
+            <span className="lm-aereo-nota">Imagen referencial</span>
+          </div>
           <div style={{"position":"absolute","top":"12px","left":"14px","background":"rgba(50,83,102,.88)","backdropFilter":"blur(8px)","color":"#fff","padding":"5px 12px","borderRadius":"100px","font":"700 11px 'Montserrat',sans-serif","display":"flex","alignItems":"center","gap":"5px"}}>
             <span style={{"width":"6px","height":"6px","background":"#FDE68A","borderRadius":"50%","display":"inline-block"}}></span> 390 M²
           </div>
@@ -1359,25 +1459,47 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
             </div>
           </div>
 
-          <div style={{"display":"flex","flexWrap":"wrap","gap":"6px","marginBottom":"20px"}}>
-            <span style={{"background":"rgba(118,216,69,.15)","color":"#b8f07a","padding":"4px 10px","borderRadius":"100px","font":"600 11px 'Montserrat',sans-serif","border":"1px solid rgba(118,216,69,.25)"}}>✓ Rol propio</span>
-            <span style={{"background":"rgba(118,216,69,.15)","color":"#b8f07a","padding":"4px 10px","borderRadius":"100px","font":"600 11px 'Montserrat',sans-serif","border":"1px solid rgba(118,216,69,.25)"}}>✓ Agua cert.</span>
-            <span style={{"background":"rgba(118,216,69,.15)","color":"#b8f07a","padding":"4px 10px","borderRadius":"100px","font":"600 11px 'Montserrat',sans-serif","border":"1px solid rgba(118,216,69,.25)"}}>✓ Luz eléctrica</span>
-            <span style={{"background":"rgba(118,216,69,.15)","color":"#b8f07a","padding":"4px 10px","borderRadius":"100px","font":"600 11px 'Montserrat',sans-serif","border":"1px solid rgba(118,216,69,.25)"}}>✓ Portón auto.</span>
-          </div>
+          <ul className="lm-ter-caract">
+            {TERRENO_CARACT.map((c) => (
+              <li key={c.texto}>
+                <span className="lm-ter-icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{c.icono}</svg>
+                </span>
+                <span className="lm-ter-texto">{c.texto}</span>
+              </li>
+            ))}
+          </ul>
 
-          <button onClick={select390} style={{"width":"100%","background":btn390Bg,"color":"#fff","border":"none","padding":"14px","borderRadius":"12px","font":"700 14px 'Montserrat',sans-serif","cursor":"pointer","transition":"background .25s,transform .2s,box-shadow .2s","letterSpacing":".01em","boxShadow":"0 4px 16px rgba(50,83,102,.35)"}}>
+          <button onClick={select390} className="btn-destello lm-btn-terreno" style={{"width":"100%","background":btn390Bg,"color":"#fff","border":"none","padding":"14px","borderRadius":"12px","font":"700 14px 'Montserrat',sans-serif","cursor":"pointer","transition":"background .25s,transform .2s,box-shadow .2s","letterSpacing":".01em","boxShadow":"0 4px 16px rgba(50,83,102,.35)"}}>
             Quiero el terreno de 390 m² →
           </button>
         </div>
       </div>
     </div>
+    <p className="lm-desliza" aria-hidden="true">Desliza para ver el otro terreno →</p>
 
     
     <div style={{"textAlign":"center","marginTop":"24px"}} data-animate="">
       <p style={{"font":"400 13px 'Roboto',sans-serif","color":"rgba(255,255,255,.4)"}}>Misma cuota mensual en ambos terrenos · Financiamiento directo Alimin · Sin banco · Sin aval</p>
     </div>
   </div>
+</section>
+
+{/* Galería de Lomas del Mar. Celular: carrusel manual hacia la izquierda. */}
+<section className="lm-galeria" aria-label="Galería de Lomas del Mar">
+  <div className="lm-gal-cab">
+    <span className="lm-gal-kicker">Galería</span>
+    <p className="lm-gal-titulo">Así se vive Lomas del Mar</p>
+  </div>
+  <div className="lm-gal-pista">
+    {GALERIA.map((g, i) => (
+      <figure key={g.img} className={`lm-gal-item lm-gal-${i + 1}`}>
+        <img src={g.img} alt={g.alt} loading="lazy" decoding="async" />
+        <figcaption className="lm-gal-frase">{g.frase}</figcaption>
+      </figure>
+    ))}
+  </div>
+  <p className="lm-gal-desliza" aria-hidden="true">Desliza para ver más →</p>
 </section>
 
 {/* Las variantes de /google/* van sin calculadora: son landings cortas de un solo formulario. */}
@@ -1450,8 +1572,18 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
       </div>
     </div>
 
+    {/* Solo celular: video de Lomas del Mar de la página de inicio (reemplaza los dos videos de dron). */}
+    <div className="lm-video-movil">
+      <video id="lomas-video-movil" muted loop playsInline preload="none" poster="/assets/homepage-v2/video-lomas-del-mar-poster.webp"></video>
+      <div className="lm-video-movil-sombra"></div>
+      <div className="lm-video-movil-texto">
+        <div>Terreno Lomas del Mar</div>
+        <div>El Tabo · Litoral Central · Vista panorámica</div>
+      </div>
+    </div>
+
     
-    <div style={{"display":"flex","flexWrap":"wrap","justifyContent":"center","gap":"40px","marginTop":"44px","paddingTop":"40px","borderTop":"1px solid rgba(255,255,255,.07)"}} data-animate="">
+    <div className="lm-proy-datos" style={{"display":"flex","flexWrap":"wrap","justifyContent":"center","gap":"40px","marginTop":"44px","paddingTop":"40px","borderTop":"1px solid rgba(255,255,255,.07)"}} data-animate="">
       <div style={{"textAlign":"center"}}>
         <div style={{"font":"800 clamp(1.4rem,2.5vw,2rem) 'Montserrat',sans-serif","color":"#76d845","marginBottom":"4px"}}>Terrenos 200m² y 390m²</div>
         <div style={{"font":"400 13px 'Roboto',sans-serif","color":"rgba(255,255,255,.45)"}}>Dos opciones de terreno disponibles</div>
@@ -1464,18 +1596,19 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
       <div style={{"width":"1px","background":"rgba(255,255,255,.1)","alignSelf":"stretch"}}></div>
       <div style={{"textAlign":"center"}}>
         <div style={{"font":"800 28px 'Montserrat',sans-serif","color":"#76d845","marginBottom":"4px"}}>Urbanizado</div>
-        <div style={{"font":"400 13px 'Roboto',sans-serif","color":"rgba(255,255,255,.45)"}}>Agua · Luz · Portón</div>
+        <div className="lm-proy-iconos">
+          <span className="lm-sr">Agua · Luz · Portón</span>
+          <span title="Agua" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3.5c3.5 4.2 6 7.4 6 10.5a6 6 0 0 1-12 0c0-3.1 2.5-6.3 6-10.5z" /></svg></span>
+          <span title="Luz" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2.5L4.5 13.5H12l-1 8 8.5-11H12z" /></svg></span>
+          <span title="Portón" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21V8l9-4.5L21 8v13" /><path d="M7 21v-9h10v9M10 12v9M14 12v9" /></svg></span>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 
-<section style={{"position":"relative","padding":"80px 20px","overflow":"hidden","background":"#0a1520"}}>
-  
-  <div style={{"position":"absolute","inset":"0","background":"url('https://images.unsplash.com/photo-1476610182048-b716b8518aae?w=1920&auto=format&fit=crop&q=85') center 50%/cover no-repeat"}}></div>
-  
-  <div style={{"position":"absolute","inset":"0","background":"linear-gradient(160deg,rgba(10,21,32,.82) 0%,rgba(12,26,40,.75) 50%,rgba(10,21,32,.85) 100%)"}}></div>
+<section className="lm-lugares" style={{"position":"relative","padding":"80px 20px","overflow":"hidden","background":"#f4f6fc"}}>
   
   <div style={{"position":"absolute","top":"-80px","right":"-60px","width":"360px","height":"360px","background":"radial-gradient(circle,rgba(118,216,69,.12) 0%,transparent 70%)","borderRadius":"50%","pointerEvents":"none"}}></div>
   <div style={{"maxWidth":"1280px","margin":"0 auto","position":"relative","zIndex":"1"}}>
@@ -1483,234 +1616,67 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
     <div style={{"textAlign":"center","marginBottom":"52px"}} data-animate="">
       <div style={{"display":"inline-flex","alignItems":"center","gap":"8px","marginBottom":"14px"}}>
         <span style={{"display":"inline-block","width":"32px","height":"2px","background":"linear-gradient(90deg,#76d845,#4ba646)"}}></span>
-        <span style={{"font":"600 12px 'Montserrat',sans-serif","color":"#76d845","textTransform":"uppercase","letterSpacing":".12em"}}>Zona de alta plusvalía</span>
+        <span style={{"font":"600 12px 'Montserrat',sans-serif","color":"#4ba646","textTransform":"uppercase","letterSpacing":".12em"}}>Zona de alta plusvalía</span>
         <span style={{"display":"inline-block","width":"32px","height":"2px","background":"linear-gradient(90deg,#4ba646,#76d845)"}}></span>
       </div>
-      <h2 style={{"font":"800 clamp(1.8rem,3.5vw,2.6rem)/1.2 'Montserrat',sans-serif","color":"#fff","marginBottom":"12px"}}>Todo lo que te espera<br />a minutos de tu terreno</h2>
-      <p className="m-ocultar" style={{"font":"400 15px/1.7 'Roboto',sans-serif","color":"rgba(255,255,255,.5)","maxWidth":"520px","margin":"0 auto"}}>Lomas del Mar está en El Tabo, a 12 minutos de Isla Negra, rodeado de los destinos más icónicos del Litoral Central de Chile.</p>
+      <h2 style={{"font":"800 clamp(1.8rem,3.5vw,2.6rem)/1.2 'Montserrat',sans-serif","color":"#1c2831","marginBottom":"12px"}}>Todo lo que te espera<br />a minutos de tu terreno</h2>
+      <p className="m-ocultar" style={{"font":"400 15px/1.7 'Roboto',sans-serif","color":"#64748b","maxWidth":"520px","margin":"0 auto"}}>Lomas del Mar está en El Tabo, a 12 minutos de Isla Negra, rodeado de los destinos más icónicos del Litoral Central de Chile.</p>
     </div>
 
     
-    <div style={{"display":"grid","gridTemplateColumns":"repeat(auto-fit,minmax(260px,1fr))","gap":"16px"}} data-animate-stagger="">
-
-      
-      <div style={{"position":"relative","borderRadius":"20px","overflow":"hidden","aspectRatio":"3/4","cursor":"default","transition":"transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s","border":"2px solid rgba(118,216,69,.4)"}} >
-        <img src="/assets/minipie/pasted-1782761706285-0.webp" loading="lazy" decoding="async" alt="Playa El Tabo" style={{"position":"absolute","inset":"0","width":"100%","height":"100%","objectFit":"cover","display":"block","transition":"transform .6s ease"}}  />
-        
-        <div style={{"position":"absolute","inset":"0","background":"linear-gradient(to top,rgba(10,18,28,.92) 0%,rgba(10,18,28,.3) 45%,transparent 100%)"}}></div>
-        
-        <div style={{"position":"absolute","top":"14px","left":"14px","background":"rgba(118,216,69,.9)","backdropFilter":"blur(8px)","borderRadius":"100px","padding":"5px 12px","font":"700 11px 'Montserrat',sans-serif","color":"#fff"}}>📍 5 min</div>
-        
-        <div style={{"position":"absolute","bottom":"0","left":"0","right":"0","padding":"24px 20px"}}>
-          <div style={{"font":"700 10px 'Montserrat',sans-serif","color":"rgba(255,255,255,.55)","textTransform":"uppercase","letterSpacing":".1em","marginBottom":"5px"}}>Playa</div>
-          <div style={{"font":"800 22px 'Montserrat',sans-serif","color":"#fff","lineHeight":"1.1","marginBottom":"6px"}}>El Tabo</div>
-          <div style={{"font":"400 13px 'Roboto',sans-serif","color":"rgba(255,255,255,.6)","lineHeight":"1.5"}}>Playa icónica del litoral con arena extensa y aguas del Pacífico</div>
-        </div>
-      </div>
-
-      
-      <div style={{"position":"relative","borderRadius":"20px","overflow":"hidden","aspectRatio":"3/4","cursor":"default","transition":"transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s","border":"2px solid rgba(118,216,69,.4)"}} >
-        <img src="/assets/minipie/pasted-1782761902415-0.webp" loading="lazy" decoding="async" alt="Quebrada de Córdova" style={{"position":"absolute","inset":"0","width":"100%","height":"100%","objectFit":"cover","display":"block","transition":"transform .6s ease"}}  />
-        <div style={{"position":"absolute","inset":"0","background":"linear-gradient(to top,rgba(10,18,28,.92) 0%,rgba(10,18,28,.3) 45%,transparent 100%)"}}></div>
-        <div style={{"position":"absolute","top":"14px","left":"14px","background":"rgba(118,216,69,.9)","backdropFilter":"blur(8px)","borderRadius":"100px","padding":"5px 12px","font":"700 11px 'Montserrat',sans-serif","color":"#fff"}}>📍 8 min</div>
-        <div style={{"position":"absolute","bottom":"0","left":"0","right":"0","padding":"24px 20px"}}>
-          <div style={{"font":"700 10px 'Montserrat',sans-serif","color":"rgba(255,255,255,.55)","textTransform":"uppercase","letterSpacing":".1em","marginBottom":"5px"}}>Naturaleza</div>
-          <div style={{"font":"800 22px 'Montserrat',sans-serif","color":"#fff","lineHeight":"1.1","marginBottom":"6px"}}>Quebrada de Córdova</div>
-          <div style={{"font":"400 13px 'Roboto',sans-serif","color":"rgba(255,255,255,.6)","lineHeight":"1.5"}}>Paisaje natural único donde el río se une al océano Pacífico</div>
-        </div>
-      </div>
-
-      
-      <div style={{"position":"relative","borderRadius":"20px","overflow":"hidden","aspectRatio":"3/4","cursor":"default","transition":"transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s","border":"2px solid rgba(118,216,69,.4)"}} >
-        <img src="/assets/minipie/pasted-1782761935471-0.webp" loading="lazy" decoding="async" alt="Isla Negra — Casa de Pablo Neruda" style={{"position":"absolute","inset":"0","width":"100%","height":"100%","objectFit":"cover","display":"block","transition":"transform .6s ease"}}  />
-        <div style={{"position":"absolute","inset":"0","background":"linear-gradient(to top,rgba(10,18,28,.92) 0%,rgba(10,18,28,.3) 45%,transparent 100%)"}}></div>
-        <div style={{"position":"absolute","top":"14px","left":"14px","background":"rgba(118,216,69,.9)","backdropFilter":"blur(8px)","borderRadius":"100px","padding":"5px 12px","font":"700 11px 'Montserrat',sans-serif","color":"#fff"}}>📍 12 min</div>
-        <div style={{"position":"absolute","bottom":"0","left":"0","right":"0","padding":"24px 20px"}}>
-          <div style={{"font":"700 10px 'Montserrat',sans-serif","color":"rgba(255,255,255,.55)","textTransform":"uppercase","letterSpacing":".1em","marginBottom":"5px"}}>Cultura · Patrimonio</div>
-          <div style={{"font":"800 22px 'Montserrat',sans-serif","color":"#fff","lineHeight":"1.1","marginBottom":"6px"}}>Isla Negra</div>
-          <div style={{"font":"400 13px 'Roboto',sans-serif","color":"rgba(255,255,255,.6)","lineHeight":"1.5"}}>La Casa Museo de Pablo Neruda, Monumento Histórico Nacional</div>
-        </div>
-      </div>
-
-      
-      <div style={{"position":"relative","borderRadius":"20px","overflow":"hidden","aspectRatio":"3/4","cursor":"default","transition":"transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s","border":"2px solid rgba(118,216,69,.4)"}} >
-        <img src="/assets/minipie/pasted-1782761947129-0.webp" loading="lazy" decoding="async" alt="Algarrobo — San Alfonso del Mar y su gran laguna cristalina" style={{"position":"absolute","inset":"0","width":"100%","height":"100%","objectFit":"cover","display":"block","transition":"transform .6s ease"}}  />
-        <div style={{"position":"absolute","inset":"0","background":"linear-gradient(to top,rgba(10,18,28,.92) 0%,rgba(10,18,28,.3) 45%,transparent 100%)"}}></div>
-        <div style={{"position":"absolute","top":"14px","left":"14px","background":"rgba(118,216,69,.9)","backdropFilter":"blur(8px)","borderRadius":"100px","padding":"5px 12px","font":"700 11px 'Montserrat',sans-serif","color":"#fff"}}>📍 20 min</div>
-        <div style={{"position":"absolute","bottom":"0","left":"0","right":"0","padding":"24px 20px"}}>
-          <div style={{"font":"700 10px 'Montserrat',sans-serif","color":"rgba(255,255,255,.55)","textTransform":"uppercase","letterSpacing":".1em","marginBottom":"5px"}}>Turismo · Recreación</div>
-          <div style={{"font":"800 22px 'Montserrat',sans-serif","color":"#fff","lineHeight":"1.1","marginBottom":"6px"}}>Algarrobo</div>
-          <div style={{"font":"400 13px 'Roboto',sans-serif","color":"rgba(255,255,255,.6)","lineHeight":"1.5"}}>San Alfonso del Mar y su gran laguna cristalina · Playas exclusivas del Litoral</div>
-        </div>
-      </div>
-
+    <div className="lm-lugares-grid" data-animate-stagger="">
+      {LUGARES.map((l) => {
+        const girada = lugarAbierto === l.titulo
+        return (
+          <div
+            key={l.titulo}
+            className="lm-lugar"
+            role="button"
+            tabIndex={0}
+            aria-pressed={girada}
+            aria-label={`${l.titulo}: ${girada ? 'volver a la foto' : 'ver qué encontrarás'}`}
+            onClick={() => girarLugar(l.titulo)}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); girarLugar(l.titulo) } }}
+          >
+            <div className={`lm-lugar-flip${girada ? ' lm-girada' : ''}`}>
+              {/* Cara frontal: la foto */}
+              <div className="lm-lugar-cara" aria-hidden={girada}>
+                <img src={l.img} loading="lazy" decoding="async" alt={l.alt} className="lm-lugar-img" />
+                <div className="lm-lugar-grad"></div>
+                <div className="lm-lugar-badge">📍 {l.min}</div>
+                <div className="lm-lugar-mas" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                </div>
+                <div className="lm-lugar-texto">
+                  <div className="lm-lugar-cat">{l.cat}</div>
+                  <div className="lm-lugar-titulo">{l.titulo}</div>
+                  <div className="lm-lugar-desc">{l.desc}</div>
+                </div>
+              </div>
+              {/* Reverso: qué encontrará el cliente en el lugar */}
+              <div className="lm-lugar-cara lm-lugar-reverso" aria-hidden={!girada}>
+                <div className="lm-rev-top">
+                  <span className="lm-lugar-badge lm-rev-badge">📍 {l.min}</span>
+                  <span className="lm-lugar-cat">{l.cat}</span>
+                </div>
+                <div className="lm-rev-titulo">{l.titulo}</div>
+                <ul className="lm-rev-lista">
+                  {l.info.map((t) => <li key={t}>{t}</li>)}
+                </ul>
+                <div className="lm-rev-hint">Toca para volver</div>
+              </div>
+            </div>
+          </div>
+        )
+      })}
     </div>
+    <p className="lm-lugares-desliza" aria-hidden="true">Desliza para ver más lugares →</p>
 
-    
     <div style={{"textAlign":"center","marginTop":"52px"}} data-animate="">
       <button onClick={toForm} className="btn-destello" style={{"background":"linear-gradient(135deg,#76d845,#4ba646)","color":"#fff","border":"none","padding":"16px 40px","borderRadius":"14px","font":"700 16px 'Montserrat',sans-serif","cursor":"pointer","boxShadow":"0 8px 32px rgba(118,216,69,.4)","letterSpacing":".02em"}}>
         Quiero mi terreno aquí →
       </button>
-      <p className="m-ocultar" style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.3)","marginTop":"12px"}}>Todo esto a minutos de Lomas del Mar</p>
-    </div>
-  </div>
-</section>
-
-
-<section id="testimonios" style={{"position":"relative","overflow":"hidden","background":"#f5f9f0","padding":"72px 0 0"}}>
-  
-  <div style={{"position":"absolute","top":"-100px","left":"-80px","width":"380px","height":"380px","background":"radial-gradient(circle,rgba(118,216,69,.1) 0%,transparent 70%)","borderRadius":"50%","pointerEvents":"none"}}></div>
-  <div style={{"position":"absolute","top":"200px","right":"-100px","width":"340px","height":"340px","background":"radial-gradient(circle,rgba(50,83,102,.08) 0%,transparent 70%)","borderRadius":"50%","pointerEvents":"none"}}></div>
-
-  <div style={{"maxWidth":"1160px","margin":"0 auto","padding":"0 20px","position":"relative","zIndex":"1"}}>
-    
-    <div style={{"textAlign":"center","marginBottom":"40px"}} data-animate="">
-      <div style={{"display":"inline-flex","alignItems":"center","gap":"8px","marginBottom":"14px"}}>
-        <span style={{"display":"inline-block","width":"32px","height":"2px","background":"linear-gradient(90deg,#76d845,#4ba646)"}}></span>
-        <span style={{"font":"600 12px 'Montserrat',sans-serif","color":"#4ba646","textTransform":"uppercase","letterSpacing":".12em"}}>Clientes felices</span>
-        <span style={{"display":"inline-block","width":"32px","height":"2px","background":"linear-gradient(90deg,#4ba646,#76d845)"}}></span>
-      </div>
-      <h2 style={{"font":"800 clamp(1.8rem,3.5vw,2.6rem)/1.2 'Montserrat',sans-serif","color":"#1a2b3d","marginBottom":"18px"}}>Lo que dicen nuestros clientes</h2>
-      
-      <div style={{"display":"inline-flex","alignItems":"center","gap":"14px","background":"#fff","border":"1px solid #e3ebe0","borderRadius":"100px","padding":"10px 24px","boxShadow":"0 6px 20px rgba(50,83,102,.08)"}}>
-        <svg viewBox="0 0 24 24" width="24" height="24" style={{"flexShrink":"0"}}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
-        <div style={{"textAlign":"left","borderLeft":"1px solid #eee","paddingLeft":"14px"}}>
-          <div style={{"font":"600 14px 'Montserrat',sans-serif","color":"#1a2b3d"}}>Reseñas reales de Google</div>
-          <div style={{"font":"400 11px 'Roboto',sans-serif","color":"#94A3B8"}}>Lo que dicen nuestros clientes</div>
-        </div>
-      </div>
-    </div>
-
-    
-    <div className="testimonio-featured" style={{"display":"grid","gridTemplateColumns":"1fr 1fr","gap":"24px","marginBottom":"24px"}} data-animate="">
-
-      
-      <div style={{"position":"relative","borderRadius":"22px","overflow":"hidden","background":"#0e1a24","boxShadow":"0 16px 48px rgba(14,26,36,.28)","minHeight":"420px"}}>
-        <video id="testimonial-video" src="/assets/minipie/testimonio-video.mp4" playsInline preload="none" poster="/assets/minipie/testimonio-video-poster.webp" style={{"width":"100%","height":"100%","objectFit":"cover","display":"block","position":"absolute","inset":"0"}}></video>
-        
-        <div id="video-overlay" onClick={playTestimonial} style={{"position":"absolute","inset":"0","zIndex":"2","cursor":"pointer","display":"flex","flexDirection":"column","justifyContent":"flex-end","background":"linear-gradient(to top,rgba(14,26,36,.85) 0%,rgba(14,26,36,.1) 45%,rgba(14,26,36,.35) 100%)","transition":"opacity .4s ease"}}>
-          
-          <div style={{"position":"absolute","top":"50%","left":"50%","transform":"translate(-50%,-50%)","width":"72px","height":"72px","background":"rgba(118,216,69,.95)","borderRadius":"50%","display":"flex","alignItems":"center","justifyContent":"center","boxShadow":"0 8px 28px rgba(118,216,69,.5)"}}>
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" style={{"marginLeft":"4px"}}><path d="M8 5v14l11-7z"></path></svg>
-          </div>
-          
-          <div style={{"position":"relative","padding":"24px","zIndex":"1"}}>
-            <div style={{"display":"inline-flex","alignItems":"center","gap":"6px","background":"rgba(118,216,69,.2)","border":"1px solid rgba(118,216,69,.4)","borderRadius":"100px","padding":"4px 12px","marginBottom":"10px"}}>
-              <span style={{"width":"7px","height":"7px","background":"#76d845","borderRadius":"50%","display":"inline-block"}}></span>
-              <span style={{"font":"700 10px 'Montserrat',sans-serif","color":"#b8f07a","textTransform":"uppercase","letterSpacing":".08em"}}>Video testimonio</span>
-            </div>
-            <div style={{"font":"800 19px 'Montserrat',sans-serif","color":"#fff","lineHeight":"1.2","marginBottom":"4px"}}>Un cliente de Arena y Sol</div>
-            <div style={{"font":"400 13px 'Roboto',sans-serif","color":"rgba(255,255,255,.7)"}}>Su experiencia invirtiendo con Alimin · Toca para reproducir</div>
-          </div>
-        </div>
-      </div>
-
-      
-      <div style={{"background":"linear-gradient(155deg,#325366 0%,#1a2b3d 100%)","borderRadius":"22px","padding":"36px","display":"flex","flexDirection":"column","justifyContent":"space-between","boxShadow":"0 16px 48px rgba(50,83,102,.25)","position":"relative","overflow":"hidden","border":"2px solid rgba(118,216,69,.4)"}}>
-        <div style={{"position":"absolute","top":"24px","right":"28px","font":"900 90px 'Montserrat',serif","color":"rgba(118,216,69,.14)","lineHeight":"1"}}>&ldquo;</div>
-        <div style={{"position":"relative","zIndex":"1"}}>
-          <div style={{"display":"flex","alignItems":"center","gap":"10px","marginBottom":"18px"}}>
-            <span style={{"color":"#FBBC04","fontSize":"15px","letterSpacing":"1px"}}>★★★★★</span>
-            <span style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.5)"}}>Hace 50 semanas</span>
-          </div>
-          <p style={{"font":"400 17px/1.7 'Roboto',sans-serif","color":"#fff","marginBottom":"24px"}}>&ldquo;Excelente lugar, amo mi terreno aquí en El Tabo. Desde que invertí con ustedes mi vida mejoró radicalmente. Me costó mucho confiar pero me atreví a dar el primer paso y ahora estoy feliz. ¡Muchas gracias por esta oportunidad!&rdquo;</p>
-        </div>
-        <div style={{"display":"flex","alignItems":"center","gap":"12px","position":"relative","zIndex":"1"}}>
-          <div style={{"width":"46px","height":"46px","borderRadius":"50%","background":"linear-gradient(135deg,#6ac28f,#4ba646)","display":"flex","alignItems":"center","justifyContent":"center","font":"700 16px 'Montserrat',sans-serif","color":"#fff","flexShrink":"0"}}>SU</div>
-          <div style={{"flex":"1"}}>
-            <div style={{"display":"flex","alignItems":"center","gap":"6px"}}>
-              <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#fff"}}>Sebastián Ullbrish</span>
-              <svg viewBox="0 0 24 24" width="15" height="15" style={{"flexShrink":"0"}}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
-            </div>
-            <div style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.5)"}}>2 opiniones · 18 fotos</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    
-    <div className="testimonials-grid" style={{"paddingBottom":"64px"}} data-animate-stagger="">
-
-      
-      <div className="gr-card" style={{"background":"#fff","borderRadius":"18px","padding":"26px","boxShadow":"0 4px 20px rgba(50,83,102,.07)","border":"1px solid #eef3ec"}}>
-        <div style={{"display":"flex","alignItems":"center","gap":"12px","marginBottom":"14px"}}>
-          <div style={{"width":"44px","height":"44px","borderRadius":"50%","background":"linear-gradient(135deg,#4ba646,#325366)","display":"flex","alignItems":"center","justifyContent":"center","font":"700 15px 'Montserrat',sans-serif","color":"#fff","flexShrink":"0"}}>LB</div>
-          <div style={{"flex":"1","minWidth":"0"}}>
-            <div style={{"display":"flex","alignItems":"center","gap":"5px"}}><span style={{"font":"600 14px 'Montserrat',sans-serif","color":"#1a2b3d"}}>Liz Beth</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4285F4" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></div>
-            <div style={{"font":"400 11px 'Roboto',sans-serif","color":"#94A3B8"}}>Local Guide · 14 opiniones</div>
-          </div>
-          <svg viewBox="0 0 24 24" width="20" height="20" style={{"flexShrink":"0"}}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
-        </div>
-        <div style={{"display":"flex","alignItems":"center","gap":"8px","marginBottom":"10px"}}><span style={{"color":"#FBBC04","fontSize":"15px","letterSpacing":"1px"}}>★★★★★</span><span style={{"font":"400 12px 'Roboto',sans-serif","color":"#94A3B8"}}>Hace 16 semanas</span></div>
-        <p style={{"font":"400 14px/1.6 'Roboto',sans-serif","color":"#4B5563"}}>Excelente experiencia. Trámite rápido, ágil y muy confiable. Todo fue claro y bien gestionado 😊</p>
-      </div>
-
-      
-      <div className="gr-card" style={{"background":"#fff","borderRadius":"18px","padding":"26px","boxShadow":"0 4px 20px rgba(50,83,102,.07)","border":"1px solid #eef3ec"}}>
-        <div style={{"display":"flex","alignItems":"center","gap":"12px","marginBottom":"14px"}}>
-          <div style={{"width":"44px","height":"44px","borderRadius":"50%","background":"linear-gradient(135deg,#76d845,#4ba646)","display":"flex","alignItems":"center","justifyContent":"center","font":"700 15px 'Montserrat',sans-serif","color":"#fff","flexShrink":"0"}}>RC</div>
-          <div style={{"flex":"1","minWidth":"0"}}>
-            <div style={{"display":"flex","alignItems":"center","gap":"5px"}}><span style={{"font":"600 14px 'Montserrat',sans-serif","color":"#1a2b3d"}}>Romina Cabrera</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4285F4" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></div>
-            <div style={{"font":"400 11px 'Roboto',sans-serif","color":"#94A3B8"}}>2 opiniones · 11 fotos</div>
-          </div>
-          <svg viewBox="0 0 24 24" width="20" height="20" style={{"flexShrink":"0"}}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
-        </div>
-        <div style={{"display":"flex","alignItems":"center","gap":"8px","marginBottom":"10px"}}><span style={{"color":"#FBBC04","fontSize":"15px","letterSpacing":"1px"}}>★★★★★</span><span style={{"font":"400 12px 'Roboto',sans-serif","color":"#94A3B8"}}>Hace 16 semanas</span></div>
-        <p style={{"font":"400 14px/1.6 'Roboto',sans-serif","color":"#4B5563"}}>Excelente experiencia, la gestión fue rápida y eficaz, me tenían al tanto de todo. ¡Feliz con mi inversión!</p>
-      </div>
-
-      
-      <div className="gr-card" style={{"background":"#fff","borderRadius":"18px","padding":"26px","boxShadow":"0 4px 20px rgba(50,83,102,.07)","border":"1px solid #eef3ec"}}>
-        <div style={{"display":"flex","alignItems":"center","gap":"12px","marginBottom":"14px"}}>
-          <div style={{"width":"44px","height":"44px","borderRadius":"50%","background":"linear-gradient(135deg,#325366,#6ac28f)","display":"flex","alignItems":"center","justifyContent":"center","font":"700 15px 'Montserrat',sans-serif","color":"#fff","flexShrink":"0"}}>AP</div>
-          <div style={{"flex":"1","minWidth":"0"}}>
-            <div style={{"display":"flex","alignItems":"center","gap":"5px"}}><span style={{"font":"600 14px 'Montserrat',sans-serif","color":"#1a2b3d"}}>Álvaro Pinto</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4285F4" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></div>
-            <div style={{"font":"400 11px 'Roboto',sans-serif","color":"#94A3B8"}}>2 opiniones</div>
-          </div>
-          <svg viewBox="0 0 24 24" width="20" height="20" style={{"flexShrink":"0"}}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
-        </div>
-        <div style={{"display":"flex","alignItems":"center","gap":"8px","marginBottom":"10px"}}><span style={{"color":"#FBBC04","fontSize":"15px","letterSpacing":"1px"}}>★★★★★</span><span style={{"font":"400 12px 'Roboto',sans-serif","color":"#94A3B8"}}>Hace 16 semanas</span></div>
-        <p style={{"font":"400 14px/1.6 'Roboto',sans-serif","color":"#4B5563"}}>Muy responsables, todo genial. La gestión fue fantástica y el terreno está en perfectas condiciones. ¡Los recomiendo!</p>
-      </div>
-
-      
-      <div className="gr-card" style={{"background":"#fff","borderRadius":"18px","padding":"26px","boxShadow":"0 4px 20px rgba(50,83,102,.07)","border":"1px solid #eef3ec"}}>
-        <div style={{"display":"flex","alignItems":"center","gap":"12px","marginBottom":"14px"}}>
-          <div style={{"width":"44px","height":"44px","borderRadius":"50%","background":"linear-gradient(135deg,#4ba646,#76d845)","display":"flex","alignItems":"center","justifyContent":"center","font":"700 15px 'Montserrat',sans-serif","color":"#fff","flexShrink":"0"}}>RB</div>
-          <div style={{"flex":"1","minWidth":"0"}}>
-            <div style={{"display":"flex","alignItems":"center","gap":"5px"}}><span style={{"font":"600 14px 'Montserrat',sans-serif","color":"#1a2b3d"}}>Reina Barrios</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4285F4" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></div>
-            <div style={{"font":"400 11px 'Roboto',sans-serif","color":"#94A3B8"}}>Local Guide · 16 opiniones</div>
-          </div>
-          <svg viewBox="0 0 24 24" width="20" height="20" style={{"flexShrink":"0"}}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
-        </div>
-        <div style={{"display":"flex","alignItems":"center","gap":"8px","marginBottom":"10px"}}><span style={{"color":"#FBBC04","fontSize":"15px","letterSpacing":"1px"}}>★★★★★</span><span style={{"font":"400 12px 'Roboto',sans-serif","color":"#94A3B8"}}>Hace 3 meses</span></div>
-        <p style={{"font":"400 14px/1.6 'Roboto',sans-serif","color":"#4B5563"}}>Muy buenos los proyectos, cerca al centro del Tabo, opciones de pago y fácil de llegar.</p>
-      </div>
-    </div>
-  </div>
-
-  
-  <div style={{"position":"relative","overflow":"hidden","background":"#edf7e0","padding":"48px 0 56px"}}>
-    
-    <div style={{"position":"absolute","inset":"0","background":"linear-gradient(160deg,#edf7e0 0%,#f2fce8 50%,#e4f5d4 100%)"}}></div>
-    <div style={{"position":"relative","zIndex":"1","textAlign":"center","marginBottom":"28px","padding":"0 20px"}}>
-      <h3 style={{"font":"800 clamp(1.4rem,3vw,2rem) 'Montserrat',sans-serif","color":"#1a2b1a"}}>Nuestros nuevos clientes en Lomas del Mar</h3>
-    </div>
-    <div id="client-marquee" style={{"position":"relative","zIndex":"1","overflow":"hidden","width":"100%","WebkitMaskImage":"linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)","maskImage":"linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)"}}>
-      <div className="marquee-track" style={{"display":"flex","gap":"18px","width":"max-content","animation":"marqueeScroll 38s linear infinite","padding":"0 9px"}}>
-        <img className="client-shot" src="/assets/minipie/testimonio-1.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-2.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-3.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-4.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-5.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-6.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-1.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-2.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-3.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-4.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-5.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-6.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-      </div>
+      <p className="m-ocultar" style={{"font":"400 12px 'Roboto',sans-serif","color":"#64748b","marginTop":"12px"}}>Todo esto a minutos de Lomas del Mar</p>
     </div>
   </div>
 </section>
@@ -1875,15 +1841,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
       
       <div>
         
-        <div style={{"borderRadius":"20px","overflow":"hidden","position":"relative","background":"#071510","boxShadow":"0 20px 60px rgba(0,0,0,.5)","border":"2px solid rgba(118,216,69,.4)","marginBottom":"20px"}}>
-          <video id="urbano-video" src="/assets/minipie/Rural_terrain_transforming_into_..._202606290523.mp4" style={{"width":"100%","display":"block","maxHeight":"420px","objectFit":"cover"}} muted loop playsInline preload="none"></video>
-          <div style={{"position":"absolute","inset":"0","background":"linear-gradient(to top,rgba(10,21,32,.8) 0%,transparent 50%)","pointerEvents":"none"}}></div>
-          <div style={{"position":"absolute","bottom":"18px","left":"18px"}}>
-            <div style={{"font":"700 9px 'Montserrat',sans-serif","color":"#76d845","textTransform":"uppercase","letterSpacing":".1em","marginBottom":"4px"}}>🔴 EN PROGRESO</div>
-            <div style={{"font":"700 16px 'Montserrat',sans-serif","color":"#fff"}}>Urbanización en marcha</div>
-            <div style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.6)"}}>Lomas del Mar · El Tabo · 2026</div>
-          </div>
-        </div>
+        {/* Se quitó el video de urbanización de esta sección. */}
 
         
         <div style={{"background":"rgba(118,216,69,.15)","border":"1.5px solid rgba(118,216,69,.3)","borderRadius":"16px","padding":"20px 24px","display":"flex","alignItems":"center","gap":"16px","marginBottom":"16px"}}>
@@ -1907,10 +1865,257 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
 </section>
 
 
+<section id="testimonios" className="lm-testimonios" style={{"position":"relative","overflow":"hidden","background":"#f5f9f0","padding":"72px 0 0"}}>
+  
+  <div style={{"position":"absolute","top":"-100px","left":"-80px","width":"380px","height":"380px","background":"radial-gradient(circle,rgba(118,216,69,.1) 0%,transparent 70%)","borderRadius":"50%","pointerEvents":"none"}}></div>
+  <div style={{"position":"absolute","top":"200px","right":"-100px","width":"340px","height":"340px","background":"radial-gradient(circle,rgba(50,83,102,.08) 0%,transparent 70%)","borderRadius":"50%","pointerEvents":"none"}}></div>
+
+  <div style={{"maxWidth":"1160px","margin":"0 auto","padding":"0 20px","position":"relative","zIndex":"1"}}>
+    
+    <div style={{"textAlign":"center","marginBottom":"40px"}} data-animate="">
+      <div style={{"display":"inline-flex","alignItems":"center","gap":"8px","marginBottom":"14px"}}>
+        <span style={{"display":"inline-block","width":"32px","height":"2px","background":"linear-gradient(90deg,#76d845,#4ba646)"}}></span>
+        <span style={{"font":"600 12px 'Montserrat',sans-serif","color":"#4ba646","textTransform":"uppercase","letterSpacing":".12em"}}>Clientes felices</span>
+        <span style={{"display":"inline-block","width":"32px","height":"2px","background":"linear-gradient(90deg,#4ba646,#76d845)"}}></span>
+      </div>
+      <h2 style={{"font":"800 clamp(1.8rem,3.5vw,2.6rem)/1.2 'Montserrat',sans-serif","color":"#1a2b3d","marginBottom":"18px"}}>Lo que dicen nuestros clientes</h2>
+      
+      <div style={{"display":"inline-flex","alignItems":"center","gap":"14px","background":"#fff","border":"1px solid #e3ebe0","borderRadius":"100px","padding":"10px 24px","boxShadow":"0 6px 20px rgba(50,83,102,.08)"}}>
+        <svg viewBox="0 0 24 24" width="24" height="24" style={{"flexShrink":"0"}}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
+        <div style={{"textAlign":"left","borderLeft":"1px solid #eee","paddingLeft":"14px"}}>
+          <div style={{"font":"600 14px 'Montserrat',sans-serif","color":"#1a2b3d"}}>Reseñas reales de Google</div>
+          <div style={{"font":"400 11px 'Roboto',sans-serif","color":"#94A3B8"}}>Lo que dicen nuestros clientes</div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div className="testimonio-featured" style={{"display":"grid","gridTemplateColumns":"1fr 1fr","gap":"24px","marginBottom":"24px"}} data-animate="">
+
+      
+      <div style={{"position":"relative","borderRadius":"22px","overflow":"hidden","background":"#0e1a24","boxShadow":"0 16px 48px rgba(14,26,36,.28)","minHeight":"420px"}}>
+        <video id="testimonial-video" src="/assets/minipie/testimonio-video.mp4" playsInline preload="none" poster="/assets/minipie/testimonio-video-poster.webp" style={{"width":"100%","height":"100%","objectFit":"cover","display":"block","position":"absolute","inset":"0"}}></video>
+        
+        <div id="video-overlay" onClick={playTestimonial} style={{"position":"absolute","inset":"0","zIndex":"2","cursor":"pointer","display":"flex","flexDirection":"column","justifyContent":"flex-end","background":"linear-gradient(to top,rgba(14,26,36,.85) 0%,rgba(14,26,36,.1) 45%,rgba(14,26,36,.35) 100%)","transition":"opacity .4s ease"}}>
+          
+          <div style={{"position":"absolute","top":"50%","left":"50%","transform":"translate(-50%,-50%)","width":"72px","height":"72px","background":"rgba(118,216,69,.95)","borderRadius":"50%","display":"flex","alignItems":"center","justifyContent":"center","boxShadow":"0 8px 28px rgba(118,216,69,.5)"}}>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" style={{"marginLeft":"4px"}}><path d="M8 5v14l11-7z"></path></svg>
+          </div>
+          
+          <div style={{"position":"relative","padding":"24px","zIndex":"1"}}>
+            <div style={{"display":"inline-flex","alignItems":"center","gap":"6px","background":"rgba(118,216,69,.2)","border":"1px solid rgba(118,216,69,.4)","borderRadius":"100px","padding":"4px 12px","marginBottom":"10px"}}>
+              <span style={{"width":"7px","height":"7px","background":"#76d845","borderRadius":"50%","display":"inline-block"}}></span>
+              <span style={{"font":"700 10px 'Montserrat',sans-serif","color":"#b8f07a","textTransform":"uppercase","letterSpacing":".08em"}}>Video testimonio</span>
+            </div>
+            <div style={{"font":"800 19px 'Montserrat',sans-serif","color":"#fff","lineHeight":"1.2","marginBottom":"4px"}}>Un cliente de Arena y Sol</div>
+            <div style={{"font":"400 13px 'Roboto',sans-serif","color":"rgba(255,255,255,.7)"}}>Su experiencia invirtiendo con Alimin · Toca para reproducir</div>
+          </div>
+        </div>
+      </div>
+
+      
+      <div style={{"background":"linear-gradient(155deg,#325366 0%,#1a2b3d 100%)","borderRadius":"22px","padding":"36px","display":"flex","flexDirection":"column","justifyContent":"space-between","boxShadow":"0 16px 48px rgba(50,83,102,.25)","position":"relative","overflow":"hidden","border":"2px solid rgba(118,216,69,.4)"}}>
+        <div style={{"position":"absolute","top":"24px","right":"28px","font":"900 90px 'Montserrat',serif","color":"rgba(118,216,69,.14)","lineHeight":"1"}}>&ldquo;</div>
+        <div style={{"position":"relative","zIndex":"1"}}>
+          <div style={{"display":"flex","alignItems":"center","gap":"10px","marginBottom":"18px"}}>
+            <span style={{"color":"#FBBC04","fontSize":"15px","letterSpacing":"1px"}}>★★★★★</span>
+            <span style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.5)"}}>Hace 50 semanas</span>
+          </div>
+          <p style={{"font":"400 17px/1.7 'Roboto',sans-serif","color":"#fff","marginBottom":"24px"}}>&ldquo;Excelente lugar, amo mi terreno aquí en El Tabo. Desde que invertí con ustedes mi vida mejoró radicalmente. Me costó mucho confiar pero me atreví a dar el primer paso y ahora estoy feliz. ¡Muchas gracias por esta oportunidad!&rdquo;</p>
+        </div>
+        <div style={{"display":"flex","alignItems":"center","gap":"12px","position":"relative","zIndex":"1"}}>
+          <div style={{"width":"46px","height":"46px","borderRadius":"50%","background":"linear-gradient(135deg,#6ac28f,#4ba646)","display":"flex","alignItems":"center","justifyContent":"center","font":"700 16px 'Montserrat',sans-serif","color":"#fff","flexShrink":"0"}}>SU</div>
+          <div style={{"flex":"1"}}>
+            <div style={{"display":"flex","alignItems":"center","gap":"6px"}}>
+              <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#fff"}}>Sebastián Ullbrish</span>
+              <svg viewBox="0 0 24 24" width="15" height="15" style={{"flexShrink":"0"}}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
+            </div>
+            <div style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.5)"}}>2 opiniones · 18 fotos</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div className="testimonials-grid" style={{"paddingBottom":"64px"}} data-animate-stagger="">
+      <div className="lm-reviews-track">
+      <div className="gr-card lm-solo-movil" style={{"background":"#fff","borderRadius":"18px","padding":"26px","boxShadow":"0 4px 20px rgba(50,83,102,.07)","border":"1px solid #eef3ec"}}>
+        <div style={{"display":"flex","alignItems":"center","gap":"12px","marginBottom":"14px"}}>
+          <div style={{"width":"44px","height":"44px","borderRadius":"50%","background":"linear-gradient(135deg,#4ba646,#325366)","display":"flex","alignItems":"center","justifyContent":"center","font":"700 15px 'Montserrat',sans-serif","color":"#fff","flexShrink":"0"}}>SU</div>
+          <div style={{"flex":"1","minWidth":"0"}}>
+            <div style={{"display":"flex","alignItems":"center","gap":"5px"}}><span style={{"font":"600 14px 'Montserrat',sans-serif","color":"#1a2b3d"}}>Sebastián Ullbrish</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4285F4" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></div>
+            <div style={{"font":"400 11px 'Roboto',sans-serif","color":"#94A3B8"}}>2 opiniones · 18 fotos</div>
+          </div>
+          <svg viewBox="0 0 24 24" width="20" height="20" style={{"flexShrink":"0"}}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
+        </div>
+        <div style={{"display":"flex","alignItems":"center","gap":"8px","marginBottom":"10px"}}><span style={{"color":"#FBBC04","fontSize":"15px","letterSpacing":"1px"}}>★★★★★</span><span style={{"font":"400 12px 'Roboto',sans-serif","color":"#94A3B8"}}>Hace 50 semanas</span></div>
+        <p style={{"font":"400 14px/1.6 'Roboto',sans-serif","color":"#4B5563"}}>Excelente lugar, amo mi terreno aquí en El Tabo. Me costó confiar al principio, pero di el primer paso y hoy estoy feliz con mi inversión.</p>
+      </div>
+
+
+      
+      <div className="gr-card" style={{"background":"#fff","borderRadius":"18px","padding":"26px","boxShadow":"0 4px 20px rgba(50,83,102,.07)","border":"1px solid #eef3ec"}}>
+        <div style={{"display":"flex","alignItems":"center","gap":"12px","marginBottom":"14px"}}>
+          <div style={{"width":"44px","height":"44px","borderRadius":"50%","background":"linear-gradient(135deg,#4ba646,#325366)","display":"flex","alignItems":"center","justifyContent":"center","font":"700 15px 'Montserrat',sans-serif","color":"#fff","flexShrink":"0"}}>LB</div>
+          <div style={{"flex":"1","minWidth":"0"}}>
+            <div style={{"display":"flex","alignItems":"center","gap":"5px"}}><span style={{"font":"600 14px 'Montserrat',sans-serif","color":"#1a2b3d"}}>Liz Beth</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4285F4" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></div>
+            <div style={{"font":"400 11px 'Roboto',sans-serif","color":"#94A3B8"}}>Local Guide · 14 opiniones</div>
+          </div>
+          <svg viewBox="0 0 24 24" width="20" height="20" style={{"flexShrink":"0"}}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
+        </div>
+        <div style={{"display":"flex","alignItems":"center","gap":"8px","marginBottom":"10px"}}><span style={{"color":"#FBBC04","fontSize":"15px","letterSpacing":"1px"}}>★★★★★</span><span style={{"font":"400 12px 'Roboto',sans-serif","color":"#94A3B8"}}>Hace 16 semanas</span></div>
+        <p style={{"font":"400 14px/1.6 'Roboto',sans-serif","color":"#4B5563"}}>Excelente experiencia. Trámite rápido, ágil y muy confiable. Todo fue claro y bien gestionado 😊</p>
+      </div>
+
+      
+      <div className="gr-card" style={{"background":"#fff","borderRadius":"18px","padding":"26px","boxShadow":"0 4px 20px rgba(50,83,102,.07)","border":"1px solid #eef3ec"}}>
+        <div style={{"display":"flex","alignItems":"center","gap":"12px","marginBottom":"14px"}}>
+          <div style={{"width":"44px","height":"44px","borderRadius":"50%","background":"linear-gradient(135deg,#76d845,#4ba646)","display":"flex","alignItems":"center","justifyContent":"center","font":"700 15px 'Montserrat',sans-serif","color":"#fff","flexShrink":"0"}}>RC</div>
+          <div style={{"flex":"1","minWidth":"0"}}>
+            <div style={{"display":"flex","alignItems":"center","gap":"5px"}}><span style={{"font":"600 14px 'Montserrat',sans-serif","color":"#1a2b3d"}}>Romina Cabrera</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4285F4" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></div>
+            <div style={{"font":"400 11px 'Roboto',sans-serif","color":"#94A3B8"}}>2 opiniones · 11 fotos</div>
+          </div>
+          <svg viewBox="0 0 24 24" width="20" height="20" style={{"flexShrink":"0"}}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
+        </div>
+        <div style={{"display":"flex","alignItems":"center","gap":"8px","marginBottom":"10px"}}><span style={{"color":"#FBBC04","fontSize":"15px","letterSpacing":"1px"}}>★★★★★</span><span style={{"font":"400 12px 'Roboto',sans-serif","color":"#94A3B8"}}>Hace 16 semanas</span></div>
+        <p style={{"font":"400 14px/1.6 'Roboto',sans-serif","color":"#4B5563"}}>Excelente experiencia, la gestión fue rápida y eficaz, me tenían al tanto de todo. ¡Feliz con mi inversión!</p>
+      </div>
+
+      
+      <div className="gr-card" style={{"background":"#fff","borderRadius":"18px","padding":"26px","boxShadow":"0 4px 20px rgba(50,83,102,.07)","border":"1px solid #eef3ec"}}>
+        <div style={{"display":"flex","alignItems":"center","gap":"12px","marginBottom":"14px"}}>
+          <div style={{"width":"44px","height":"44px","borderRadius":"50%","background":"linear-gradient(135deg,#325366,#6ac28f)","display":"flex","alignItems":"center","justifyContent":"center","font":"700 15px 'Montserrat',sans-serif","color":"#fff","flexShrink":"0"}}>AP</div>
+          <div style={{"flex":"1","minWidth":"0"}}>
+            <div style={{"display":"flex","alignItems":"center","gap":"5px"}}><span style={{"font":"600 14px 'Montserrat',sans-serif","color":"#1a2b3d"}}>Álvaro Pinto</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4285F4" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></div>
+            <div style={{"font":"400 11px 'Roboto',sans-serif","color":"#94A3B8"}}>2 opiniones</div>
+          </div>
+          <svg viewBox="0 0 24 24" width="20" height="20" style={{"flexShrink":"0"}}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
+        </div>
+        <div style={{"display":"flex","alignItems":"center","gap":"8px","marginBottom":"10px"}}><span style={{"color":"#FBBC04","fontSize":"15px","letterSpacing":"1px"}}>★★★★★</span><span style={{"font":"400 12px 'Roboto',sans-serif","color":"#94A3B8"}}>Hace 16 semanas</span></div>
+        <p style={{"font":"400 14px/1.6 'Roboto',sans-serif","color":"#4B5563"}}>Muy responsables, todo genial. La gestión fue fantástica y el terreno está en perfectas condiciones. ¡Los recomiendo!</p>
+      </div>
+
+      
+      <div className="gr-card" style={{"background":"#fff","borderRadius":"18px","padding":"26px","boxShadow":"0 4px 20px rgba(50,83,102,.07)","border":"1px solid #eef3ec"}}>
+        <div style={{"display":"flex","alignItems":"center","gap":"12px","marginBottom":"14px"}}>
+          <div style={{"width":"44px","height":"44px","borderRadius":"50%","background":"linear-gradient(135deg,#4ba646,#76d845)","display":"flex","alignItems":"center","justifyContent":"center","font":"700 15px 'Montserrat',sans-serif","color":"#fff","flexShrink":"0"}}>RB</div>
+          <div style={{"flex":"1","minWidth":"0"}}>
+            <div style={{"display":"flex","alignItems":"center","gap":"5px"}}><span style={{"font":"600 14px 'Montserrat',sans-serif","color":"#1a2b3d"}}>Reina Barrios</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4285F4" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></div>
+            <div style={{"font":"400 11px 'Roboto',sans-serif","color":"#94A3B8"}}>Local Guide · 16 opiniones</div>
+          </div>
+          <svg viewBox="0 0 24 24" width="20" height="20" style={{"flexShrink":"0"}}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
+        </div>
+        <div style={{"display":"flex","alignItems":"center","gap":"8px","marginBottom":"10px"}}><span style={{"color":"#FBBC04","fontSize":"15px","letterSpacing":"1px"}}>★★★★★</span><span style={{"font":"400 12px 'Roboto',sans-serif","color":"#94A3B8"}}>Hace 3 meses</span></div>
+        <p style={{"font":"400 14px/1.6 'Roboto',sans-serif","color":"#4B5563"}}>Muy buenos los proyectos, cerca al centro del Tabo, opciones de pago y fácil de llegar.</p>
+      </div>
+      {/* Copia para el loop del cintillo en celular */}
+      <div aria-hidden="true" className="lm-dup gr-card lm-solo-movil" style={{"background":"#fff","borderRadius":"18px","padding":"26px","boxShadow":"0 4px 20px rgba(50,83,102,.07)","border":"1px solid #eef3ec"}}>
+        <div style={{"display":"flex","alignItems":"center","gap":"12px","marginBottom":"14px"}}>
+          <div style={{"width":"44px","height":"44px","borderRadius":"50%","background":"linear-gradient(135deg,#4ba646,#325366)","display":"flex","alignItems":"center","justifyContent":"center","font":"700 15px 'Montserrat',sans-serif","color":"#fff","flexShrink":"0"}}>SU</div>
+          <div style={{"flex":"1","minWidth":"0"}}>
+            <div style={{"display":"flex","alignItems":"center","gap":"5px"}}><span style={{"font":"600 14px 'Montserrat',sans-serif","color":"#1a2b3d"}}>Sebastián Ullbrish</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4285F4" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></div>
+            <div style={{"font":"400 11px 'Roboto',sans-serif","color":"#94A3B8"}}>2 opiniones · 18 fotos</div>
+          </div>
+          <svg viewBox="0 0 24 24" width="20" height="20" style={{"flexShrink":"0"}}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
+        </div>
+        <div style={{"display":"flex","alignItems":"center","gap":"8px","marginBottom":"10px"}}><span style={{"color":"#FBBC04","fontSize":"15px","letterSpacing":"1px"}}>★★★★★</span><span style={{"font":"400 12px 'Roboto',sans-serif","color":"#94A3B8"}}>Hace 50 semanas</span></div>
+        <p style={{"font":"400 14px/1.6 'Roboto',sans-serif","color":"#4B5563"}}>Excelente lugar, amo mi terreno aquí en El Tabo. Me costó confiar al principio, pero di el primer paso y hoy estoy feliz con mi inversión.</p>
+      </div>
+
+
+      
+      <div aria-hidden="true" className="lm-dup gr-card" style={{"background":"#fff","borderRadius":"18px","padding":"26px","boxShadow":"0 4px 20px rgba(50,83,102,.07)","border":"1px solid #eef3ec"}}>
+        <div style={{"display":"flex","alignItems":"center","gap":"12px","marginBottom":"14px"}}>
+          <div style={{"width":"44px","height":"44px","borderRadius":"50%","background":"linear-gradient(135deg,#4ba646,#325366)","display":"flex","alignItems":"center","justifyContent":"center","font":"700 15px 'Montserrat',sans-serif","color":"#fff","flexShrink":"0"}}>LB</div>
+          <div style={{"flex":"1","minWidth":"0"}}>
+            <div style={{"display":"flex","alignItems":"center","gap":"5px"}}><span style={{"font":"600 14px 'Montserrat',sans-serif","color":"#1a2b3d"}}>Liz Beth</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4285F4" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></div>
+            <div style={{"font":"400 11px 'Roboto',sans-serif","color":"#94A3B8"}}>Local Guide · 14 opiniones</div>
+          </div>
+          <svg viewBox="0 0 24 24" width="20" height="20" style={{"flexShrink":"0"}}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
+        </div>
+        <div style={{"display":"flex","alignItems":"center","gap":"8px","marginBottom":"10px"}}><span style={{"color":"#FBBC04","fontSize":"15px","letterSpacing":"1px"}}>★★★★★</span><span style={{"font":"400 12px 'Roboto',sans-serif","color":"#94A3B8"}}>Hace 16 semanas</span></div>
+        <p style={{"font":"400 14px/1.6 'Roboto',sans-serif","color":"#4B5563"}}>Excelente experiencia. Trámite rápido, ágil y muy confiable. Todo fue claro y bien gestionado 😊</p>
+      </div>
+
+      
+      <div aria-hidden="true" className="lm-dup gr-card" style={{"background":"#fff","borderRadius":"18px","padding":"26px","boxShadow":"0 4px 20px rgba(50,83,102,.07)","border":"1px solid #eef3ec"}}>
+        <div style={{"display":"flex","alignItems":"center","gap":"12px","marginBottom":"14px"}}>
+          <div style={{"width":"44px","height":"44px","borderRadius":"50%","background":"linear-gradient(135deg,#76d845,#4ba646)","display":"flex","alignItems":"center","justifyContent":"center","font":"700 15px 'Montserrat',sans-serif","color":"#fff","flexShrink":"0"}}>RC</div>
+          <div style={{"flex":"1","minWidth":"0"}}>
+            <div style={{"display":"flex","alignItems":"center","gap":"5px"}}><span style={{"font":"600 14px 'Montserrat',sans-serif","color":"#1a2b3d"}}>Romina Cabrera</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4285F4" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></div>
+            <div style={{"font":"400 11px 'Roboto',sans-serif","color":"#94A3B8"}}>2 opiniones · 11 fotos</div>
+          </div>
+          <svg viewBox="0 0 24 24" width="20" height="20" style={{"flexShrink":"0"}}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
+        </div>
+        <div style={{"display":"flex","alignItems":"center","gap":"8px","marginBottom":"10px"}}><span style={{"color":"#FBBC04","fontSize":"15px","letterSpacing":"1px"}}>★★★★★</span><span style={{"font":"400 12px 'Roboto',sans-serif","color":"#94A3B8"}}>Hace 16 semanas</span></div>
+        <p style={{"font":"400 14px/1.6 'Roboto',sans-serif","color":"#4B5563"}}>Excelente experiencia, la gestión fue rápida y eficaz, me tenían al tanto de todo. ¡Feliz con mi inversión!</p>
+      </div>
+
+      
+      <div aria-hidden="true" className="lm-dup gr-card" style={{"background":"#fff","borderRadius":"18px","padding":"26px","boxShadow":"0 4px 20px rgba(50,83,102,.07)","border":"1px solid #eef3ec"}}>
+        <div style={{"display":"flex","alignItems":"center","gap":"12px","marginBottom":"14px"}}>
+          <div style={{"width":"44px","height":"44px","borderRadius":"50%","background":"linear-gradient(135deg,#325366,#6ac28f)","display":"flex","alignItems":"center","justifyContent":"center","font":"700 15px 'Montserrat',sans-serif","color":"#fff","flexShrink":"0"}}>AP</div>
+          <div style={{"flex":"1","minWidth":"0"}}>
+            <div style={{"display":"flex","alignItems":"center","gap":"5px"}}><span style={{"font":"600 14px 'Montserrat',sans-serif","color":"#1a2b3d"}}>Álvaro Pinto</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4285F4" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></div>
+            <div style={{"font":"400 11px 'Roboto',sans-serif","color":"#94A3B8"}}>2 opiniones</div>
+          </div>
+          <svg viewBox="0 0 24 24" width="20" height="20" style={{"flexShrink":"0"}}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
+        </div>
+        <div style={{"display":"flex","alignItems":"center","gap":"8px","marginBottom":"10px"}}><span style={{"color":"#FBBC04","fontSize":"15px","letterSpacing":"1px"}}>★★★★★</span><span style={{"font":"400 12px 'Roboto',sans-serif","color":"#94A3B8"}}>Hace 16 semanas</span></div>
+        <p style={{"font":"400 14px/1.6 'Roboto',sans-serif","color":"#4B5563"}}>Muy responsables, todo genial. La gestión fue fantástica y el terreno está en perfectas condiciones. ¡Los recomiendo!</p>
+      </div>
+
+      
+      <div aria-hidden="true" className="lm-dup gr-card" style={{"background":"#fff","borderRadius":"18px","padding":"26px","boxShadow":"0 4px 20px rgba(50,83,102,.07)","border":"1px solid #eef3ec"}}>
+        <div style={{"display":"flex","alignItems":"center","gap":"12px","marginBottom":"14px"}}>
+          <div style={{"width":"44px","height":"44px","borderRadius":"50%","background":"linear-gradient(135deg,#4ba646,#76d845)","display":"flex","alignItems":"center","justifyContent":"center","font":"700 15px 'Montserrat',sans-serif","color":"#fff","flexShrink":"0"}}>RB</div>
+          <div style={{"flex":"1","minWidth":"0"}}>
+            <div style={{"display":"flex","alignItems":"center","gap":"5px"}}><span style={{"font":"600 14px 'Montserrat',sans-serif","color":"#1a2b3d"}}>Reina Barrios</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4285F4" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></div>
+            <div style={{"font":"400 11px 'Roboto',sans-serif","color":"#94A3B8"}}>Local Guide · 16 opiniones</div>
+          </div>
+          <svg viewBox="0 0 24 24" width="20" height="20" style={{"flexShrink":"0"}}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
+        </div>
+        <div style={{"display":"flex","alignItems":"center","gap":"8px","marginBottom":"10px"}}><span style={{"color":"#FBBC04","fontSize":"15px","letterSpacing":"1px"}}>★★★★★</span><span style={{"font":"400 12px 'Roboto',sans-serif","color":"#94A3B8"}}>Hace 3 meses</span></div>
+        <p style={{"font":"400 14px/1.6 'Roboto',sans-serif","color":"#4B5563"}}>Muy buenos los proyectos, cerca al centro del Tabo, opciones de pago y fácil de llegar.</p>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div style={{"position":"relative","overflow":"hidden","background":"#edf7e0","padding":"48px 0 56px"}}>
+    
+    <div style={{"position":"absolute","inset":"0","background":"linear-gradient(160deg,#edf7e0 0%,#f2fce8 50%,#e4f5d4 100%)"}}></div>
+    <div style={{"position":"relative","zIndex":"1","textAlign":"center","marginBottom":"28px","padding":"0 20px"}}>
+      <h3 style={{"font":"800 clamp(1.4rem,3vw,2rem) 'Montserrat',sans-serif","color":"#1a2b1a"}}>Nuestros nuevos clientes en Lomas del Mar</h3>
+    </div>
+    <div id="client-marquee" style={{"position":"relative","zIndex":"1","overflow":"hidden","width":"100%","WebkitMaskImage":"linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)","maskImage":"linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)"}}>
+      <div className="marquee-track" style={{"display":"flex","gap":"18px","width":"max-content","animation":"marqueeScroll 38s linear infinite","padding":"0 9px"}}>
+        <img className="client-shot" src="/assets/minipie/testimonio-1.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-2.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-3.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-4.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-5.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-6.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-1.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-2.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-3.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-4.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-5.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-6.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+
+
 {planVisible && (
   <div onClick={closePlan} style={{"position":"fixed","inset":"0","zIndex":"9999","background":"rgba(0,0,0,.88)","display":"flex","alignItems":"center","justifyContent":"center","padding":"20px","cursor":"zoom-out"}}>
     <div onClick={stopProp} style={{"position":"relative","maxWidth":"1100px","width":"100%","cursor":"default"}}>
-      <img src="/assets/minipie/plano-loteo.jpeg" alt="Plano Lomas del Mar" style={{"width":"100%","borderRadius":"16px","display":"block","boxShadow":"0 32px 80px rgba(0,0,0,.6)"}} />
+      <img src="/assets/minipie/plano-loteo-v2.webp" alt="Plano Lomas del Mar" style={{"width":"100%","borderRadius":"16px","display":"block","boxShadow":"0 32px 80px rgba(0,0,0,.6)"}} />
       <button onClick={closePlan} style={{"position":"absolute","top":"-14px","right":"-14px","width":"40px","height":"40px","background":"#76d845","border":"none","borderRadius":"50%","cursor":"pointer","display":"flex","alignItems":"center","justifyContent":"center","font":"700 20px 'Montserrat',sans-serif","color":"#fff","boxShadow":"0 4px 16px rgba(0,0,0,.4)"}}>×</button>
       <div style={{"textAlign":"center","marginTop":"14px","font":"600 13px 'Montserrat',sans-serif","color":"rgba(255,255,255,.6)"}}>Plano del proyecto · Lomas del Mar · El Tabo · Toca fuera para cerrar</div>
     </div>
@@ -1918,7 +2123,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
 )}
 
 
-<section style={{"position":"relative","background":"#0a1520","padding":"64px 20px 0","overflow":"hidden"}}>
+<section style={{"position":"relative","background":"#25333e","padding":"64px 20px 0","overflow":"hidden"}}>
   <div style={{"position":"absolute","inset":"0","background":"url('https://images.pexels.com/photos/167699/pexels-photo-167699.jpeg?auto=compress&cs=tinysrgb&w=1920') center/cover no-repeat"}}></div>
   <div style={{"position":"absolute","inset":"0","background":"linear-gradient(160deg,rgba(10,21,32,.72) 0%,rgba(12,28,44,.60) 50%,rgba(10,21,32,.72) 100%)"}}></div>
   <div style={{"maxWidth":"1160px","margin":"0 auto","position":"relative","zIndex":"1"}}>
@@ -1961,7 +2166,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
 </section>
 
 
-<section style={{"background":"linear-gradient(160deg,#eaf7d8 0%,#f2fce8 50%,#e4f5d4 100%)","padding":"72px 20px"}}>
+<section style={{"background":"#eef0ef","padding":"72px 20px"}}>
   <div style={{"maxWidth":"720px","margin":"0 auto"}}>
     <div style={{"textAlign":"center","marginBottom":"44px"}} data-animate="">
       <div style={{"display":"inline-flex","alignItems":"center","gap":"8px","marginBottom":"14px"}}>
@@ -2027,10 +2232,10 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
 </section>
 
 
-<section style={{"position":"relative","overflow":"hidden","background":"#12253a","padding":"72px 20px"}}>
+<section style={{"position":"relative","overflow":"hidden","background":"#25333e","padding":"72px 20px"}}>
   
   <div style={{"position":"absolute","inset":"0","background":"url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1600&auto=format&fit=crop&q=80') center/cover no-repeat"}}></div>
-  <div style={{"position":"absolute","inset":"0","background":"rgba(18,37,58,.82)"}}></div>
+  
   <div style={{"maxWidth":"1160px","margin":"0 auto","position":"relative","zIndex":"1"}}>
     <div style={{"textAlign":"center","marginBottom":"44px"}} data-animate="">
       <div style={{"display":"inline-flex","alignItems":"center","gap":"8px","marginBottom":"14px"}}>
