@@ -78,7 +78,7 @@ export const TERRENOS: TerrenoBarato[] = [
         plazo: '44 cuotas',
         precioM2: '$195.000',
         imagen: '/assets/venta-terrenos/gallery/g01.webp',
-        plano: '/assets/venta-terrenos/plano-arena-y-sol-2026-12-02.webp',
+        plano: '/assets/venta-terrenos/plano-arena-y-sol-2026-12-03.webp',
         color: '#C5A059',
         disponibilidad: 'LimitedAvailability',
         disponibilidadTexto: 'Últimos terrenos',
