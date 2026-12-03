@@ -6,6 +6,7 @@ import { getImageProps } from 'next/image'
 import { SITE } from '@/lib/constants'
 import QuoteForm from './QuoteForm'
 import styles from './Hero.module.css'
+import { BTN_NAVIDAD, DestellosNavidad } from '@/components/navidad/Navidad'
 
 // Fondo del hero: una imagen para PC y otra para celular/tablet.
 // Medidas recomendadas (WebP, calidad 75–80):
@@ -93,6 +94,7 @@ export default function Hero() {
                     <source src={HERO_VIDEO_MOVIL} type="video/mp4" />
                 </video>
                 <div className={styles.overlay} />
+                <DestellosNavidad />
             </div>
 
             <div className={`container ${styles.grid}`}>
@@ -109,7 +111,7 @@ export default function Hero() {
                     </p>
 
                     <div className={styles.ctas}>
-                        <Link href="#proyectos" className={styles.btnProject}>
+                        <Link href="#proyectos" className={`${styles.btnProject} ${BTN_NAVIDAD}`}>
                             Ver Proyectos
                         </Link>
                         <Link

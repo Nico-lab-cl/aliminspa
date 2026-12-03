@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import { getUtmParams, newEventId, trackGoogleAdsLead } from '@/lib/track'
 import AliFloatingCharacter from '@/components/layout/AliFloatingCharacter'
+import { BTN_NAVIDAD, GuirnaldaLuces, HorizonteNavidad } from '@/components/navidad/Navidad'
 import { FAQ_ARENA_Y_SOL } from './faq'
 import ConsentimientoFormulario, { useConsentimiento } from '@/components/consent/ConsentimientoFormulario'
 import SeccionCalculadora from '@/components/credito/SeccionCalculadora'
@@ -436,8 +437,8 @@ function CtaButton({
         whiteSpace: 'nowrap',
         transition: 'transform .2s, box-shadow .2s',
     }
-    if (href) return <a href={href} onClick={onClick} style={style} className="ays-cta">{children}</a>
-    return <button type="button" onClick={onClick} style={style} className="ays-cta">{children}</button>
+    if (href) return <a href={href} onClick={onClick} style={style} className={`ays-cta ${BTN_NAVIDAD}`}>{children}</a>
+    return <button type="button" onClick={onClick} style={style} className={`ays-cta ${BTN_NAVIDAD}`}>{children}</button>
 }
 
 // ── Página ──
@@ -894,6 +895,7 @@ html{scroll-behavior:smooth}
                         </div>
                     </div>
                 </nav>
+                <GuirnaldaLuces />
 
                 <div style={{ height: '3px', background: 'rgba(255,255,255,.06)' }}>
                     <div
@@ -2366,6 +2368,7 @@ html{scroll-behavior:smooth}
             </section>
 
             {/* ── Footer ── */}
+            <HorizonteNavidad />
             <footer style={{ background: '#4ba646', padding: '48px 20px 36px', borderTop: '2px solid rgba(255,255,255,.15)' }}>
                 <div style={{ maxWidth: 'var(--ays-w)', margin: '0 auto' }}>
                     <div
@@ -2571,6 +2574,7 @@ html{scroll-behavior:smooth}
                     <a
                         href="#registro"
                         onClick={toForm}
+                        className={BTN_NAVIDAD}
                         style={{
                             flex: 'none',
                             display: 'inline-flex',

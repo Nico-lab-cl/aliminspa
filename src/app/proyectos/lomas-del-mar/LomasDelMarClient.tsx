@@ -7,6 +7,7 @@ import { SITE } from '@/lib/constants'
 import MetaTrackPageView from '@/components/analytics/MetaTrackPageView'
 import { getUtmParams, newEventId, trackGoogleAdsLead } from '@/lib/track'
 import AliFloatingCharacter from '@/components/layout/AliFloatingCharacter'
+import { BTN_NAVIDAD, DestellosNavidad, GuirnaldaLuces, HorizonteNavidad } from '@/components/navidad/Navidad'
 import ConsentimientoFormulario, { useConsentimiento } from '@/components/consent/ConsentimientoFormulario'
 import type { VarianteLanding } from '@/lib/landing-variante'
 import SeccionCalculadora from '@/components/credito/SeccionCalculadora'
@@ -1054,6 +1055,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
   <div className="lm-hero-bg" aria-hidden="true">
     <video id="hero-video" className="lm-hero-video" muted loop playsInline preload="none"></video>
     <div className="lm-hero-overlay"></div>
+    <DestellosNavidad />
   </div>
     <nav id="main-nav" style={{"position":"absolute","top":"var(--mp-banner-h)","left":"0","right":"0","zIndex":"20","background":"linear-gradient(to bottom,rgba(0,0,0,.52) 0%,transparent 100%)"}}>
       <div className="nav-inner">
@@ -1062,7 +1064,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
         </div>
         <div style={{"display":"flex","alignItems":"center","gap":"8px"}}>
           <div className="nav-badge" style={{"background":"rgba(118,216,69,.15)","border":"1px solid rgba(118,216,69,.35)","borderRadius":"100px","padding":"4px 12px","font":"700 11px 'Montserrat',sans-serif","color":"#b8f07a"}}>✓ Crédito directo</div>
-          <button onClick={toForm} className="btn-destello" style={{"background":"linear-gradient(135deg,#76d845,#4ba646)","color":"#fff","border":"none","padding":"10px 20px","borderRadius":"100px","font":"700 13px 'Montserrat',sans-serif","cursor":"pointer","whiteSpace":"nowrap","boxShadow":"0 4px 16px rgba(118,216,69,.4)"}}>
+          <button onClick={toForm} className={`btn-destello ${BTN_NAVIDAD}`} style={{"background":"linear-gradient(135deg,#76d845,#4ba646)","color":"#fff","border":"none","padding":"10px 20px","borderRadius":"100px","font":"700 13px 'Montserrat',sans-serif","cursor":"pointer","whiteSpace":"nowrap","boxShadow":"0 4px 16px rgba(118,216,69,.4)"}}>
             Cotizar
           </button>
         </div>
@@ -1105,7 +1107,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
 
         </div>
         <div className="hero-ctas" style={{"animation":"fadeInUp .35s ease both"}}>
-          <button onClick={toForm} className="btn-destello" style={{"background":"linear-gradient(135deg,#76d845 0%,#4ba646 100%)","color":"#fff","border":"none","padding":"15px 32px","borderRadius":"14px","font":"700 15px 'Montserrat',sans-serif","cursor":"pointer","boxShadow":"0 6px 28px rgba(118,216,69,.38)","transition":"transform .2s,box-shadow .2s","letterSpacing":".01em"}}>
+          <button onClick={toForm} className={`btn-destello ${BTN_NAVIDAD}`} style={{"background":"linear-gradient(135deg,#76d845 0%,#4ba646 100%)","color":"#fff","border":"none","padding":"15px 32px","borderRadius":"14px","font":"700 15px 'Montserrat',sans-serif","cursor":"pointer","boxShadow":"0 6px 28px rgba(118,216,69,.38)","transition":"transform .2s,box-shadow .2s","letterSpacing":".01em"}}>
             COTIZAR MI TERRENO →
           </button>
           <a href="#terrenos" style={{"background":"rgba(255,255,255,.09)","color":"rgba(255,255,255,.85)","border":"1px solid rgba(255,255,255,.18)","padding":"15px 26px","borderRadius":"14px","font":"600 15px 'Montserrat',sans-serif","cursor":"pointer","transition":"background .2s","display":"flex","alignItems":"center","gap":"6px"}}>
@@ -1166,6 +1168,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
       </button>
     </div>
   </div>
+  <GuirnaldaLuces />
 </nav>
 
 <section className="lm-benefits" style={{"position":"relative","overflow":"hidden","padding":"0","background":"#0e1a24"}}>
@@ -1373,7 +1376,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
           </ul>
 
           
-          <button onClick={select200} className="btn-destello lm-btn-terreno" style={{"width":"100%","background":btn200Bg,"color":"#fff","border":"none","padding":"14px","borderRadius":"12px","font":"700 14px 'Montserrat',sans-serif","cursor":"pointer","transition":"background .25s,transform .2s,box-shadow .2s","letterSpacing":".01em","boxShadow":"0 4px 16px rgba(50,83,102,.3)"}}>
+          <button onClick={select200} className={`btn-destello lm-btn-terreno ${BTN_NAVIDAD}`} style={{"width":"100%","background":btn200Bg,"color":"#fff","border":"none","padding":"14px","borderRadius":"12px","font":"700 14px 'Montserrat',sans-serif","cursor":"pointer","transition":"background .25s,transform .2s,box-shadow .2s","letterSpacing":".01em","boxShadow":"0 4px 16px rgba(50,83,102,.3)"}}>
             Quiero el terreno de 200 m² →
           </button>
         </div>
@@ -1470,7 +1473,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
             ))}
           </ul>
 
-          <button onClick={select390} className="btn-destello lm-btn-terreno" style={{"width":"100%","background":btn390Bg,"color":"#fff","border":"none","padding":"14px","borderRadius":"12px","font":"700 14px 'Montserrat',sans-serif","cursor":"pointer","transition":"background .25s,transform .2s,box-shadow .2s","letterSpacing":".01em","boxShadow":"0 4px 16px rgba(50,83,102,.35)"}}>
+          <button onClick={select390} className={`btn-destello lm-btn-terreno ${BTN_NAVIDAD}`} style={{"width":"100%","background":btn390Bg,"color":"#fff","border":"none","padding":"14px","borderRadius":"12px","font":"700 14px 'Montserrat',sans-serif","cursor":"pointer","transition":"background .25s,transform .2s,box-shadow .2s","letterSpacing":".01em","boxShadow":"0 4px 16px rgba(50,83,102,.35)"}}>
             Quiero el terreno de 390 m² →
           </button>
         </div>
@@ -1673,7 +1676,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
     <p className="lm-lugares-desliza" aria-hidden="true">Desliza para ver más lugares →</p>
 
     <div style={{"textAlign":"center","marginTop":"52px"}} data-animate="">
-      <button onClick={toForm} className="btn-destello" style={{"background":"linear-gradient(135deg,#76d845,#4ba646)","color":"#fff","border":"none","padding":"16px 40px","borderRadius":"14px","font":"700 16px 'Montserrat',sans-serif","cursor":"pointer","boxShadow":"0 8px 32px rgba(118,216,69,.4)","letterSpacing":".02em"}}>
+      <button onClick={toForm} className={`btn-destello ${BTN_NAVIDAD}`} style={{"background":"linear-gradient(135deg,#76d845,#4ba646)","color":"#fff","border":"none","padding":"16px 40px","borderRadius":"14px","font":"700 16px 'Montserrat',sans-serif","cursor":"pointer","boxShadow":"0 8px 32px rgba(118,216,69,.4)","letterSpacing":".02em"}}>
         Quiero mi terreno aquí →
       </button>
       <p className="m-ocultar" style={{"font":"400 12px 'Roboto',sans-serif","color":"#64748b","marginTop":"12px"}}>Todo esto a minutos de Lomas del Mar</p>
@@ -1812,7 +1815,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
           
           <ConsentimientoFormulario consentimiento={consentimiento} style={{ marginBottom: 14 }} />
 
-          <button type="submit" disabled={submitDisabled} className="btn-destello" style={{"width":"100%","background":"linear-gradient(135deg,#76d845,#4ba646)","color":"#fff","border":"none","padding":"16px","borderRadius":"14px","font":"700 16px 'Montserrat',sans-serif","cursor":"pointer","letterSpacing":".02em","boxShadow":"0 6px 24px rgba(75,166,70,.35)","transition":"all .25s"}}>
+          <button type="submit" disabled={submitDisabled} className={`btn-destello ${BTN_NAVIDAD}`} style={{"width":"100%","background":"linear-gradient(135deg,#76d845,#4ba646)","color":"#fff","border":"none","padding":"16px","borderRadius":"14px","font":"700 16px 'Montserrat',sans-serif","cursor":"pointer","letterSpacing":".02em","boxShadow":"0 6px 24px rgba(75,166,70,.35)","transition":"all .25s"}}>
             {submitText}
           </button>
 
@@ -2302,6 +2305,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
 </div></section>
 
 
+<HorizonteNavidad />
 <footer style={{"background":"#4ba646","padding":"48px 20px 36px","borderTop":"2px solid rgba(255,255,255,.15)"}}>
   <div className="footer-inner" style={{"maxWidth":"1160px","margin":"0 auto"}}>
     

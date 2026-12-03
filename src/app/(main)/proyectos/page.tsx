@@ -7,6 +7,7 @@ import AnimatedSection from '@/components/ui/AnimatedSection'
 import { BreadcrumbSchema } from '@/components/seo/JsonLd'
 import MetaTrackPageView from '@/components/analytics/MetaTrackPageView'
 import styles from './page.module.css'
+import { BTN_NAVIDAD, MonoNavidad } from '@/components/navidad/Navidad'
 
 export const metadata: Metadata = {
     title: 'Proyectos Inmobiliarios en El Tabo | Terrenos en Venta',
@@ -100,6 +101,7 @@ export default function ProyectosPage() {
                                             className={styles.image}
                                             sizes="(max-width: 600px) 84vw, (max-width: 1024px) 46vw, 380px"
                                         />
+                                        {!vendido && <MonoNavidad />}
                                         <span className={styles.statusBadge}>{project.status}</span>
                                     </div>
 
@@ -143,7 +145,7 @@ export default function ProyectosPage() {
                                                 href={project.externalUrl || `/proyectos/${project.slug}`}
                                                 target={project.externalUrl ? '_blank' : undefined}
                                                 rel={project.externalUrl ? 'noopener noreferrer' : undefined}
-                                                className={`${styles.btnAction} btn-destello`}
+                                                className={`${styles.btnAction} btn-destello ${BTN_NAVIDAD}`}
                                             >
                                                 Más info &raquo;
                                             </Link>

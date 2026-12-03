@@ -13,6 +13,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import styles from './ElegirProyecto.module.css'
+import { BTN_NAVIDAD } from '@/components/navidad/Navidad'
 
 export interface ProyectoTarjeta {
     id: string
@@ -81,7 +82,7 @@ export default function ElegirProyecto({ proyectos }: { proyectos: ProyectoTarje
                                         <span className={styles.chipNeutro}>{p.disponibilidad}</span>
                                     )}
                                 </div>
-                                <span className={`${styles.cta} btn-destello`}>{p.cta}</span>
+                                <span className={`${styles.cta} btn-destello ${BTN_NAVIDAD}`}>{p.cta}</span>
                             </div>
                         </Link>
                     ))}

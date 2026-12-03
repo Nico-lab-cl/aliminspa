@@ -1,0 +1,264 @@
+/* Decoración navideña: nada recibe clics ni cambia el tamaño del contenido. */
+/* Botones principales en rojo; conservan su destello. Las landings de anuncios
+   (/google y /meta) quedan verdes para no alterar las campañas. */
+:global(:root:not(:has([data-landing-ads]))) .rojo:not(#sin-rojo, #sin-rojo2) {
+    background: linear-gradient(135deg, #dc2f34 0%, #ab151b 100%) !important;
+    box-shadow: 0 6px 26px rgba(207, 42, 46, 0.4) !important;
+    color: #fff !important;
+}
+
+.gorroLogo,
+.gorroAli,
+.guirnalda,
+.destellos,
+.mono {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+}
+
+.gorroLogo {
+    left: 8px;
+    top: -9px;
+    width: 25px;
+    height: 20px;
+    transform: rotate(-10deg);
+    z-index: 2;
+}
+
+.gorroAli {
+    left: 46.5%;
+    top: 31%;
+    width: 18%;
+    aspect-ratio: 64 / 52;
+    transform-origin: 50% 100%;
+    animation: gorro 4s ease-in-out infinite;
+}
+
+.gorroAli svg,
+.gorroLogo svg,
+.mono svg {
+    display: block;
+}
+
+@keyframes gorro {
+    0%, 100% { transform: rotate(-9deg); }
+    50% { transform: rotate(-3deg); }
+}
+
+.guirnalda {
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 26px;
+    display: flex;
+    overflow: hidden;
+}
+
+/* En Lomas del Mar el menú fijo parte escondido hacia arriba: las luces también. */
+:global(#persistent-nav[style*='translateY(-100%)']) > .guirnalda {
+    opacity: 0;
+}
+
+.tramo {
+    position: relative;
+    flex: 1 0 0;
+    min-width: 46px;
+}
+
+.cable {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: 12px;
+}
+
+.ampolleta {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 9px;
+    height: 12px;
+    margin-left: -4.5px;
+    border-radius: 45% 45% 50% 50% / 35% 35% 65% 65%;
+    background: var(--luz);
+    box-shadow: 0 0 9px 2px var(--luz), inset 0 2px 0 rgba(0, 0, 0, 0.28);
+    animation: titilar 2.8s ease-in-out infinite;
+}
+
+@keyframes titilar {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}
+
+.cintillo {
+    height: 32px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 12px;
+    background: linear-gradient(90deg, #a3161c, #cf2a2e 50%, #a3161c);
+    color: #fff;
+    font: 700 13px/1 'Montserrat', sans-serif;
+    white-space: nowrap;
+}
+
+.cintillo span {
+    color: #ffd766;
+}
+
+/* El cintillo suma 32px al menú fijo: las páginas que reservan su alto con
+   esta variable bajan lo mismo. */
+:global(:root:has([data-navidad-cintillo])) {
+    --navbar-height: 124px;
+}
+
+:global(:root:has([data-navidad-cintillo]) #hero) {
+    padding-top: calc(var(--header-height, 132px) + 34px);
+}
+
+.destellos {
+    inset: 0;
+    overflow: hidden;
+}
+
+.destello {
+    position: absolute;
+    width: var(--tam);
+    height: var(--tam);
+    background: #ffe08a;
+    clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+    opacity: 0;
+    animation: destello var(--t) ease-in-out var(--d) infinite;
+}
+
+@keyframes destello {
+    0%, 100% { opacity: 0; transform: translateY(0) scale(0.4); }
+    50% { opacity: 0.8; transform: translateY(14px) scale(1); }
+}
+
+.mono {
+    top: 0;
+    right: 0;
+    width: 92px;
+    height: 92px;
+    z-index: 3;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.3));
+}
+
+.separador {
+    display: flex;
+    justify-content: center;
+    padding: 14px 16px;
+}
+
+.separador svg {
+    width: min(360px, 88%);
+    height: auto;
+}
+
+.horizonte {
+    position: relative;
+    height: 150px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #25333e 0%, #8a5160 26%, #f0a35e 48%);
+}
+
+.mar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.sol {
+    position: absolute;
+    left: 50%;
+    bottom: 52%;
+    width: 84px;
+    height: 42px;
+    margin-left: -42px;
+    border-radius: 42px 42px 0 0;
+    background: #ffe3a0;
+    box-shadow: 0 0 40px 14px rgba(255, 214, 120, 0.4);
+}
+
+.palmera {
+    position: absolute;
+    left: max(6%, calc(50% - 560px));
+    bottom: 0;
+    height: 146px;
+    width: auto;
+    overflow: visible;
+}
+
+.luzPalma {
+    animation: titilar 2.8s ease-in-out infinite;
+}
+
+@media (max-width: 768px) {
+    :global(:root:has([data-navidad-cintillo])) {
+        --navbar-height: 112px;
+    }
+
+    .cintillo {
+        height: 30px;
+        font-size: 11.5px;
+        gap: 7px;
+    }
+
+    .guirnalda {
+        height: 20px;
+    }
+
+    .cable {
+        height: 9px;
+    }
+
+    .ampolleta {
+        top: 7px;
+        width: 7px;
+        height: 9px;
+        margin-left: -3.5px;
+    }
+
+    .destello:nth-child(2n) {
+        display: none;
+    }
+
+    .mono {
+        width: 76px;
+        height: 76px;
+    }
+
+    .horizonte {
+        height: 112px;
+    }
+
+    .sol {
+        width: 64px;
+        height: 32px;
+        margin-left: -32px;
+    }
+
+    .palmera {
+        height: 108px;
+        left: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gorroAli,
+    .ampolleta,
+    .luzPalma,
+    .destello {
+        animation: none;
+    }
+
+    .destello {
+        opacity: 0.5;
+    }
+}

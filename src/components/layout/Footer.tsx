@@ -3,11 +3,14 @@
 import Link from 'next/link'
 import { SITE } from '@/lib/constants'
 import styles from './Footer.module.css'
+import { HorizonteNavidad } from '@/components/navidad/Navidad'
 import { trackMetaEvent } from '@/lib/track'
 import PreferenciasCookiesBoton from '@/components/consent/PreferenciasCookiesBoton'
 
 export default function Footer() {
     return (
+        <>
+        <HorizonteNavidad />
         <footer className={styles.footer}>
             <div className={styles.inner}>
                 <div className={styles.linksGrid}>
@@ -122,5 +125,6 @@ export default function Footer() {
                 </div>
             </div>
         </footer>
+        </>
     )
 }

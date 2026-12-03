@@ -7,13 +7,17 @@ import { usePathname } from 'next/navigation'
 import styles from './Navbar.module.css'
 import { SITE } from '@/lib/constants'
 import PromoBanner from './PromoBanner'
+import { CintilloNavidad, GorroLogo, GuirnaldaLuces } from '@/components/navidad/Navidad'
 
 export default function Navbar() {
     const [isMobileOpen, setIsMobileOpen] = useState(false)
     // Las landings de Google Ads (/google/*) llevan solo logo y "Cotizar", que
     // baja al formulario de la misma página. En Clarity el 15% de los toques en
     // la landing de terrenos baratos era abrir el menú e irse a otra página.
-    const enLandingAds = usePathname()?.startsWith('/google/') ?? false
+    const pathname = usePathname()
+    const enLandingAds = pathname?.startsWith('/google/') ?? false
+    // El mapa de lotes ocupa toda la pantalla: ahí no van cintillo ni luces.
+    const enMapa = pathname?.startsWith('/agendar-visita') ?? false
 
     useEffect(() => {
         if (isMobileOpen) {
@@ -47,6 +51,7 @@ export default function Navbar() {
                             className={styles.logoImg}
                             priority
                         />
+                        <GorroLogo />
                     </a>
                     <div className={styles.actions}>
                         <a
@@ -59,6 +64,7 @@ export default function Navbar() {
                         </a>
                     </div>
                 </nav>
+                <GuirnaldaLuces />
             </header>
         )
     }
@@ -66,6 +72,7 @@ export default function Navbar() {
     return (
         <header className={styles.header}>
             <PromoBanner />
+            {!enMapa && <CintilloNavidad />}
             <nav className={styles.nav} aria-label="Navegación principal">
                 <Link href="/" className={styles.logo} aria-label={`${SITE.shortName} - Inicio`}>
                     <Image
@@ -76,6 +83,7 @@ export default function Navbar() {
                         className={styles.logoImg}
                         priority
                     />
+                    <GorroLogo />
                 </Link>
 
                 <ul className={`${styles.links} ${isMobileOpen ? styles.open : ''}`}>
@@ -143,6 +151,7 @@ export default function Navbar() {
             </nav>
 
             {isMobileOpen && <div className={styles.overlay} onClick={() => setIsMobileOpen(false)} />}
+            {!enMapa && <GuirnaldaLuces />}
         </header>
     )
 }
