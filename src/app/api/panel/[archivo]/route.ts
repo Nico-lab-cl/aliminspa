@@ -104,7 +104,8 @@ async function leads() {
 
 /* ------------------------------------------------------------------ Meta */
 
-const META_API = 'https://graph.facebook.com/v21.0'
+/** Meta rechaza las versiones viejas de la API (error #2635); v25.0 probada el 03-12-2026. */
+const META_API = 'https://graph.facebook.com/v25.0'
 /** Misma cuenta por defecto que el CRM (CRM-Alimin/src/lib/resumenesWhatsapp.ts). */
 const CUENTA_META_POR_DEFECTO = '343467944575694'
 

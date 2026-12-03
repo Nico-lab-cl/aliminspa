@@ -124,7 +124,8 @@ export async function sendMetaEvent(
     };
 
     try {
-        const response = await fetch(`https://graph.facebook.com/v19.0/${pixelId}/events`, {
+        // Meta rechaza las versiones viejas de la API (error #2635); v25.0 probada el 03-12-2026.
+        const response = await fetch(`https://graph.facebook.com/v25.0/${pixelId}/events`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
