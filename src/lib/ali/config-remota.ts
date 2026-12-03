@@ -63,7 +63,13 @@ export async function configRemota(agente: AgenteChat = 'atraccion'): Promise<Co
     if (cache && Date.now() < cache.vence) return cache.config
     let pedido = enCurso.get(agente)
     if (!pedido) {
-        pedido = pedirConfig(agente)
+        // Tope duro (01-12-2026): todos los mensajes esperan este mismo pedido,
+        // así que si se queda colgado deja muda a Ali en todos los canales. Pasó
+        // de 07:40 a 11:40: el sitio no respondía, sin errores en el log y con
+        // CPU en 0, hasta reiniciar el servicio. El AbortSignal de pedirConfig
+        // debería cortarlo, pero no basta: pasado el tope se sigue con lo local
+        // y el pedido colgado queda descartado.
+        pedido = Promise.race([pedirConfig(agente), topeDuro(agente)])
             .then(config => {
                 caches.set(agente, { config, vence: Date.now() + (config ? VIGENCIA_MS : VIGENCIA_FALLO_MS) })
                 return config
@@ -74,6 +80,16 @@ export async function configRemota(agente: AgenteChat = 'atraccion'): Promise<Co
         enCurso.set(agente, pedido)
     }
     return pedido
+}
+
+/** Resuelve null si el pedido al CRM no terminó en TIMEOUT_MS + 2 s. */
+function topeDuro(agente: AgenteChat): Promise<null> {
+    return new Promise(resolve => {
+        setTimeout(() => {
+            if (enCurso.has(agente)) console.error(`[ali] Config remota (${agente}): el pedido no terminó a tiempo; sigo con la config local.`)
+            resolve(null)
+        }, TIMEOUT_MS + 2000)
+    })
 }
 
 async function pedirConfig(agente: AgenteChat): Promise<ConfigRemota | null> {

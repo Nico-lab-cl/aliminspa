@@ -13,6 +13,9 @@ import { HERRAMIENTAS, ejecutarHerramienta, type CanalAli, type ContextoHerramie
 import { bloqueRemoto, configRemota, herramientasApagadas, reportarUso, type AgenteChat } from './config-remota'
 import { modoCierre } from './cierre'
 import { fraseDeRespuesta, oficinaDice, oficinaTrabaja } from './oficina'
+import { afirmacionesProhibidas, CONDICIONES_RESERVA, LO_QUE_VIENE, modismos, pideRut, precioIncompleto, problemasDeFormato, reservaIncompleta, sinModismos } from './guardia'
+import { lenguajeSimple } from './texto-cliente'
+import { clasificarMensaje, DESPEDIDA_CORTA, guiaDeIntencion, type Intencion } from './intencion'
 
 /**
  * Ali atiende el chat web con Claude Haiku.
@@ -39,6 +42,8 @@ const MAX_VUELTAS = 6
 const MAX_FOTOS = 2
 
 const TIPOS_DE_IMAGEN = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp'])
+/** El CRM deja así los audios que transcribió (lib/transcribir.ts del CRM móvil). */
+const esAudioTranscrito = (texto?: string | null) => /^🎤 \(audio\)/.test(texto || '')
 
 let cliente: Anthropic | null = null
 
@@ -47,8 +52,14 @@ export function aliHabilitada() {
     return Boolean(process.env.ANTHROPIC_API_KEY) && process.env.ALI_ACTIVA !== 'false'
 }
 
+/**
+ * Tope por llamada a Claude (01-12-2026). El SDK espera hasta 10 minutos por
+ * intento y reintenta 2 veces: con la conexión rota, un mensaje podía quedar
+ * colgado media hora. El CRM corta a los 60 s y reintenta él, así que basta con
+ * 50 s y un reintento. Una respuesta larga de Haiku tarda ~20 s.
+ */
 function anthropic() {
-    if (!cliente) cliente = new Anthropic()
+    if (!cliente) cliente = new Anthropic({ timeout: 50_000, maxRetries: 1 })
     return cliente
 }
 
@@ -169,10 +180,12 @@ async function responder(turno: Turno) {
     const inicio = Date.now()
     const yaDerivada = contexto.derivadaAt !== null
 
-    // Audios y videos: Ali no los puede escuchar. Se resuelve sin el modelo
-    // para que nunca invente lo que dice un audio, y ya no deriva: pide que se
-    // lo escriban (Nicolás, 15-11-2026: derivar solo si piden una persona).
-    if (sinResponder.some(m => m.adjunto && m.adjunto.tipo !== 'image')) {
+    // Audios y videos que Ali no puede entender. Los audios llegan transcritos
+    // desde el CRM ("🎤 (audio) …", 19-11-2026) y esos los responde como texto;
+    // si un audio no se pudo transcribir o es un video, se resuelve sin el
+    // modelo para que nunca invente lo que dice: pide que se lo escriban
+    // (Nicolás, 15-11-2026: derivar solo si piden una persona).
+    if (sinResponder.some(m => m.adjunto && m.adjunto.tipo !== 'image' && !esAudioTranscrito(m.texto))) {
         const texto = yaDerivada
             ? 'No puedo escuchar audios ni ver videos por aquí 🙈 El asesor que va a tomar tu conversación lo revisa y te responde.'
             : 'No puedo escuchar audios ni ver videos por aquí 🙈 ¿Me lo puedes escribir? Así te ayudo enseguida.'
@@ -189,7 +202,12 @@ async function responder(turno: Turno) {
 
     let texto: string
     try {
-        texto = await conversar(contexto, herramientas, sesion)
+        const r = await conversar(contexto, herramientas, sesion)
+        if (r.silencio) {
+            console.log(`[ali] Sin respuesta a propósito en ${sesion.conversationId} (solo volvió a agradecer)`)
+            return
+        }
+        texto = r.texto
     } catch (error) {
         console.error('[ali] Claude no respondió:', error)
         // Sin respuesta del modelo (caída, sin saldo) la persona no puede
@@ -236,7 +254,8 @@ function resumenCorto(contexto: ContextoAli) {
 }
 
 /** Fecha, hora y datos del cliente: van fuera del bloque cacheado. */
-function datosDelMomento(contexto: ContextoAli) {
+function datosDelMomento(contexto: ContextoAli, intencion: Intencion | null) {
+    const ultimoDeAli = [...contexto.mensajes].reverse().find(m => m.de === 'ali')?.texto ?? null
     const ahora = new Date().toLocaleString('es-CL', {
         timeZone: TIMEZONE,
         weekday: 'long',
@@ -258,13 +277,14 @@ function datosDelMomento(contexto: ContextoAli) {
         contexto.memoria
             ? `\n# Memoria del CRM sobre esta persona (solo para ti)\n${contexto.memoria.slice(0, 8000)}`
             : null,
+        intencion ? `\n${guiaDeIntencion(intencion, ultimoDeAli, 'web')}` : null,
     ]
         .filter(Boolean)
         .join('\n')
 }
 
 /** Arma el historial en el formato de la API, con las fotos más recientes. */
-async function historial(contexto: ContextoAli, sesion: ChatSession) {
+async function historial(contexto: ContextoAli, sesion: ChatSession | null) {
     const fotos = contexto.mensajes
         .filter(m => m.de === 'cliente' && m.adjunto?.tipo === 'image' && TIPOS_DE_IMAGEN.has(m.adjunto.mimeType))
         .slice(-MAX_FOTOS)
@@ -278,7 +298,7 @@ async function historial(contexto: ContextoAli, sesion: ChatSession) {
         const bloques: Anthropic.ContentBlockParam[] = []
 
         if (m.adjunto && rol === 'user') {
-            if (fotos.includes(m.id)) {
+            if (fotos.includes(m.id) && sesion) {
                 try {
                     const { contenido, mimeType } = await leerAdjunto(sesion, m.adjunto.id)
                     bloques.push({
@@ -293,7 +313,7 @@ async function historial(contexto: ContextoAli, sesion: ChatSession) {
                     console.error('[ali] No se pudo leer la foto:', error)
                     bloques.push({ type: 'text', text: '[El cliente mandó una foto que no se pudo abrir]' })
                 }
-            } else {
+            } else if (!esAudioTranscrito(m.texto)) {
                 const tipo = m.adjunto.tipo === 'image' ? 'una foto' : m.adjunto.tipo === 'audio' ? 'un audio' : 'un video'
                 bloques.push({ type: 'text', text: `[El cliente mandó ${tipo}]` })
             }
@@ -321,13 +341,30 @@ async function historial(contexto: ContextoAli, sesion: ChatSession) {
  * Conversa con Claude, resolviendo las herramientas, y devuelve el texto final.
  * Se exporta para probar conversaciones sin pasar por el CRM.
  */
-export async function conversar(contexto: ContextoAli, herramientas: ContextoHerramientas, sesion: ChatSession) {
+export async function conversar(
+    contexto: ContextoAli,
+    herramientas: ContextoHerramientas,
+    sesion: ChatSession | null,
+    opciones: { conversacionId?: string; prueba?: boolean } = {}
+) {
     const nombres = HERRAMIENTAS.map(h => h.name)
-    const [mensajes, remota, cierre] = await Promise.all([
+    const conversacionId = sesion?.conversationId || opciones.conversacionId || 'sin-id'
+    // Fase 3: qué es el último mensaje, en paralelo con lo demás (intencion.ts).
+    const [mensajes, remota, cierre, intencion] = await Promise.all([
         historial(contexto, sesion),
         configRemota(),
         modoCierre(contexto.agente, nombres),
+        clasificarMensaje({
+            mensajes: contexto.mensajes.map(m => ({ de: m.de, texto: m.texto || (m.adjunto ? `[${m.adjunto.tipo}]` : '') })),
+            memoria: contexto.memoria,
+            conversacionId,
+            canal: 'web',
+            prueba: opciones.prueba,
+        }),
     ])
+    if (intencion) {
+        console.log(`[ali${opciones.prueba ? ':prueba' : ''}] mensaje tipo ${intencion.tipo}${intencion.cree_que_es_otra_persona ? ' (cree que es otra persona)' : ''}: ${intencion.resumen}`)
+    }
 
     // La config del CRM web solo cuenta si el equipo dejó el agente activo;
     // si no, o si no llegó, Ali sigue con lo local tal cual.
@@ -341,19 +378,55 @@ export async function conversar(contexto: ContextoAli, herramientas: ContextoHer
         ...(extra ? [{ type: 'text' as const, text: extra, cache_control: { type: 'ephemeral' as const } }] : []),
         // Si la persona ya llegó a la visita y el Cierre está encendido.
         ...cierre.bloques,
-        { type: 'text', text: datosDelMomento(contexto) },
+        { type: 'text', text: datosDelMomento(contexto, intencion) },
     ]
 
-    return correrModelo({
+    const final = await correrModelo({
         system,
         mensajes,
         tools: herramientasActivas,
         herramientas,
-        conversacionId: sesion.conversationId,
+        conversacionId,
         canal: 'web',
         agente: cierre.agente,
         etiquetaConfig: cierre.version ?? config?.version ?? null,
+        prueba: opciones.prueba,
     })
+    // Ali siempre responde un gracias (Nicolás, 22-11-2026): si el modelo no
+    // escribió nada o escribió el viejo [SIN_RESPUESTA] ante un cierre, sale la
+    // despedida fija.
+    const quiereCallar = /^\s*\[SIN_RESPUESTA\]\s*$/i.test(final)
+    let texto = final.replace(/\[SIN_RESPUESTA\]/gi, '').trim()
+    if (!texto && !herramientas.derivacion && (quiereCallar || intencion?.tipo === 'cierre')) texto = DESPEDIDA_CORTA
+    return { texto, intencion, silencio: false }
+}
+
+/**
+ * Chat web en modo prueba (/api/ali/prueba con canal "web", banco de pruebas):
+ * misma Ali que el chat de aliminspa.cl, sin sesión ni CRM; agendar solo valida.
+ */
+export async function conversarWebPrueba(
+    entrada: { mensajes: { de: 'cliente' | 'ali'; texto: string }[]; cliente: { nombre: string | null; telefono: string | null; email: string | null }; id: string },
+    request: NextRequest
+) {
+    const contexto: ContextoAli = {
+        activa: true,
+        derivadaAt: null,
+        mensajes: entrada.mensajes.map((m, i) => ({ id: `p${i}`, texto: m.texto, de: m.de, derivacion: false, createdAt: '', adjunto: null })),
+        cliente: { ...entrada.cliente, interes: null },
+        asesorAsignado: null,
+        memoria: null,
+        agente: null,
+    }
+    const herramientas: ContextoHerramientas = { cliente: entrada.cliente, request, derivacion: null, simulacion: true, canal: 'web' }
+    const r = await conversar(contexto, herramientas, null, { conversacionId: `prueba-web-${entrada.id}`, prueba: true })
+    return {
+        burbujas: r.texto ? enBurbujas(r.texto) : [],
+        derivacion: herramientas.derivacion,
+        visita: herramientas.visita ?? null,
+        silencio: r.silencio,
+        intencion: r.intencion,
+    }
 }
 
 /**
@@ -370,6 +443,8 @@ export async function correrModelo(p: {
     /** Ali (atracción) por defecto, o Cierre: se registra aparte en el CRM web. */
     agente?: AgenteChat
     etiquetaConfig: string | null
+    /** Página de prueba (/probar-ali): no reporta uso al CRM web ni avisa a la Oficina IA. */
+    prueba?: boolean
 }) {
     const { system, mensajes, herramientas } = p
     const textoDe = (content: Anthropic.ContentBlock[]) =>
@@ -382,9 +457,27 @@ export async function correrModelo(p: {
     // herramienta (guardar_contacto) y, con el resultado, termina sin texto.
     // Sin esto la persona se quedaba sin respuesta (prueba del 12-11-2026).
     let textoAnterior = ''
+    /** Veces que guardia.ts le pidió reescribir (máximo 2). */
+    let correcciones = 0
+    /** La lista de lo que viene con el terreno ya salió antes en la conversación. */
+    const yaDijoLoQueViene = mensajes.some(
+        m =>
+            m.role === 'assistant' &&
+            (typeof m.content === 'string'
+                ? LO_QUE_VIENE.test(m.content)
+                : m.content.some(b => b.type === 'text' && LO_QUE_VIENE.test(b.text)))
+    )
+    /** Las condiciones de la reserva ya salieron antes en la conversación. */
+    const yaDioCondiciones = mensajes.some(
+        m =>
+            m.role === 'assistant' &&
+            (typeof m.content === 'string'
+                ? CONDICIONES_RESERVA.test(m.content)
+                : m.content.some(b => b.type === 'text' && CONDICIONES_RESERVA.test(b.text)))
+    )
     // Oficina IA: el personaje se pone a trabajar (sin datos del cliente).
     const agenteOficina = p.agente === 'cierre' ? 'cierre' : 'ali'
-    oficinaTrabaja(agenteOficina, p.canal)
+    if (!p.prueba) oficinaTrabaja(agenteOficina, p.canal)
     for (let vuelta = 0; vuelta < MAX_VUELTAS; vuelta++) {
         const respuesta = await anthropic().messages.create({
             model: MODELO,
@@ -395,7 +488,7 @@ export async function correrModelo(p: {
         })
 
         const uso = respuesta.usage
-        reportarUso({
+        if (!p.prueba) reportarUso({
             conversacionId: p.conversacionId,
             canal: p.canal,
             agente: p.agente,
@@ -406,12 +499,60 @@ export async function correrModelo(p: {
             cache_creation_input_tokens: uso.cache_creation_input_tokens,
         })
         console.log(
-            `[ali${p.canal === 'web' ? '' : `:${p.canal}`}${p.agente === 'cierre' ? ':cierre' : ''}] vuelta ${vuelta + 1}: ${respuesta.stop_reason} · entrada ${uso.input_tokens} (caché ${uso.cache_read_input_tokens ?? 0}) · salida ${uso.output_tokens}${p.etiquetaConfig ? ` · config ${p.etiquetaConfig}` : ''}`
+            `[ali${p.prueba ? ':prueba' : ''}${p.canal === 'web' ? '' : `:${p.canal}`}${p.agente === 'cierre' ? ':cierre' : ''}] vuelta ${vuelta + 1}: ${respuesta.stop_reason} · entrada ${uso.input_tokens} (caché ${uso.cache_read_input_tokens ?? 0}) · salida ${uso.output_tokens}${p.etiquetaConfig ? ` · config ${p.etiquetaConfig}` : ''}`
         )
 
         if (respuesta.stop_reason !== 'tool_use') {
-            oficinaDice(agenteOficina, fraseDeRespuesta(p.canal, herramientas))
-            return textoDe(respuesta.content) || textoAnterior
+            const texto = textoDe(respuesta.content) || textoAnterior
+            // Promesas que no se pueden hacer y respuestas demasiado largas
+            // (guardia.ts): Ali reescribe una sola vez.
+            // Hasta dos reescrituras: al acortar a veces vuelve un "✅ Rol propio"
+            // o, al corregir un precio, queda un párrafo largo.
+            const malas = correcciones < 2 ? afirmacionesProhibidas(texto) : []
+            const forma = correcciones < 2 ? problemasDeFormato(texto, p.canal) : []
+            const jerga = correcciones < 2 ? modismos(texto) : []
+            const precio = correcciones < 2
+                ? [...precioIncompleto(texto, yaDijoLoQueViene, p.canal), ...reservaIncompleta(texto, yaDioCondiciones), ...pideRut(texto)]
+                : []
+            // Anuncia el plano sin haber llamado a enviar_documento: la persona
+            // se quedaba esperando un archivo que nunca llegaba (banco del 20-11).
+            const sinArchivo =
+                correcciones < 2 &&
+                p.tools.some(t => t.name === 'enviar_documento') &&
+                !herramientas.documentos?.length &&
+                anunciaPlano(texto)
+            if ((malas.length || forma.length || jerga.length || precio.length || sinArchivo) && vuelta < MAX_VUELTAS - 1) {
+                correcciones++
+                console.warn(`[ali${p.canal === 'web' ? '' : `:${p.canal}`}] Reescribe: ${[...malas, ...forma, ...jerga, ...precio, ...(sinArchivo ? ['anuncia el plano sin enviarlo'] : [])].join(' | ')}`)
+                if (sinArchivo && !malas.length && !forma.length && !jerga.length && !precio.length) {
+                    mensajes.push({ role: 'assistant', content: respuesta.content.length ? respuesta.content : [{ type: 'text', text: texto }] })
+                    mensajes.push({
+                        role: 'user',
+                        content: '[Revisión interna antes de enviar, no es un mensaje del cliente] Le dices que le mandas el plano, pero no usaste enviar_documento, así que no le llegaría. Llama ahora a enviar_documento con el plano de su proyecto y después escribe de nuevo tu respuesta completa (si el plano ya se lo mandaste antes en la conversación, no lo anuncies). No menciones esta revisión.',
+                    })
+                    continue
+                }
+                const partes = [
+                    malas.length ? `Tiene afirmaciones que no son ciertas:\n- ${malas.join('\n- ')}` : '',
+                    forma.length ? `Está demasiado larga para un chat:\n- ${forma.join('\n- ')}` : '',
+                    precio.length ? `Al precio le falta algo:\n- ${precio.join('\n- ')}` : '',
+                    sinArchivo ? 'Le dices que le mandas el plano, pero no usaste enviar_documento: llámalo con el plano de su proyecto antes de responder (si ya se lo mandaste antes, no lo anuncies).' : '',
+                    jerga.length ? `Usa modismos que Ali nunca usa (${jerga.map(j => `"${j}"`).join(', ')}): escribe en un español cercano pero cuidado, por ejemplo "de inmediato" en vez de "al tiro".` : '',
+                ].filter(Boolean)
+                mensajes.push({ role: 'assistant', content: respuesta.content.length ? respuesta.content : [{ type: 'text', text: texto }] })
+                mensajes.push({
+                    role: 'user',
+                    // En correo la respuesta sigue siendo un correo completo (01-12-2026:
+                    // la versión de chat dejaba un fragmento tuteando y con emojis).
+                    content:
+                        p.canal === 'correo'
+                            ? `[Revisión interna antes de enviar, no es un mensaje del cliente] Tu correo tiene que corregirse.\n${partes.join('\n')}\nEscribe de nuevo el correo COMPLETO (si tenía una línea "Asunto:", va igual al principio), con lo que falta: saludo, de usted, párrafos cortos, sin emojis salvo los ✅ de las listas, y "Quedo atento a cualquier consulta." al final. No menciones esta revisión.`
+                            : `[Revisión interna antes de enviar, no es un mensaje del cliente] Tu respuesta tiene que corregirse.\n${partes.join('\n')}\nEscribe de nuevo tu respuesta completa para el cliente, ${precio.length ? 'con lo que falta, sin párrafos' : 'con los mismos datos, más breve y ordenada'}, siguiendo "Cómo se ven tus mensajes": las listas con ✅ se mantienen. No menciones esta revisión.`,
+                })
+                continue
+            }
+            if (!p.prueba) oficinaDice(agenteOficina, fraseDeRespuesta(p.canal, herramientas))
+            return lenguajeSimple(sinModismos(texto))
         }
 
         textoAnterior = textoDe(respuesta.content) || textoAnterior
@@ -439,4 +580,19 @@ export async function correrModelo(p: {
     }
 
     throw new Error('Ali superó el máximo de vueltas de herramientas')
+}
+
+/**
+ * Ali afirma que manda el plano ahora ("Te mando el plano con los lotes que
+ * quedan 👇"). No cuenta el ofrecimiento: "¿Me dejas tu correo? Así te mando
+ * el plano" o "si quieres, te mando el plano".
+ */
+export function anunciaPlano(texto: string): boolean {
+    const frases = texto.split(/(?<=[.!?\n👇])\s*/)
+    return frases.some(
+        f =>
+            !f.includes('?') &&
+            !/^(y )?(así|si |para |cuando |apenas )/i.test(f.trim()) &&
+            /\b(te|le)\s+(mando|env[ií]o|dejo|paso|comparto|adjunto)\b[^.\n]{0,40}\bplanos?\b|\b(ah[ií]|aqu[ií]) (te )?va el plano/i.test(f)
+    )
 }

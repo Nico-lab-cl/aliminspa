@@ -2,7 +2,27 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { getUtmParams } from '@/lib/track';
+import { separarEnlaces } from '@/lib/ali/enlaces';
 import styles from './AliChat.module.css';
+
+/** Texto de Ali o del asesor con los enlaces convertidos en botones (29-11-2026). */
+function TextoConBotones({ texto }: { texto: string }) {
+    const { texto: limpio, botones } = separarEnlaces(texto);
+    return (
+        <>
+            {limpio && <span className={styles.texto}>{limpio}</span>}
+            {botones.length > 0 && (
+                <span className={styles.botonesEnlace}>
+                    {botones.map((b) => (
+                        <a key={b.url} href={b.url} target="_blank" rel="noopener noreferrer" className={styles.botonEnlace}>
+                            {b.titulo}
+                        </a>
+                    ))}
+                </span>
+            )}
+        </>
+    );
+}
 
 /**
  * Chat en vivo, atendido por Ali (la asistente con IA) y por los asesores.
@@ -733,7 +753,7 @@ export default function AliChat({ utmPorDefecto }: AliChatProps = {}) {
                 <div className={`${styles.burbuja} ${styles.deAsesor} ${styles.saludo}`}>
                     <span className={styles.autor}>Ali</span>
                     <span className={styles.texto}>
-                        ¡Hola! 👋 Soy <strong>Ali</strong>, el asistente virtual de{' '}
+                        ¡Hola! 👋 Soy <strong>Ali</strong>, del equipo de{' '}
                         <strong>Alimin Inmobiliaria</strong>. ¿Cómo puedo ayudarte hoy con la
                         cotización de tu terreno?
                     </span>
@@ -789,7 +809,11 @@ export default function AliChat({ utmPorDefecto }: AliChatProps = {}) {
                             </div>
                         )}
 
-                        {mensaje.text && <span className={styles.texto}>{mensaje.text}</span>}
+                        {mensaje.text && mensaje.deAsesor ? (
+                            <TextoConBotones texto={mensaje.text} />
+                        ) : (
+                            mensaje.text && <span className={styles.texto}>{mensaje.text}</span>
+                        )}
                         {mensaje.estado === 'enviando' && (
                             <span className={styles.estado}>enviando...</span>
                         )}

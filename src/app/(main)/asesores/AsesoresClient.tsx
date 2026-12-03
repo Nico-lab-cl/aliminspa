@@ -96,7 +96,6 @@ export default function AsesoresClient() {
           alt="Nuestros Asesores Inmobiliarios en El Tabo"
           fill
           priority
-          unoptimized
           className={styles.heroBgImage}
           sizes="100vw"
         />

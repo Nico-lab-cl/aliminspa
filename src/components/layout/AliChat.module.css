@@ -207,6 +207,31 @@
   display: block;
 }
 
+/* Enlaces de Ali como botón (29-11-2026): un link suelto se ve sospechoso. */
+.botonesEnlace {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.botonEnlace {
+  display: block;
+  padding: 8px 12px;
+  border: 1px solid #16a34a;
+  border-radius: 10px;
+  color: #15803d;
+  background: #ffffff;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.botonEnlace:hover,
+.botonEnlace:focus-visible {
+  background: #f0fdf4;
+}
+
 /* "Ali está escribiendo": tres puntos que laten, como en WhatsApp. */
 .escribiendo {
   min-width: 64px;

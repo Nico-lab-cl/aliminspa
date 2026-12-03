@@ -712,10 +712,6 @@ export default function ArenaYSolClient() {
 
     return (
         <div ref={rootRef} className="ays-root" style={{ background: '#0e1a24', color: '#fff', overflowX: 'hidden' }}>
-            <link
-                href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Roboto:wght@300;400;500&display=swap"
-                rel="stylesheet"
-            />
             <style
                 dangerouslySetInnerHTML={{
                     __html: `
@@ -1475,7 +1471,7 @@ html{scroll-behavior:smooth}
                                 }}
                             >
                                 <img
-                                    src="/assets/venta-terrenos/plano-arena-y-sol-2026-08-24.webp"
+                                    src="/assets/venta-terrenos/plano-arena-y-sol-2026-12-02.webp"
                                     alt="Plano del loteo Arena y Sol con la distribución de los lotes"
                                     loading="lazy"
                                     decoding="async"
@@ -2485,7 +2481,7 @@ html{scroll-behavior:smooth}
                     }}
                 >
                     <img
-                        src="/assets/venta-terrenos/plano-arena-y-sol-2026-08-24.webp"
+                        src="/assets/venta-terrenos/plano-arena-y-sol-2026-12-02.webp"
                         alt="Plano del loteo Arena y Sol ampliado"
                         onClick={(e) => {
                             e.stopPropagation()

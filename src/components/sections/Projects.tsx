@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import styles from './Projects.module.css'
 import GaleriaSlider from './GaleriaSlider'
+import VideoDiferido from '@/components/ui/VideoDiferido'
 import { BTN_NAVIDAD, MonoNavidad } from '@/components/navidad/Navidad'
 
 const GALLERY = {
@@ -115,16 +116,11 @@ export default function Projects() {
 
                 <div className={styles.videoGrid}>
                     <div className={styles.videoCard}>
-                        <video
-                            autoPlay
-                            muted
-                            loop
-                            playsInline
+                        <VideoDiferido
+                            src="/assets/homepage-v2/video-lomas-del-mar.mp4"
                             poster="/assets/homepage-v2/video-lomas-del-mar-poster.webp"
                             className={styles.video}
-                        >
-                            <source src="/assets/homepage-v2/video-lomas-del-mar.mp4" type="video/mp4" />
-                        </video>
+                        />
                         <div className={styles.videoOverlay} />
                         <MonoNavidad />
                         <div className={styles.videoCaption}>
@@ -133,16 +129,11 @@ export default function Projects() {
                         </div>
                     </div>
                     <div className={styles.videoCard}>
-                        <video
-                            autoPlay
-                            muted
-                            loop
-                            playsInline
+                        <VideoDiferido
+                            src="/assets/homepage-v2/video-arena-y-sol.mp4"
                             poster="/assets/homepage-v2/video-arena-y-sol-poster.webp"
                             className={styles.video}
-                        >
-                            <source src="/assets/homepage-v2/video-arena-y-sol.mp4" type="video/mp4" />
-                        </video>
+                        />
                         <div className={styles.videoOverlay} />
                         <MonoNavidad />
                         <div className={styles.videoCaption}>

@@ -1,0 +1,511 @@
+.pagina {
+    --fondo: #eef1f4;
+    --panel: #ffffff;
+    --texto: #2c3e50;
+    --suave: rgba(44, 62, 80, 0.6);
+    --borde: rgba(18, 140, 126, 0.35);
+    --verde: #128c7e;
+    --verde-claro: #e3f4ef;
+    --burbuja-ali: #ffffff;
+    --burbuja-cliente: #dcf3e8;
+    --aviso: #f6f1e3;
+
+    min-height: 100dvh;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: var(--font, 'Roboto', sans-serif);
+    display: flex;
+    justify-content: center;
+}
+
+.app {
+    width: 100%;
+    max-width: 560px;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border-left: 1px solid var(--borde);
+    border-right: 1px solid var(--borde);
+}
+
+.cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.identidad {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid var(--borde);
+    overflow: hidden;
+    background: #fff;
+    display: grid;
+    place-items: center;
+}
+
+.avatar img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.titulo {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.subtitulo {
+    font-size: 13px;
+    color: var(--suave);
+    margin: 2px 0 0;
+}
+
+.acciones {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.boton {
+    font: inherit;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--borde);
+    background: #fff;
+    color: var(--texto);
+    cursor: pointer;
+}
+
+.boton:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.canales {
+    display: flex;
+    gap: 6px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--borde);
+    background: #f7f9fa;
+}
+
+.canal {
+    font: inherit;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--borde);
+    background: #fff;
+    color: var(--texto);
+    cursor: pointer;
+}
+
+.canalActivo {
+    background: var(--verde);
+    border-color: var(--verde);
+    color: #fff;
+}
+
+.conversacion {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--fondo);
+}
+
+.nota {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--suave);
+    background: #fff;
+    border: 1px dashed var(--borde);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 4px;
+}
+
+.sugerencias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.sugerencia {
+    font: inherit;
+    font-size: 14px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--borde);
+    background: var(--verde-claro);
+    color: var(--texto);
+    cursor: pointer;
+}
+
+.burbuja {
+    max-width: 85%;
+    padding: 8px 12px;
+    border-radius: 14px;
+    font-size: 15px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+
+.ali {
+    align-self: flex-start;
+    background: var(--burbuja-ali);
+    border: 1px solid var(--borde);
+    border-bottom-left-radius: 4px;
+}
+
+.cliente {
+    align-self: flex-end;
+    background: var(--burbuja-cliente);
+    border-bottom-right-radius: 4px;
+}
+
+.aviso {
+    align-self: center;
+    max-width: 92%;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: #6b5a2e;
+    background: var(--aviso);
+    border-radius: 8px;
+    padding: 6px 10px;
+    text-align: center;
+}
+
+.puntos {
+    display: flex;
+    gap: 4px;
+    padding: 12px 14px;
+}
+
+.puntos span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--suave);
+    animation: rebote 1.2s infinite ease-in-out;
+}
+
+.puntos span:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.puntos span:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+@keyframes rebote {
+    0%,
+    80%,
+    100% {
+        opacity: 0.3;
+        transform: translateY(0);
+    }
+    40% {
+        opacity: 1;
+        transform: translateY(-3px);
+    }
+}
+
+.error {
+    font-size: 13px;
+    color: #a12b2b;
+    background: #fdecec;
+    padding: 8px 16px;
+    border-top: 1px solid #f3c7c7;
+}
+
+.entrada {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--borde);
+    background: #fff;
+}
+
+.campo {
+    flex: 1;
+    font: inherit;
+    font-size: 16px;
+    resize: none;
+    border: 1px solid var(--borde);
+    border-radius: 20px;
+    padding: 9px 14px;
+    max-height: 120px;
+    color: var(--texto);
+    background: #fff;
+}
+
+.campo:focus {
+    outline: 2px solid var(--verde);
+    outline-offset: 0;
+}
+
+.enviar {
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 0 16px;
+    border-radius: 20px;
+    border: none;
+    background: var(--verde);
+    color: #fff;
+    cursor: pointer;
+}
+
+.enviar:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+@media (max-width: 420px) {
+    .boton {
+        padding: 6px 8px;
+    }
+    .titulo {
+        font-size: 15px;
+    }
+}
+
+/* ── Feedback del equipo ─────────────────────────────────────────── */
+
+.botonActivo {
+    background: var(--verde-claro);
+    border-color: var(--verde);
+}
+
+.enlace {
+    font: inherit;
+    font-size: inherit;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--verde);
+    text-decoration: underline;
+    cursor: pointer;
+    text-align: left;
+}
+
+.guardadoError {
+    color: #a12b2b;
+}
+
+.quien {
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.quienTitulo {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.quienOtro {
+    display: flex;
+    gap: 6px;
+}
+
+.quienCampo {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: 16px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    padding: 6px 10px;
+    color: var(--texto);
+    background: #fff;
+}
+
+.bloqueAli {
+    align-self: flex-start;
+    max-width: 85%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.bloqueAli .burbuja {
+    max-width: 100%;
+}
+
+.aliBien {
+    border-color: #5bb98c;
+}
+
+.aliMal {
+    border-color: #d77a7a;
+}
+
+.votos {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12.5px;
+    color: var(--suave);
+    padding-left: 2px;
+}
+
+.voto {
+    font-size: 14px;
+    line-height: 1;
+    padding: 4px 7px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    opacity: 0.55;
+}
+
+.voto:hover {
+    opacity: 1;
+    border-color: var(--borde);
+}
+
+.votoBien {
+    opacity: 1;
+    background: #e3f4ea;
+    border-color: #5bb98c;
+}
+
+.votoMal {
+    opacity: 1;
+    background: #fdecec;
+    border-color: #d77a7a;
+}
+
+.correccion,
+.comentario {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.comentario {
+    padding: 10px 12px;
+    border-top: 1px solid var(--borde);
+    background: #fff;
+}
+
+.correccionCampo {
+    width: 100%;
+    box-sizing: border-box;
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.4;
+    border: 1px solid #d77a7a;
+    border-radius: 10px;
+    padding: 8px 10px;
+    color: var(--texto);
+    background: #fff;
+    resize: vertical;
+}
+
+.comentario .correccionCampo {
+    border-color: var(--borde);
+}
+
+.campo:disabled {
+    background: #f4f6f7;
+}
+
+/* ── Archivos que manda Ali ──────────────────────────────────────── */
+
+.archivo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--texto);
+    text-decoration: none;
+    max-width: 75%;
+}
+
+.archivoImagen {
+    width: 100%;
+    max-height: 260px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #f4f6f7;
+}
+
+.archivoPdf {
+    align-self: flex-start;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    background: #c0392b;
+    border-radius: 6px;
+    padding: 4px 8px;
+}
+
+/* ── Grabar audio ────────────────────────────────────────────────── */
+
+.grabando {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    color: var(--texto);
+    padding: 0 6px;
+}
+
+.puntoRojo {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #d64545;
+    animation: rebote 1.2s infinite ease-in-out;
+}
+
+/* Enlaces de Ali como botón, como llegan en Instagram y Facebook (29-11-2026). */
+.botonEnlace {
+    display: block;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--verde);
+    border-radius: 10px;
+    color: var(--verde);
+    background: var(--panel);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    white-space: normal;
+}
+
+.botonEnlace:hover,
+.botonEnlace:focus-visible {
+    background: var(--verde-claro);
+}

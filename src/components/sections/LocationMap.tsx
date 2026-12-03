@@ -33,7 +33,21 @@ export default function LocationMap() {
 
         let cancelled = false
 
-        import('leaflet').then((L) => {
+        // Leaflet (~145 KB) y las 18 fotos satelitales (~250 KB) se piden
+        // recién cuando el mapa se acerca a la pantalla: en la portada está
+        // muy abajo y antes se bajaba todo al abrir la página.
+        const contenedor = containerRef.current
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (!entries.some((e) => e.isIntersecting)) return
+                observer.disconnect()
+                iniciar()
+            },
+            { rootMargin: '400px 0px' },
+        )
+        observer.observe(contenedor)
+
+        const iniciar = () => import('leaflet').then((L) => {
             if (cancelled || !containerRef.current || mapRef.current) return
 
             const map = L.map(containerRef.current, {
@@ -85,6 +99,7 @@ export default function LocationMap() {
 
         return () => {
             cancelled = true
+            observer.disconnect()
             if (mapRef.current) {
                 mapRef.current.remove()
                 mapRef.current = null

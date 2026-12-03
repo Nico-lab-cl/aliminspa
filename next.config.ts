@@ -5,6 +5,22 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: false,
     formats: ['image/webp'],
+    // Las imágenes optimizadas se guardan 7 días (por defecto, 4 horas).
+    minimumCacheTTL: 604800,
+  },
+  // Los archivos de /public salían con 4 horas de caché (lo que pone
+  // Cloudflare cuando el servidor no dice nada): el visitante que volvía al
+  // día siguiente los bajaba de nuevo. Las fuentes no cambian nunca; para
+  // fotos y videos, 7 días. Si se reemplaza una foto con el mismo nombre,
+  // purgar la caché de Cloudflare o, mejor, subirla con otro nombre.
+  async headers() {
+    const semana = 'public, max-age=604800, stale-while-revalidate=86400';
+    return [
+      { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+      { source: '/images/:path*', headers: [{ key: 'Cache-Control', value: semana }] },
+      { source: '/assets/:path*', headers: [{ key: 'Cache-Control', value: semana }] },
+      { source: '/videos/:path*', headers: [{ key: 'Cache-Control', value: semana }] },
+    ];
   },
   async redirects() {
     return [

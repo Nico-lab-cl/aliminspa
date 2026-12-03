@@ -188,3 +188,37 @@ export async function getBusyIntervals(
         return null
     }
 }
+
+/**
+ * Borra del calendario del equipo la visita de esta persona a esa hora, para
+ * que el bloque vuelva a quedar libre cuando cancela o reagenda (30-11-2026).
+ * La reserva no guarda el id del evento: se busca el evento de esa hora que
+ * tenga a la persona como invitada. Google le avisa la cancelación por correo.
+ * Nunca lanza: si falla, el bloque queda ocupado y el asesor lo libera a mano.
+ */
+export async function cancelCalendarEvent(email: string, inicio: Date): Promise<number> {
+    const calendar = getCalendarClient()
+    const calendarId = process.env.GOOGLE_CALENDAR_ID || 'primary'
+    if (!calendar) return 0
+
+    try {
+        const res = await calendar.events.list({
+            calendarId,
+            timeMin: new Date(inicio.getTime() - 60 * 1000).toISOString(),
+            timeMax: new Date(inicio.getTime() + 60 * 60 * 1000).toISOString(),
+            singleEvents: true,
+            maxResults: 20,
+        })
+        const correo = email.trim().toLowerCase()
+        const suyos = (res.data.items || []).filter(ev =>
+            (ev.attendees || []).some(a => (a.email || '').toLowerCase() === correo)
+        )
+        for (const ev of suyos) {
+            if (ev.id) await calendar.events.delete({ calendarId, eventId: ev.id, sendUpdates: 'all' })
+        }
+        return suyos.length
+    } catch (error: any) {
+        console.error('Error borrando la visita del Google Calendar:', { message: error.message, status: error.code })
+        return 0
+    }
+}

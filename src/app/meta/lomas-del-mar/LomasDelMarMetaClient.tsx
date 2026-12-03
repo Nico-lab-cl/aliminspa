@@ -296,14 +296,31 @@ export default function LomasDelMarMetaClient() {
         ? '/videos/lomas-del-mar/hero-mobile-poster.webp'
         : '/videos/lomas-del-mar/hero-desktop-poster.webp'
     }
-    setupVideo(
+    // Igual que /proyectos/lomas-del-mar: el hero se pide cuando la página
+    // terminó de cargar y el resto de los videos cuando la persona baja o se
+    // acerca a cada uno. Antes esta landing bajaba ~30 MB de video al abrir.
+    const cargarHero = () => setupVideo(
       'hero-video',
       heroEnMovil ? '/videos/lomas-del-mar/hero-mobile.mp4' : '/videos/lomas-del-mar/hero-desktop.mp4',
       true
     )
-    setupVideo('location-video', '/assets/minipie/1-ff5c0f74.mp4', true)
-    setupVideo('terrain-video',  '/assets/minipie/1-ff5c0f74.mp4', true)
-    setupVideo('urbano-video',   '/assets/minipie/Rural_terrain_transforming_into_..._202606290523.mp4', true)
+    if (document.readyState === 'complete') cargarHero()
+    else window.addEventListener('load', cargarHero, { once: true })
+    const cuandoCerca = (id: string, fn: () => void) => {
+      const el = document.getElementById(id)
+      if (!el || typeof IntersectionObserver === 'undefined') { fn(); return }
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { io.disconnect(); fn() }
+      }, { rootMargin: '600px 0px' })
+      io.observe(el)
+    }
+    const cargarUbicacion = () => {
+      window.removeEventListener('scroll', cargarUbicacion)
+      setupVideo('location-video', '/assets/minipie/1-ff5c0f74.mp4', true)
+      setupVideo('terrain-video',  '/assets/minipie/1-ff5c0f74.mp4', true)
+    }
+    window.addEventListener('scroll', cargarUbicacion, { passive: true })
+    cuandoCerca('urbano-video', () => setupVideo('urbano-video', '/assets/minipie/Rural_terrain_transforming_into_..._202606290523.mp4', true))
 
     // ── Scrollytelling sticky ──
     const wrap        = document.getElementById('sticky-wrap')
@@ -422,8 +439,7 @@ export default function LomasDelMarMetaClient() {
       v.loop = true
       v.playsInline = true
       v.setAttribute('playsinline', '')
-      v.load()
-      v.play().catch(() => {})
+      cuandoCerca(id, () => { v.load(); v.play().catch(() => {}) })
 
       const btn = document.getElementById(`mute-${i+1}`)
       if (!btn) return
@@ -485,7 +501,6 @@ export default function LomasDelMarMetaClient() {
     <div id="minipie-landing">
       <MetaTrackPageView eventName="ViewContent" customData={{ content_name: 'Lomas del Mar - Meta', content_category: 'Real Estate' }} />
       {/* Scope Styles */}
-      <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet" />
       <style dangerouslySetInnerHTML={{ __html: `
     #minipie-landing *{box-sizing:border-box}
     :where(#minipie-landing) *{margin:0;padding:0}
@@ -1356,7 +1371,7 @@ export default function LomasDelMarMetaClient() {
 
       
       <div style={{"position":"relative","borderRadius":"20px","overflow":"hidden","background":"#071510","boxShadow":"0 20px 60px rgba(0,0,0,.5)","border":"2px solid rgba(118,216,69,.4)","aspectRatio":"16/9","cursor":"pointer"}} id="vcard-1">
-        <video id="drone-1" src="/assets/minipie/video_terreno_1.webm" style={{"position":"absolute","inset":"0","width":"100%","height":"100%","objectFit":"cover","display":"block"}} muted loop playsInline preload="auto"></video>
+        <video id="drone-1" src="/assets/minipie/video_terreno_1.webm" style={{"position":"absolute","inset":"0","width":"100%","height":"100%","objectFit":"cover","display":"block"}} muted loop playsInline preload="none"></video>
         
         <div style={{"position":"absolute","inset":"0","background":"linear-gradient(to top,rgba(10,21,32,.75) 0%,transparent 45%)","pointerEvents":"none"}}></div>
         
@@ -1377,7 +1392,7 @@ export default function LomasDelMarMetaClient() {
 
       
       <div style={{"position":"relative","borderRadius":"20px","overflow":"hidden","background":"#071510","boxShadow":"0 20px 60px rgba(0,0,0,.5)","border":"2px solid rgba(118,216,69,.4)","aspectRatio":"16/9","cursor":"pointer"}} id="vcard-2">
-        <video id="drone-2" src="/assets/minipie/video_terreno_2.webm" style={{"position":"absolute","inset":"0","width":"100%","height":"100%","objectFit":"cover","display":"block"}} muted loop playsInline preload="auto"></video>
+        <video id="drone-2" src="/assets/minipie/video_terreno_2.webm" style={{"position":"absolute","inset":"0","width":"100%","height":"100%","objectFit":"cover","display":"block"}} muted loop playsInline preload="none"></video>
         
         <div style={{"position":"absolute","inset":"0","background":"linear-gradient(to top,rgba(10,21,32,.75) 0%,transparent 45%)","pointerEvents":"none"}}></div>
         
@@ -1819,7 +1834,7 @@ export default function LomasDelMarMetaClient() {
       <div>
         
         <div style={{"borderRadius":"20px","overflow":"hidden","position":"relative","background":"#071510","boxShadow":"0 20px 60px rgba(0,0,0,.5)","border":"2px solid rgba(118,216,69,.4)","marginBottom":"20px"}}>
-          <video id="urbano-video" src="/assets/minipie/Rural_terrain_transforming_into_..._202606290523.mp4" style={{"width":"100%","display":"block","maxHeight":"420px","objectFit":"cover"}} muted loop playsInline preload="auto"></video>
+          <video id="urbano-video" src="/assets/minipie/Rural_terrain_transforming_into_..._202606290523.mp4" style={{"width":"100%","display":"block","maxHeight":"420px","objectFit":"cover"}} muted loop playsInline preload="none"></video>
           <div style={{"position":"absolute","inset":"0","background":"linear-gradient(to top,rgba(10,21,32,.8) 0%,transparent 50%)","pointerEvents":"none"}}></div>
           <div style={{"position":"absolute","bottom":"18px","left":"18px"}}>
             <div style={{"font":"700 9px 'Montserrat',sans-serif","color":"#76d845","textTransform":"uppercase","letterSpacing":".1em","marginBottom":"4px"}}>🔴 EN PROGRESO</div>
@@ -1862,7 +1877,7 @@ export default function LomasDelMarMetaClient() {
 
 
 <section style={{"position":"relative","background":"#0a1520","padding":"64px 20px 0","overflow":"hidden"}}>
-  <div style={{"position":"absolute","inset":"0","background":"url('https://images.pexels.com/photos/167699/pexels-photo-167699.jpeg?auto=compress&cs=tinysrgb&w=1920') center/cover no-repeat"}}></div>
+  <div style={{"position":"absolute","inset":"0","background":"url('/assets/minipie/costa-fondo.webp') center/cover no-repeat"}}></div>
   <div style={{"position":"absolute","inset":"0","background":"linear-gradient(160deg,rgba(10,21,32,.72) 0%,rgba(12,28,44,.60) 50%,rgba(10,21,32,.72) 100%)"}}></div>
   <div style={{"maxWidth":"1160px","margin":"0 auto","position":"relative","zIndex":"1"}}>
     <div style={{"textAlign":"center","marginBottom":"36px"}} data-animate="">

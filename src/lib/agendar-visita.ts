@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { sendMetaEvent } from '@/lib/meta-capi'
-import { createCalendarEvent } from '@/lib/google-calendar'
+import { cancelCalendarEvent, createCalendarEvent } from '@/lib/google-calendar'
 import {
     parseCalendarDate,
     normalizeHora,
@@ -166,4 +166,29 @@ export async function agendarVisita(
         meetLink: calendarResult.meetLink,
         calendarEventId: calendarResult.eventId,
     }
+}
+
+/**
+ * Cancela las visitas pendientes de una persona (por correo): la reserva queda
+ * "cancelled" y se borra el evento del calendario para liberar el bloque.
+ * La usan cancelar_visita de Ali y agendar_visita al reagendar (30-11-2026:
+ * Italo canceló por Instagram y la visita siguió en la agenda). El CRM ve el
+ * cambio en su sincronización de visitas (syncLeads.ts) y avisa al asesor.
+ */
+export async function cancelarVisitasPendientes(email: string, excepto?: string) {
+    const correo = email.trim().toLowerCase()
+    if (!correo) return []
+    const pendientes = await prisma.booking.findMany({
+        where: {
+            email: { equals: correo, mode: 'insensitive' },
+            status: 'confirmed',
+            fecha: { gte: new Date() },
+            ...(excepto ? { id: { not: excepto } } : {}),
+        },
+        orderBy: { fecha: 'asc' },
+    })
+    if (!pendientes.length) return []
+    await prisma.booking.updateMany({ where: { id: { in: pendientes.map(b => b.id) } }, data: { status: 'cancelled' } })
+    for (const b of pendientes) await cancelCalendarEvent(correo, b.fecha)
+    return pendientes
 }

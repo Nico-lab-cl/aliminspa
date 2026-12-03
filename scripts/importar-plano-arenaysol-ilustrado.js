@@ -9,9 +9,14 @@
  *
  *   node scripts/importar-plano-arenaysol-ilustrado.js [plano.jpg]
  *
- * Sin argumento usa scripts/fuentes/arenaysol-plano-ventas.jpg. Cuando cambie
+ * Sin argumento usa scripts/fuentes/arenaysol-plano-ventas.png. Cuando cambie
  * lo vendido, se reemplaza ese archivo por el plano nuevo, se corrige la tabla
  * LOTES y se vuelve a correr.
+ *
+ * El plano fuente va en PNG, no en JPG: las líneas entre lotes son tan tenues
+ * que volver a comprimir en JPG (aun a calidad 100) junta celdas vecinas. Si se
+ * retoca a mano (borrar un símbolo, rotular un lote liberado), guardar sin
+ * pérdida y tocar solo los píxeles de ese lote.
  *
  * Escribe en public/arenaysol3d/:
  *   plano.webp / plano-lite.webp                     escritorio (alta y liviana)
@@ -77,8 +82,8 @@ const LOTES = [
     { x: 491, y: 606, p: 5 }, { x: 557, y: 604, p: 4 }, { x: 645, y: 601 }, { x: 743, y: 602 },
     // bloque abajo a la derecha, fila de arriba (las filas bajan hacia la derecha)
     { x: 884, y: 546 }, { x: 943, y: 557 }, { x: 1010, y: 564 }, { x: 1071, y: 572 }, { x: 1132, y: 582 },
-    { x: 1194, y: 595 }, { x: 1258, y: 608 }, { x: 1320, y: 622 }, { x: 1384, y: 639, p: 49 },
-    { x: 1459, y: 659, parte: 'P47' },
+    { x: 1194, y: 595 }, { x: 1258, y: 608 }, { x: 1320, y: 622 }, { x: 1384, y: 639, p: 49, vendido: true },
+    { x: 1459, y: 659, p: 48, parte: 'P47' },
     // fila de abajo
     { x: 934, y: 620 }, { x: 1003, y: 628 }, { x: 1063, y: 636 }, { x: 1125, y: 646 },
     { x: 1187, y: 659, p: 43 }, { x: 1250, y: 672, p: 44 }, { x: 1313, y: 685, p: 45 }, { x: 1379, y: 699, p: 46 },
@@ -86,7 +91,7 @@ const LOTES = [
 ]
 
 async function main() {
-    const origen = process.argv[2] || path.join(__dirname, 'fuentes/arenaysol-plano-ventas.jpg')
+    const origen = process.argv[2] || path.join(__dirname, 'fuentes/arenaysol-plano-ventas.png')
 
     const img = sharp(origen).removeAlpha()
     const { data: gris, info } = await img.clone().greyscale().raw().toBuffer({ resolveWithObject: true })

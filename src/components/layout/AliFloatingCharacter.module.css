@@ -56,6 +56,37 @@
   background: transparent !important;
 }
 
+/* Ali como imagen: misma posición y tamaño que el personaje dentro de la
+   escena 3D (zoom 1,6), en porcentajes de la caja para que siga a los
+   tamaños de cada media query. La escena 3D, si se carga, queda encima y la
+   imagen se desvanece. */
+.aliImagen {
+  position: absolute;
+  left: 38.6%;
+  top: 36.7%;
+  width: 29%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.4s ease;
+  animation: aliFlota 3.2s ease-in-out infinite;
+}
+
+.aliImagenOculta {
+  opacity: 0;
+}
+
+@keyframes aliFlota {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aliImagen {
+    animation: none;
+  }
+}
+
 /* Fallback avatar if spline takes time to load or on error */
 .avatarFallback {
   width: 120px;

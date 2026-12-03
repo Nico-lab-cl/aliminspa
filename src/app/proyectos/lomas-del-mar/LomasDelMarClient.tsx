@@ -499,7 +499,6 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
     <div id="minipie-landing">
       <MetaTrackPageView eventName="ViewContent" customData={{ content_name: 'MINIPIE - Lomas del Mar', content_category: 'Real Estate' }} />
       {/* Scope Styles */}
-      <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet" />
       <style dangerouslySetInnerHTML={{ __html: `
     #minipie-landing *{box-sizing:border-box}
     :where(#minipie-landing) *{margin:0;padding:0}
@@ -2127,7 +2126,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
 
 
 <section style={{"position":"relative","background":"#25333e","padding":"64px 20px 0","overflow":"hidden"}}>
-  <div style={{"position":"absolute","inset":"0","background":"url('https://images.pexels.com/photos/167699/pexels-photo-167699.jpeg?auto=compress&cs=tinysrgb&w=1920') center/cover no-repeat"}}></div>
+  <div style={{"position":"absolute","inset":"0","background":"url('/assets/minipie/costa-fondo.webp') center/cover no-repeat"}}></div>
   <div style={{"position":"absolute","inset":"0","background":"linear-gradient(160deg,rgba(10,21,32,.72) 0%,rgba(12,28,44,.60) 50%,rgba(10,21,32,.72) 100%)"}}></div>
   <div style={{"maxWidth":"1160px","margin":"0 auto","position":"relative","zIndex":"1"}}>
     <div style={{"textAlign":"center","marginBottom":"36px"}} data-animate="">

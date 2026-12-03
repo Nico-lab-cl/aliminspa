@@ -4,8 +4,13 @@ import { SITE } from '@/lib/constants'
 import { BLOG_POSTS } from '@/lib/blog-data'
 import { getAvailability } from '@/lib/availability'
 import { isSlotBookable, parseCalendarDate, toCalendarDateInChile, toChileInstant } from '@/lib/booking-rules'
-import { agendarVisita } from '@/lib/agendar-visita'
+import { agendarVisita, cancelarVisitasPendientes } from '@/lib/agendar-visita'
 import { ARENA_Y_SOL, LOMAS_DEL_MAR, type Proyecto } from '@/components/agenda3d/proyectos'
+import { DOCUMENTOS, archivoVigente, documentoPorId, urlDocumento, type DocumentoParaEnviar } from './documentos'
+import { PROYECTOS_RESERVA, clp, enlaceReserva, lotesLibres, lotesTomados, numeroDeLote, refLote } from '@/lib/reservas'
+import { ENTREGA_ETAPA, leerLoteLomas, lotesLibresLomas, resolverLoteLomas } from '@/lib/reservas-lomas'
+import { PROYECTO_LOMAS, prepararEnlacePago } from '@/lib/reservas-enlace'
+import { normalizarCelular, CORREO_VALIDO } from '@/lib/reservas'
 
 /**
  * Herramientas que Ali puede usar mientras conversa.
@@ -23,7 +28,7 @@ const PROYECTOS_EN_VENTA: Record<string, Proyecto> = {
     'Arena y Sol': ARENA_Y_SOL,
 }
 
-export type CanalAli = 'web' | 'instagram' | 'facebook'
+export type CanalAli = 'web' | 'instagram' | 'facebook' | 'whatsapp' | 'correo'
 
 export interface ContactoAli {
     nombre: string | null
@@ -44,7 +49,11 @@ export interface ContextoHerramientas {
     /** Lo que dejó guardar_contacto en esta respuesta (solo redes). */
     contacto?: ContactoAli | null
     /** La visita que quedó agendada en esta respuesta, si quedó una. */
-    visita?: { proyecto: string; fecha: string; hora: string } | null
+    visita?: { proyecto: string; fecha: string; hora: string; resumen?: string | null } | null
+    /** La visita que la persona canceló en esta respuesta (cancelar_visita), si canceló una. */
+    visitaCancelada?: { proyecto: string; fecha: string; hora: string; motivo: string | null } | null
+    /** Lo que dejó enviar_documento en esta respuesta (solo redes). */
+    documentos?: DocumentoParaEnviar[]
 }
 
 /**
@@ -119,6 +128,42 @@ function guardarContacto(entrada: Record<string, string | undefined>, ctx: Conte
     return { ok: true, faltan, avisos }
 }
 
+/**
+ * Solo en Instagram, Facebook y WhatsApp (17-11-2026): Ali manda planos,
+ * brochures y ebooks como archivo adjunto. Solo de la lista de documentos.ts;
+ * el CRM los manda después de los mensajes de Ali.
+ */
+export const HERRAMIENTA_ENVIAR_DOCUMENTO: Anthropic.Tool = {
+    name: 'enviar_documento',
+    description:
+        'Manda un archivo a la persona por este chat, después de tus mensajes. Documentos disponibles:\n' +
+        DOCUMENTOS.map(d => `- ${d.id}: ${d.descripcion}`).join('\n') +
+        '\nÚsala cuando la persona pida el plano, el brochure o algo para leer, o cuando un documento responda mejor que un texto largo. Manda solo el del proyecto que le interesa. No pegues enlaces a estos archivos: el archivo llega solo. En tu mensaje di algo corto como "Te mando el plano 👇".',
+    input_schema: {
+        type: 'object',
+        properties: {
+            documento: { type: 'string', enum: DOCUMENTOS.map(d => d.id), description: 'Cuál documento mandar.' },
+        },
+        required: ['documento'],
+        additionalProperties: false,
+    },
+    strict: true,
+}
+
+/** Máximo de archivos por respuesta, para no llenar el chat. */
+const MAX_DOCUMENTOS = 3
+
+async function enviarDocumento(id: string, ctx: ContextoHerramientas) {
+    const doc = documentoPorId(id)
+    if (!doc) return { error: 'Ese documento no existe. Usa uno de la lista.' }
+    if (!(await archivoVigente(doc))) return { error: `${doc.nombre} no está disponible ahora. Responde sin mandarlo.` }
+    const lista = (ctx.documentos ||= [])
+    if (lista.some(d => d.id === id)) return { ok: true, nota: 'Ya estaba en camino.' }
+    if (lista.length >= MAX_DOCUMENTOS) return { error: `Ya vas a mandar ${MAX_DOCUMENTOS} archivos en esta respuesta: no mandes más.` }
+    lista.push({ id: doc.id, nombre: doc.nombre, tipo: doc.tipo, url: urlDocumento(doc.id) })
+    return { ok: true, nota: `${doc.nombre} se manda como archivo después de tus mensajes. No pegues el enlace.` }
+}
+
 export const HERRAMIENTAS: Anthropic.Tool[] = [
     {
         name: 'lotes_disponibles',
@@ -169,8 +214,29 @@ export const HERRAMIENTAS: Anthropic.Tool[] = [
                     description:
                         'Lote que le interesa, si mencionó uno (por ejemplo "Etapa 3 · Lote 12" o "P61"). Vacío si no.',
                 },
+                resumen: {
+                    type: 'string',
+                    description:
+                        'Para el asesor que acompaña la visita (el cliente no lo ve). De 3 a 6 líneas cortas con lo que sabes de la conversación: qué busca y para qué (vivir, veranear, invertir), proyecto y tamaño, presupuesto o pie, si prefiere contado o cuotas, sus dudas u objeciones, y lo que ya le aclaraste (por ejemplo que es a 8 minutos en auto y sin vista al mar). Solo lo que dijo la persona, sin inventar. Sin teléfono ni correo.',
+                },
             },
-            required: ['proyecto', 'fecha', 'hora'],
+            required: ['proyecto', 'fecha', 'hora', 'resumen'],
+            additionalProperties: false,
+        },
+    },
+    {
+        name: 'cancelar_visita',
+        description:
+            'Cancela la visita que la persona tiene agendada y libera el horario. Llamarla solo cuando la persona dijo claramente que quiere cancelar su visita (no para cambiarla de día: para eso agenda la nueva con agendar_visita, que reemplaza la anterior).',
+        input_schema: {
+            type: 'object',
+            properties: {
+                motivo: {
+                    type: 'string',
+                    description: 'Por qué cancela, en una frase y con lo que dijo la persona (por ejemplo "le pareció lejana la entrega de la etapa 3"). Vacío si no lo dijo.',
+                },
+            },
+            required: ['motivo'],
             additionalProperties: false,
         },
     },
@@ -192,6 +258,41 @@ export const HERRAMIENTAS: Anthropic.Tool[] = [
                 },
             },
             required: ['motivo', 'resumen'],
+            additionalProperties: false,
+        },
+        strict: true,
+    },
+    {
+        name: 'link_reserva',
+        description:
+            'Da el enlace directo de pago de la reserva (Webpay) para el lote que eligió, y revisa que esté libre. Arena y Sol: lote como "P45". Lomas del Mar: etapa y lote, como "Etapa 1 · Lote 22"; si solo dijo el número, pásalo igual y la herramienta te dice si hay que preguntar la etapa. Devuelve también el monto de la reserva de ese lote. Úsala solo después de contarle las condiciones de la reserva (ver "Reservar el terreno").',
+        input_schema: {
+            type: 'object',
+            properties: {
+                proyecto: { type: 'string', enum: ['Lomas del Mar', 'Arena y Sol'] },
+                lote: {
+                    type: 'string',
+                    description: 'Lote que eligió: "P45" en Arena y Sol, "Etapa 1 · Lote 22" en Lomas del Mar. Vacío si no eligió.',
+                },
+            },
+            required: ['proyecto', 'lote'],
+            additionalProperties: false,
+        },
+        strict: true,
+    },
+    {
+        name: 'preparar_pago_reserva',
+        description:
+            'Deja la reserva lista para pagar con el nombre, correo y celular que ya tienes de la persona, y devuelve un enlace: ella solo pone su RUT, acepta y paga con Webpay. Es la forma normal de cerrar la reserva cuando ya eligió el lote y ya le contaste las condiciones. Nunca pidas el RUT por el chat. Si no tienes su nombre o correo, no los pidas para esto: la herramienta te dirá que uses link_reserva.',
+        input_schema: {
+            type: 'object',
+            properties: {
+                proyecto: { type: 'string', enum: ['Lomas del Mar', 'Arena y Sol'] },
+                lote: { type: 'string', description: '"P45" en Arena y Sol, "Etapa 1 · Lote 22" en Lomas del Mar.' },
+                nombre: { type: 'string', description: 'Su nombre, si te lo dio en este chat. Vacío para usar el que ya tienes.' },
+                email: { type: 'string', description: 'Su correo, si te lo dio en este chat. Vacío para usar el que ya tienes.' },
+            },
+            required: ['proyecto', 'lote', 'nombre', 'email'],
             additionalProperties: false,
         },
         strict: true,
@@ -238,6 +339,27 @@ async function lotesDisponibles(proyectoNombre: string) {
     const proyecto = PROYECTOS_EN_VENTA[proyectoNombre]
     if (!proyecto) return { error: 'Proyecto desconocido. Los proyectos en venta son Lomas del Mar y Arena y Sol.' }
 
+    // Lomas del Mar: lo que se puede reservar y cobrar es lo de la base de
+    // aliminlomasdelmar.com (21-11-2026: el plano de la agenda decía 43 libres
+    // en la etapa 2 y esa base, 25). Si no responde, el plano.
+    if (proyecto.id === LOMAS_DEL_MAR.id) {
+        try {
+            const libres = await lotesLibresLomas()
+            const porEtapa: Record<string, string[]> = {}
+            for (const l of libres) (porEtapa[`Etapa ${l.etapa}`] ||= []).push(l.numero)
+            return {
+                proyecto: proyecto.nombre,
+                disponibles: libres.length,
+                disponiblesPorEtapa: Object.fromEntries(Object.entries(porEtapa).map(([e, ns]) => [e, ns.length])),
+                lotesPorEtapa: porEtapa,
+                nota: 'Un mismo número de lote puede estar en varias etapas: al reservar di siempre etapa y lote. La superficie exacta la confirma link_reserva o el asesor.',
+                mapa: 'aliminspa.cl/agendar-visita',
+            }
+        } catch (error) {
+            console.error('[ali] No se pudieron leer los lotes de aliminlomasdelmar.com, uso el plano:', error)
+        }
+    }
+
     const respuesta = await fetch(`${ORIGEN}${proyecto.plano.lotes}`, {
         signal: AbortSignal.timeout(8000),
         next: { revalidate: 300 },
@@ -245,7 +367,10 @@ async function lotesDisponibles(proyectoNombre: string) {
     if (!respuesta.ok) return { error: 'No se pudo leer el mapa de lotes en este momento.' }
 
     const { lotes } = (await respuesta.json()) as { lotes: LotePlano[] }
-    const libres = lotes.filter(l => (l.tipo ?? 'lote') === 'lote' && !l.sold && l.n !== null)
+    // Lo reservado y pagado en aliminspa.cl/reservar todavía no figura en el
+    // plano hasta que postventa lo marca: se descuenta acá.
+    const tomados = PROYECTOS_RESERVA[proyecto.id] ? await lotesTomados(proyecto.id) : new Set<number>()
+    const libres = lotes.filter(l => (l.tipo ?? 'lote') === 'lote' && !l.sold && l.n !== null && !tomados.has(l.n))
 
     const nombre = (l: LotePlano) =>
         proyecto.numeraLotes
@@ -272,6 +397,130 @@ async function lotesDisponibles(proyectoNombre: string) {
     }
 }
 
+/* ── Reserva ─────────────────────────────────────────────────────── */
+
+const SIN_LOTES_LOMAS =
+    'No pude revisar los lotes de Lomas del Mar ahora. Dile que lo intentas de nuevo en un momento, o deriva con el motivo "quiere reservar".'
+
+/**
+ * Lomas del Mar: lotes, monto y Webpay de aliminlomasdelmar.com (21-11-2026,
+ * Nicolás: "que me envíe el link de pago nomás", no el sitio general).
+ */
+async function linkReservaLomas(lote: string | undefined, origen: string) {
+    let libres
+    try {
+        libres = await lotesLibresLomas()
+    } catch {
+        return { ok: false, error: SIN_LOTES_LOMAS }
+    }
+    const url = (ref?: string) => {
+        const u = new URL('/reservar/lomas-del-mar', SITE.url)
+        if (ref) u.searchParams.set('lote', ref)
+        u.searchParams.set('origen', origen)
+        return u.toString()
+    }
+    if (!leerLoteLomas(lote)) {
+        return { ok: true, url: url(), monto: clp(libres[0]?.reserva ?? 500_000), como: 'En el enlace elige etapa y lote, deja sus datos (con RUT) y paga con Webpay.' }
+    }
+    const elegido = resolverLoteLomas(libres, lote)
+    if (!elegido.ok) return { ok: false, error: elegido.error }
+    const l = elegido.lote
+    return {
+        ok: true,
+        url: url(l.ref),
+        lote: l.etiqueta,
+        superficie: l.area ? `${Math.round(l.area)} m²` : null,
+        monto: clp(l.reserva),
+        entrega: ENTREGA_ETAPA[l.etapa] ? `aproximadamente a ${ENTREGA_ETAPA[l.etapa]}` : null,
+        como: 'En el enlace confirma sus datos (con RUT) y paga con Webpay, débito o crédito. El monto de la reserva es el de "monto".',
+    }
+}
+
+async function linkReserva(entrada: { proyecto?: string; lote?: string }, ctx: ContextoHerramientas) {
+    const condiciones =
+        'Antes del enlace ya le dijiste, breve: el monto de la reserva (el de "monto"), que no se devuelve, 10 días corridos para pie y promesa, y los beneficios. Pega el enlace tal cual.'
+    if (entrada.proyecto === 'Lomas del Mar') {
+        return { ...(await linkReservaLomas(entrada.lote, `ali-${ctx.canal || 'web'}`)), nota: condiciones }
+    }
+    if (entrada.proyecto !== 'Arena y Sol') return { ok: false, error: 'Proyecto desconocido.' }
+
+    const slug = ARENA_Y_SOL.id
+    const p = PROYECTOS_RESERVA[slug]
+    const libres = await lotesLibres(slug)
+    if (!libres.length) {
+        return { ok: false, error: 'No quedan lotes para reservar en línea en Arena y Sol. Deriva con el motivo "quiere reservar".' }
+    }
+    const n = numeroDeLote(entrada.lote)
+    if (n && !libres.some(l => l.n === n)) {
+        return {
+            ok: false,
+            error: `El lote ${refLote(p, n)} ya no está disponible. Ofrécele otro de estos: ${libres.map(l => l.ref).join(', ')}.`,
+        }
+    }
+    const origen = `ali-${ctx.canal || 'web'}`
+    return {
+        ok: true,
+        url: enlaceReserva(slug, n, origen),
+        lote: n ? refLote(p, n) : null,
+        monto: clp(p.monto),
+        como: n
+            ? 'En el enlace confirma sus datos (con RUT) y paga con Webpay, débito o crédito.'
+            : 'En el enlace elige su lote, deja sus datos (con RUT) y paga con Webpay.',
+        nota: condiciones,
+    }
+}
+
+/**
+ * El pago con los datos que Ali YA tiene del chat (nombre, correo, celular).
+ * Devuelve aliminspa.cl/pagar/<id>: la persona solo escribe su RUT, acepta y
+ * paga (lib/reservas-enlace.ts). El RUT nunca se pide por el chat (Nicolás,
+ * 22-11-2026: "esos datos son muy personales para que los pida una IA"). Si a
+ * Ali le falta el nombre o el correo, no los pide: usa link_reserva.
+ */
+async function prepararPago(entrada: { proyecto?: string; lote?: string; nombre?: string; email?: string }, ctx: ContextoHerramientas) {
+    const nombre = String(entrada.nombre || ctx.cliente.nombre || '').trim().replace(/\s+/g, ' ').slice(0, 120)
+    const email = String(entrada.email || ctx.cliente.email || '').trim().toLowerCase()
+    const celular = normalizarCelular(ctx.cliente.telefono || '')
+    if (!nombre || !email || !CORREO_VALIDO.test(email) || !celular) {
+        return {
+            ok: false,
+            error: 'No tienes su nombre, correo y celular. No se los pidas por esto: usa link_reserva con el mismo lote y pega ese enlace (ahí deja sus datos).',
+        }
+    }
+
+    let datos: { proyecto: string; lote: number; monto: number; etiqueta: string }
+    if (entrada.proyecto === 'Lomas del Mar') {
+        const libres = await lotesLibresLomas().catch(() => null)
+        if (!libres) return { ok: false, error: SIN_LOTES_LOMAS }
+        const elegido = resolverLoteLomas(libres, entrada.lote)
+        if (!elegido.ok) return { ok: false, error: elegido.error }
+        datos = { proyecto: PROYECTO_LOMAS, lote: elegido.lote.id, monto: elegido.lote.reserva, etiqueta: elegido.lote.etiqueta }
+    } else if (entrada.proyecto === 'Arena y Sol') {
+        const p = PROYECTOS_RESERVA[ARENA_Y_SOL.id]
+        const n = numeroDeLote(entrada.lote)
+        const libres = await lotesLibres(ARENA_Y_SOL.id)
+        if (!n) return { ok: false, error: 'No dijo qué lote. Pregúntale cuál quiere.' }
+        if (!libres.some(l => l.n === n)) {
+            return { ok: false, error: `El lote ${refLote(p, n)} ya no está disponible. Ofrécele otro de estos: ${libres.map(l => l.ref).join(', ')}.` }
+        }
+        datos = { proyecto: ARENA_Y_SOL.id, lote: n, monto: p.monto, etiqueta: `Lote ${refLote(p, n)}` }
+    } else {
+        return { ok: false, error: 'Proyecto desconocido.' }
+    }
+
+    const url = ctx.simulacion
+        ? `${SITE.url}/pagar/PRUEBA`
+        : await prepararEnlacePago({ ...datos, nombre, email, celular, origen: `ali-${ctx.canal || 'web'}` })
+    return {
+        ok: true,
+        url,
+        lote: datos.etiqueta,
+        monto: clp(datos.monto),
+        a_nombre_de: nombre,
+        como: 'Pega el enlace tal cual y dile en una frase que le dejaste la reserva lista con sus datos: lo abre, pone su RUT, acepta y paga con Webpay, débito o crédito. El lote se aparta cuando entra a pagar, así que conviene que lo haga pronto. El enlace dura 3 días.',
+    }
+}
+
 /* ── Agenda ──────────────────────────────────────────────────────── */
 
 async function horariosDisponibles(entrada: { desde?: string; dias?: number }) {
@@ -288,21 +537,29 @@ async function horariosDisponibles(entrada: { desde?: string; dias?: number }) {
     }
 }
 
+/** El resumen para el asesor: texto corto, sin teléfonos ni correos aunque el modelo los ponga. */
+function limpiarResumen(resumen: unknown): string | null {
+    if (typeof resumen !== 'string') return null
+    const limpio = resumen
+        .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[correo]')
+        .replace(/\+?\d[\d\s]{7,}\d/g, '[teléfono]')
+        .trim()
+        .slice(0, 900)
+    return limpio || null
+}
+
 async function agendar(
-    entrada: { proyecto: string; fecha: string; hora: string; lote?: string },
+    entrada: { proyecto: string; fecha: string; hora: string; lote?: string; resumen?: string },
     ctx: ContextoHerramientas
 ) {
     const proyecto = PROYECTOS_EN_VENTA[entrada.proyecto]
     if (!proyecto) return { ok: false, error: 'Proyecto desconocido.' }
 
     const { nombre, telefono, email } = ctx.cliente
-    const redes = ctx.canal === 'instagram' || ctx.canal === 'facebook'
     if (!nombre || !telefono || !email) {
         return {
             ok: false,
-            error: redes
-                ? 'Para agendar faltan datos: pide el nombre, el teléfono y el correo que falten, para coordinar la visita. Si no quiere darlos, no insistas.'
-                : 'Para agendar faltan datos: pide el nombre, el teléfono y el correo que falten, para coordinar la visita. Si no quiere darlos, no insistas.',
+            error: 'Para agendar faltan datos: pide el nombre, el teléfono y el correo que falten, para coordinar la visita. Si no quiere darlos, no insistas.',
         }
     }
 
@@ -313,7 +570,7 @@ async function agendar(
     if (ctx.simulacion) {
         const horaTexto = `${String(hora).padStart(2, '0')}:00`
         if (!isSlotBookable(dia, horaTexto)) return { ok: false, error: 'Ese horario no se puede agendar.' }
-        ctx.visita = { proyecto: proyecto.nombre, fecha: entrada.fecha, hora: horaTexto }
+        ctx.visita = { proyecto: proyecto.nombre, fecha: entrada.fecha, hora: horaTexto, resumen: limpiarResumen(entrada.resumen) }
         return { ok: true, proyecto: proyecto.nombre, fecha: entrada.fecha, hora: horaTexto, mapa: proyecto.mapaLugar }
     }
 
@@ -322,7 +579,11 @@ async function agendar(
             ? 'Mensaje privado de Instagram con Ali'
             : ctx.canal === 'facebook'
               ? 'Mensaje privado de Facebook con Ali'
-              : 'Chat web con Ali'
+              : ctx.canal === 'whatsapp'
+                ? 'WhatsApp con Ali'
+                : ctx.canal === 'correo'
+                  ? 'Correo con Ali'
+                  : 'Chat web con Ali'
 
     const resultado = await agendarVisita(
         {
@@ -346,13 +607,49 @@ async function agendar(
     )
 
     if (!resultado.ok) return { ok: false, error: resultado.error }
-    ctx.visita = { proyecto: proyecto.nombre, fecha: entrada.fecha, hora: `${String(hora).padStart(2, '0')}:00` }
+    // Reagendar: la visita nueva reemplaza a la que tenía pendiente, que se
+    // cancela y libera su horario (30-11-2026).
+    const reemplazadas = await cancelarVisitasPendientes(email, resultado.id).catch(err => {
+        console.error('No se pudo cancelar la visita anterior al reagendar:', err)
+        return []
+    })
+    ctx.visita = { proyecto: proyecto.nombre, fecha: entrada.fecha, hora: `${String(hora).padStart(2, '0')}:00`, resumen: limpiarResumen(entrada.resumen) }
     return {
         ok: true,
         proyecto: proyecto.nombre,
         fecha: entrada.fecha,
         hora: `${String(hora).padStart(2, '0')}:00`,
         mapa: proyecto.mapaLugar,
+        ...(reemplazadas.length ? { nota: 'La visita que tenía antes quedó cancelada: esta la reemplaza.' } : {}),
+    }
+}
+
+/** Fecha y hora de una reserva, en Chile, como las usa Ali ("2026-11-28", "13:00"). */
+function fechaYHoraDe(b: { fecha: Date; hora: string }) {
+    const fecha = b.fecha.toLocaleDateString('en-CA', { timeZone: 'America/Santiago' })
+    return { fecha, hora: b.hora }
+}
+
+async function cancelar(entrada: { motivo?: string }, ctx: ContextoHerramientas) {
+    const email = ctx.cliente.email
+    if (!email) {
+        return { ok: false, error: 'No tienes su correo, así que no puedes encontrar su visita. Deriva a un asesor con derivar_a_asesor para que la cancele.' }
+    }
+    const motivo = String(entrada.motivo || '').trim().slice(0, 300) || null
+    if (ctx.simulacion) {
+        ctx.visitaCancelada = { proyecto: '(prueba)', fecha: '', hora: '', motivo }
+        return { ok: true, nota: 'Prueba: no se canceló nada.' }
+    }
+    const canceladas = await cancelarVisitasPendientes(email)
+    if (!canceladas.length) {
+        return { ok: false, error: 'No encuentro una visita pendiente a su nombre. Si dice que tiene una, deriva a un asesor con derivar_a_asesor.' }
+    }
+    const ultima = canceladas[canceladas.length - 1]
+    ctx.visitaCancelada = { proyecto: ultima.proyecto, ...fechaYHoraDe(ultima), motivo }
+    return {
+        ok: true,
+        canceladas: canceladas.map(b => ({ proyecto: b.proyecto, ...fechaYHoraDe(b) })),
+        nota: 'Quedó cancelada y el asesor queda avisado. Díselo en una frase y, sin insistir, ofrécele agendar otro día cuando le acomode.',
     }
 }
 
@@ -482,6 +779,12 @@ export async function ejecutarHerramienta(
             return horariosDisponibles(datos as { desde?: string; dias?: number })
         case 'agendar_visita':
             return agendar(datos as { proyecto: string; fecha: string; hora: string; lote?: string }, ctx)
+        case 'cancelar_visita':
+            return cancelar(entrada, ctx)
+        case 'link_reserva':
+            return linkReserva(entrada, ctx)
+        case 'preparar_pago_reserva':
+            return prepararPago(entrada, ctx)
         case 'derivar_a_asesor':
             ctx.derivacion = {
                 motivo: String(entrada.motivo || '').slice(0, 300),
@@ -490,6 +793,8 @@ export async function ejecutarHerramienta(
             return { ok: true, nota: 'Listo: los asesores quedan avisados cuando envíes tu respuesta.' }
         case 'guardar_contacto':
             return guardarContacto(entrada, ctx)
+        case 'enviar_documento':
+            return enviarDocumento(String(entrada.documento || ''), ctx)
         case 'buscar_en_sitio':
             return buscarEnSitio(String(entrada.consulta || ''))
         case 'leer_pagina':

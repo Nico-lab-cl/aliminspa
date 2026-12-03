@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import QuoteForm from './QuoteForm'
 import styles from './HomeContactForm.module.css'
 
@@ -5,10 +6,15 @@ export default function HomeContactForm() {
     return (
         <section className={styles.section} id="formulario">
             <div className={styles.bgWrapper}>
-                <img
-                    src="https://images.pexels.com/photos/34671904/pexels-photo-34671904.jpeg?auto=compress&cs=tinysrgb&w=2400"
+                {/* Antes era la foto de Pexels a 2400 px (~700 KB) bajada al
+                    abrir la portada; next/image la sirve al ancho de la
+                    pantalla y recién cuando la persona se acerca. */}
+                <Image
+                    src="/assets/homepage-v2/costa-formulario.webp"
                     alt="Costa del Litoral Central de Chile"
                     className={styles.bgImage}
+                    fill
+                    sizes="100vw"
                 />
             </div>
             <div className={styles.overlay} />
