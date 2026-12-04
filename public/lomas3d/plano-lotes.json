@@ -198,7 +198,7 @@
    "px": 1568,
    "n": 1,
    "stage": 3,
-   "sold": false,
+   "sold": true,
    "area": null,
    "tipo": "lote"
   },
