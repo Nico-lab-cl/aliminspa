@@ -3834,7 +3834,7 @@
    "px": 3067,
    "n": 31,
    "stage": 2,
-   "sold": false,
+   "sold": true,
    "area": null,
    "tipo": "lote"
   },
