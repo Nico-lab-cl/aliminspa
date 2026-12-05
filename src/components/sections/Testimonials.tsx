@@ -1,6 +1,5 @@
 'use client'
 
-import { useRef } from 'react'
 import Image from 'next/image'
 import styles from './Testimonials.module.css'
 
@@ -39,8 +38,7 @@ const REVIEWS = [
     },
 ]
 
-// En celular el comentario destacado de Sebastián también corre en el cintillo
-// (su tarjeta grande se oculta ahí); en PC sigue en la tarjeta grande.
+// El comentario de Sebastián va junto a los demás (arriba solo van los videos).
 const RESENA_DESTACADA = {
     initials: 'SU',
     name: 'Sebastián Ullbrish',
@@ -48,20 +46,37 @@ const RESENA_DESTACADA = {
     time: 'Hace 50 semanas',
     gradient: 'linear-gradient(135deg,#4ba646,#76d845)',
     text: 'Excelente lugar, amo mi terreno aquí en El Tabo. Me costó confiar al principio, pero di el primer paso y hoy estoy feliz con mi inversión.',
-    soloMovil: true,
 }
 
-const CINTILLO = [RESENA_DESTACADA, ...REVIEWS.map((r) => ({ ...r, soloMovil: false }))]
+const CINTILLO = [RESENA_DESTACADA, ...REVIEWS]
 
 const CLIENT_PHOTOS = [1, 2, 3, 4, 5, 6]
 
-export default function Testimonials() {
-    const videoRef = useRef<HTMLVideoElement>(null)
+// En celular los dos videos van en un carrusel horizontal.
+const VIDEOS = [
+    {
+        src: '/assets/homepage-v2/video-testimonio-cliente.mp4',
+        poster: '/assets/homepage-v2/video-testimonio-cliente-poster.webp',
+        titulo: 'Un cliente de Arena y Sol',
+        sub: 'Su experiencia invirtiendo con Alimin',
+    },
+    {
+        src: '/videos/arena-y-sol/testimonio-soledad.mp4',
+        poster: '/videos/arena-y-sol/testimonio-soledad-poster.webp',
+        titulo: 'Soledad, clienta de Arena y Sol',
+        sub: 'Por qué confió en Alimin',
+    },
+]
 
-    const toggleVideo = () => {
-        const el = videoRef.current
-        if (!el) return
-        if (el.paused) el.play(); else el.pause()
+export default function Testimonials() {
+    // Al reproducir uno se pausa el otro, para que no suenen los dos a la vez.
+    const toggleVideo = (n: number) => {
+        VIDEOS.forEach((_, i) => {
+            const el = document.getElementById(`inicio-testimonio-${i}`) as HTMLVideoElement | null
+            if (!el) return
+            if (i !== n) { el.pause(); return }
+            if (el.paused) el.play().catch(() => {}); else el.pause()
+        })
     }
 
     return (
@@ -74,43 +89,31 @@ export default function Testimonials() {
                 </div>
 
                 <div className={styles.featuredGrid}>
-                    <div className={styles.videoCard}>
-                        <video
-                            ref={videoRef}
-                            src="/assets/homepage-v2/video-testimonio-cliente.mp4"
-                            poster="/assets/homepage-v2/video-testimonio-cliente-poster.webp"
-                            preload="none"
-                            playsInline
-                            className={styles.video}
-                        />
-                        <div className={styles.videoClickArea} onClick={toggleVideo} />
-                        <div className={styles.videoGradient} />
-                        <div className={styles.playBtn} onClick={toggleVideo}>
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" style={{ marginLeft: 4 }}>
-                                <path d="M8 5v14l11-7z" />
-                            </svg>
-                        </div>
-                        <div className={styles.videoCaption}>
-                            <div className={styles.videoCaptionTitle}>Un cliente de Arena y Sol</div>
-                            <div className={styles.videoCaptionDesc}>Su experiencia invirtiendo con Alimin</div>
-                        </div>
-                    </div>
-
-                    <div className={styles.quoteCard}>
-                        <div className={styles.quoteMark}>&ldquo;</div>
-                        <p className={styles.quoteText}>
-                            Excelente lugar, amo mi terreno aquí en El Tabo. Me costó confiar al principio, pero di
-                            el primer paso y hoy estoy feliz con mi inversión.
-                        </p>
-                        <div className={styles.quoteFooter}>
-                            <div className={styles.quoteAvatar}>SU</div>
-                            <div>
-                                <div className={styles.quoteName}>Sebastián Ullbrish</div>
-                                <div className={styles.quoteMeta}>2 opiniones · 18 fotos · Hace 50 semanas</div>
+                    {VIDEOS.map((v, i) => (
+                        <div key={v.src} className={styles.videoCard}>
+                            <video
+                                id={`inicio-testimonio-${i}`}
+                                src={v.src}
+                                poster={v.poster}
+                                preload="none"
+                                playsInline
+                                className={styles.video}
+                            />
+                            <div className={styles.videoClickArea} onClick={() => toggleVideo(i)} />
+                            <div className={styles.videoGradient} />
+                            <div className={styles.playBtn} onClick={() => toggleVideo(i)}>
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" style={{ marginLeft: 4 }}>
+                                    <path d="M8 5v14l11-7z" />
+                                </svg>
+                            </div>
+                            <div className={styles.videoCaption}>
+                                <div className={styles.videoCaptionTitle}>{v.titulo}</div>
+                                <div className={styles.videoCaptionDesc}>{v.sub}</div>
                             </div>
                         </div>
-                    </div>
+                    ))}
                 </div>
+                <p className={styles.desliza} aria-hidden="true">Desliza para ver el otro video →</p>
 
                 {/* PC: grilla de comentarios. Celular: cintillo que corre de izquierda a
                     derecha bajo el video (la copia extra solo sirve para el loop y va oculta). */}
@@ -119,7 +122,7 @@ export default function Testimonials() {
                     {[...CINTILLO, ...CINTILLO].map((r, i) => (
                         <div
                             key={i}
-                            className={`${styles.reviewCard} ${i >= CINTILLO.length ? styles.reviewDup : ''} ${r.soloMovil ? styles.soloMovil : ''}`}
+                            className={`${styles.reviewCard} ${i >= CINTILLO.length ? styles.reviewDup : ''}`}
                             aria-hidden={i >= CINTILLO.length ? true : undefined}
                         >
                             <div className={styles.reviewHeader}>
