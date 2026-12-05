@@ -1517,7 +1517,7 @@ html{scroll-behavior:smooth}
                                 }}
                             >
                                 <img
-                                    src="/assets/venta-terrenos/plano-arena-y-sol-2026-12-02.webp"
+                                    src="/assets/venta-terrenos/plano-arena-y-sol-2026-12-03.webp"
                                     alt="Plano del loteo Arena y Sol con la distribución de los lotes"
                                     loading="lazy"
                                     decoding="async"
@@ -2524,7 +2524,7 @@ html{scroll-behavior:smooth}
                     }}
                 >
                     <img
-                        src="/assets/venta-terrenos/plano-arena-y-sol-2026-12-02.webp"
+                        src="/assets/venta-terrenos/plano-arena-y-sol-2026-12-03.webp"
                         alt="Plano del loteo Arena y Sol ampliado"
                         onClick={(e) => {
                             e.stopPropagation()

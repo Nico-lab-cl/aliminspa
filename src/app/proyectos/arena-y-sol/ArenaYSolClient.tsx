@@ -1855,7 +1855,7 @@ export default function ArenaYSolClient() {
 {showPlan && (
   <div onClick={closePlan} style={{"position":"fixed","inset":"0","zIndex":"9999","background":"rgba(0,0,0,.88)","display":"flex","alignItems":"center","justifyContent":"center","padding":"20px","cursor":"zoom-out"}}>
     <div onClick={stopProp} style={{"position":"relative","maxWidth":"1100px","width":"100%","cursor":"default"}}>
-      <img src="/assets/venta-terrenos/plano-arena-y-sol-2026-12-02.webp" alt="Plano del loteo Arena y Sol con la distribución de los lotes" style={{"width":"100%","borderRadius":"16px","display":"block","boxShadow":"0 32px 80px rgba(0,0,0,.6)"}} />
+      <img src="/assets/venta-terrenos/plano-arena-y-sol-2026-12-03.webp" alt="Plano del loteo Arena y Sol con la distribución de los lotes" style={{"width":"100%","borderRadius":"16px","display":"block","boxShadow":"0 32px 80px rgba(0,0,0,.6)"}} />
       <button onClick={closePlan} style={{"position":"absolute","top":"-14px","right":"-14px","width":"40px","height":"40px","background":"#76d845","border":"none","borderRadius":"50%","cursor":"pointer","display":"flex","alignItems":"center","justifyContent":"center","font":"700 20px 'Montserrat',sans-serif","color":"#fff","boxShadow":"0 4px 16px rgba(0,0,0,.4)"}}>×</button>
       <div style={{"textAlign":"center","marginTop":"14px","font":"600 13px 'Montserrat',sans-serif","color":"rgba(255,255,255,.6)"}}>Plano oficial del loteo · Arena y Sol · El Tabo · Los lotes disponibles te los marcamos al cotizar · Toca fuera para cerrar</div>
     </div>
