@@ -4,6 +4,7 @@ import { useState, FormEvent } from 'react'
 import { getUtmParams, newEventId, trackGoogleAdsLead } from '@/lib/track'
 import { TERRENOS } from './terrenos'
 import styles from '../../../components/sections/QuoteForm.module.css'
+import { BTN_NAVIDAD } from '@/components/navidad/Navidad'
 import ConsentimientoFormulario, { useConsentimiento } from '@/components/consent/ConsentimientoFormulario'
 
 // Mismo markup y estilos que QuoteForm (el formulario de la homepage). La
@@ -283,7 +284,7 @@ export default function CotizaForm({
 
             <ConsentimientoFormulario consentimiento={consentimiento} />
 
-            <button type="submit" className={`${styles.submitBtn} btn-destello`} disabled={status === 'loading'}>
+            <button type="submit" className={`${styles.submitBtn} btn-destello ${BTN_NAVIDAD}`} disabled={status === 'loading'}>
                 {status === 'loading' ? 'Enviando...' : submitLabel}
             </button>
 

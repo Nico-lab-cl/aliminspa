@@ -10,6 +10,7 @@ import FAQ from '@/components/sections/FAQ'
 import HomeNewsletter from '@/components/sections/HomeNewsletter'
 import { FAQSchema } from '@/components/seo/JsonLd'
 import SeccionCalculadora from '@/components/credito/SeccionCalculadora'
+import { SeparadorNavidad } from '@/components/navidad/Navidad'
 import { PLANES_LOMAS_DEL_MAR } from '@/components/credito/planes'
 
 // La calculadora de la home parte con el plan publicado de Lomas del Mar 200 m²
@@ -26,9 +27,11 @@ export default function HomePage() {
             <Benefits />
             <Projects />
             <SeccionCalculadora origen="Inicio" valoresIniciales={PLAN_LOMAS_200} />
+            <SeparadorNavidad fondo="#eef0ef" />
             <StrategicLocation />
             <HomeContactForm />
             <Testimonials />
+            <SeparadorNavidad fondo="#f4f6fc" />
             <NearbyPlaces />
             <FAQ />
             <HomeNewsletter />

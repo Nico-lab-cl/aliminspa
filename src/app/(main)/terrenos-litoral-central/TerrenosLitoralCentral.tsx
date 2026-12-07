@@ -6,6 +6,7 @@ import CotizaForm from '../terrenos-baratos-en-la-playa-litoral-central-chile/Co
 import { TERRENOS } from '../terrenos-baratos-en-la-playa-litoral-central-chile/terrenos'
 import { COMUNAS, FACTORES_PRECIO, CHECKLIST, FAQS } from './contenido'
 import styles from './page.module.css'
+import { BTN_NAVIDAD } from '@/components/navidad/Navidad'
 
 // Nombre estable de la página para Pixel y CRM (ver CotizaForm).
 const NOMBRE_PAGINA = 'Terrenos Litoral Central - SEO'
@@ -61,7 +62,7 @@ export default function TerrenosLitoralCentral() {
                     <div className={styles.ctas}>
                         <Link
                             href="#cotizar"
-                            className={`${styles.btnPrimary} btn-destello crm-track-click`}
+                            className={`${styles.btnPrimary} btn-destello ${BTN_NAVIDAD} crm-track-click`}
                             data-crm-name="Cotizar - Hero Pillar Litoral Central"
                             data-crm-category="Cotizacion"
                         >

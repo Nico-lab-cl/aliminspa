@@ -5,7 +5,9 @@ import Link from 'next/link'
 import { getImageProps } from 'next/image'
 import { SITE } from '@/lib/constants'
 import QuoteForm from './QuoteForm'
+import HeroVideo from './HeroVideo'
 import styles from './Hero.module.css'
+import { BTN_NAVIDAD, DestellosNavidad } from '@/components/navidad/Navidad'
 
 // Fondo del hero: una imagen para PC y otra para celular/tablet.
 // Medidas recomendadas (WebP, calidad 75–80):
@@ -14,10 +16,8 @@ import styles from './Hero.module.css'
 // Lo importante de la foto debe ir al centro; el tercio inferior queda bajo
 // el degradado y, en PC, el lado derecho queda tapado por el formulario.
 // Las imágenes son el primer cuadro del video de fondo que diseñó Christian
-// (hero-pc.mp4 / hero-movil.mp4). Esos videos nunca llegaron al repositorio
-// (.gitignore ignora *.mp4) y daban 404 en cada visita, así que se sacó la
-// etiqueta <video>: la portada ya se veía solo con estas imágenes. Si vuelven
-// los archivos, agregarlos con `git add -f` y cargarlos con VideoDiferido.
+// (hero-pc.mp4 / hero-movil.mp4), que se carga después, en HeroVideo. Como
+// .gitignore ignora *.mp4, los videos se agregan al repositorio con `git add -f`.
 const HERO_BG_PC = '/assets/homepage-v2/hero-pc-poster.webp'
 const HERO_BG_MOVIL = '/assets/homepage-v2/hero-movil-poster.webp'
 // Coincide con el breakpoint donde el formulario pasa debajo del texto.
@@ -63,7 +63,9 @@ export default function Hero() {
                         style={{ ...heroBgMovilProps.style, objectPosition: 'center 40%' }}
                     />
                 </picture>
+                <HeroVideo mediaPc={HERO_BG_MEDIA_PC} />
                 <div className={styles.overlay} />
+                <DestellosNavidad />
             </div>
 
             <div className={`container ${styles.grid}`}>
@@ -80,7 +82,7 @@ export default function Hero() {
                     </p>
 
                     <div className={styles.ctas}>
-                        <Link href="#proyectos" className={styles.btnProject}>
+                        <Link href="#proyectos" className={`${styles.btnProject} ${BTN_NAVIDAD}`}>
                             Ver Proyectos
                         </Link>
                         <Link

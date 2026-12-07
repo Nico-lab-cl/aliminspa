@@ -3,6 +3,7 @@
 import { Suspense, useState, FormEvent } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import styles from './QuoteForm.module.css'
+import { BTN_NAVIDAD } from '@/components/navidad/Navidad'
 import ConsentimientoFormulario, { useConsentimiento } from '@/components/consent/ConsentimientoFormulario'
 import { newEventId, trackGoogleAdsLead } from '@/lib/track'
 
@@ -210,7 +211,7 @@ function QuoteFormInner({
 
             <ConsentimientoFormulario consentimiento={consentimiento} />
 
-            <button type="submit" className={`${styles.submitBtn} btn-destello`} disabled={status === 'loading'}>
+            <button type="submit" className={`${styles.submitBtn} btn-destello ${BTN_NAVIDAD}`} disabled={status === 'loading'}>
                 {status === 'loading' ? 'Enviando...' : submitLabel}
             </button>
 

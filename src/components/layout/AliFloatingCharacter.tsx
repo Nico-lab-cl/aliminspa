@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SITE } from '@/lib/constants';
 import AliChat from './AliChat';
+import { GorroAli, NAVIDAD_ACTIVA } from '@/components/navidad/Navidad'
 import styles from './AliFloatingCharacter.module.css';
 
 // Dynamic import of Spline to prevent SSR window/WebGL issues
@@ -161,6 +162,7 @@ export default function AliFloatingCharacter({
     <div
       className={[styles.floatingWrapper, enMapa && styles.compacto, enPortada && styles.enPortada].filter(Boolean).join(' ')}
       id="whatsapp-float"
+      data-landing-ads={/^\/(google|meta)\//.test(pathname ?? '') ? '' : undefined}
       /* La variable la leen tanto el anclaje del wrapper como el techo del
          modal, para que al levantarlo no se salga por el borde superior. */
       style={offsetBottom ? ({ '--ali-offset-bottom': offsetBottom } as React.CSSProperties) : undefined}
@@ -307,8 +309,8 @@ export default function AliFloatingCharacter({
         >
           <span className={styles.speechBubbleText}>
             {/* En el celular el globo tapaba media pantalla: ahí va solo el saludo. */}
-            <span className={styles.saludoLargo}>Hola, soy <strong>Ali</strong>, estoy aquí para ayudarte 👋</span>
-            <span className={styles.saludoCorto}>¡Hola, soy <strong>Ali</strong>! 👋</span>
+            <span className={styles.saludoLargo}>{NAVIDAD_ACTIVA ? '¡Felices fiestas! Soy ' : 'Hola, soy '}<strong>Ali</strong>, estoy aquí para ayudarte {NAVIDAD_ACTIVA ? '🎄' : '👋'}</span>
+            <span className={styles.saludoCorto}>{NAVIDAD_ACTIVA ? <>¡Felices fiestas! Soy <strong>Ali</strong> 🎄</> : <>¡Hola, soy <strong>Ali</strong>! 👋</>}</span>
           </span>
           <button
             className={styles.closeBubble}
@@ -359,6 +361,7 @@ export default function AliFloatingCharacter({
             />
           </div>
         )}
+        <GorroAli />
       </div>
     </div>
   );

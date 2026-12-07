@@ -13,6 +13,7 @@ import {
     type PlanCredito,
 } from './calculo'
 import styles from './CalculadoraCredito.module.css'
+import { BTN_NAVIDAD } from '@/components/navidad/Navidad'
 
 // Nombre fijo para el Pixel y la CAPI. Va aparte de la etiqueta del lead, que
 // cambia con cada cálculo: si el content_name llevara los montos, los reportes
@@ -224,7 +225,7 @@ export default function CalculadoraCredito({
 
             <button
                 type="submit"
-                className={`${styles.boton} btn-destello`}
+                className={`${styles.boton} btn-destello ${BTN_NAVIDAD}`}
                 disabled={status === 'loading' || dividendos === null}
             >
                 {status === 'loading' ? 'Enviando...' : 'Quiero este plan de pago →'}

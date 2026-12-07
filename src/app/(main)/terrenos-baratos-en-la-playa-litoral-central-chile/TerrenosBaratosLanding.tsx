@@ -13,6 +13,7 @@ import HeroVideo from './HeroVideo'
 import { TERRENOS, INCLUIDO, POR_QUE_BARATO, PRECIO_DESDE, PIE_DESDE, CUOTA_DESDE } from './terrenos'
 import { ICONOS_INCLUIDO } from './iconos'
 import styles from './page.module.css'
+import { BTN_NAVIDAD } from '@/components/navidad/Navidad'
 
 const CheckIcon = () => (
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#76d845" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -96,7 +97,7 @@ export default function TerrenosBaratosLanding({ variante }: { variante?: Varian
                         <div className={styles.ctas}>
                             <Link
                                 href="#precios"
-                                className={`${styles.btnPrimary} btn-destello crm-track-click`}
+                                className={`${styles.btnPrimary} btn-destello ${BTN_NAVIDAD} crm-track-click`}
                                 data-crm-name="Ver precios - Hero Terrenos Baratos"
                                 data-crm-category="Cotizacion"
                             >
@@ -238,7 +239,7 @@ export default function TerrenosBaratosLanding({ variante }: { variante?: Varian
                                     <div className={styles.terrenoCta}>
                                         <Link
                                             href="#cotizar"
-                                            className={`${styles.btnCard} btn-destello crm-track-click`}
+                                            className={`${styles.btnCard} btn-destello ${BTN_NAVIDAD} crm-track-click`}
                                             data-crm-name={`Cotizar ${t.proyecto} ${t.superficie} - Terrenos Baratos`}
                                             data-crm-category="Cotizacion"
                                         >

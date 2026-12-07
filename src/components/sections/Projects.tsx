@@ -6,6 +6,7 @@ import Image from 'next/image'
 import styles from './Projects.module.css'
 import GaleriaSlider from './GaleriaSlider'
 import VideoDiferido from '@/components/ui/VideoDiferido'
+import { BTN_NAVIDAD, MonoNavidad } from '@/components/navidad/Navidad'
 
 const GALLERY = {
     lomas: ['lomas-del-mar-01', 'lomas-del-mar-02', 'lomas-del-mar-03', 'lomas-del-mar-04', 'lomas-del-mar-05'],
@@ -121,6 +122,7 @@ export default function Projects() {
                             className={styles.video}
                         />
                         <div className={styles.videoOverlay} />
+                        <MonoNavidad />
                         <div className={styles.videoCaption}>
                             <div className={styles.videoTitle}>Lomas del Mar</div>
                             <div className={styles.videoDesc}>Terrenos de 200 m² – 390 m² · A 8 min de la playa</div>
@@ -133,6 +135,7 @@ export default function Projects() {
                             className={styles.video}
                         />
                         <div className={styles.videoOverlay} />
+                        <MonoNavidad />
                         <div className={styles.videoCaption}>
                             <div className={styles.videoTitle}>Arena y Sol</div>
                             <div className={styles.videoDesc}>Terrenos de 200 m² · A 8 min de la playa</div>
@@ -149,7 +152,7 @@ export default function Projects() {
                 </div>
 
                 <div className={styles.ctaWrapper}>
-                    <Link href="#formulario" className={styles.ctaButton}>
+                    <Link href="#formulario" className={`${styles.ctaButton} ${BTN_NAVIDAD}`}>
                         Cotizar
                     </Link>
                 </div>
