@@ -1290,11 +1290,13 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
       <div onClick={select200} style={{"background":"rgba(14,26,36,.75)","backdropFilter":"blur(16px)","borderRadius":"22px","overflow":"hidden","border":card200Border,"boxShadow":card200Shadow,"transition":"border-color .3s,box-shadow .3s,transform .3s","cursor":"pointer"}} >
         
         <div style={{"background":"#2b3a2e","padding":"0","overflow":"hidden","position":"relative","height":"220px"}}>
-          {/* Foto aérea real del loteo con el terreno de 200 m² marcado (10 × 20 m). El contorno se vuelve a dibujar cada 5 s. */}
+          {/* Foto aérea real del loteo con el terreno de 200 m² marcado (10 × 20 m). El contorno se vuelve a dibujar cada 5 s.
+              La foto viene recortada a la franja que muestran las dos tarjetas (x 0–940, y 340–860 de la original de 1254 px):
+              pesa un tercio y las coordenadas de los lotes no cambian. */}
           <div className="lm-aereo" role="img" aria-label="Terreno de 200 m² (10 × 20 metros) marcado sobre una foto aérea de Lomas del Mar">
             <svg viewBox="187 430 740 420" preserveAspectRatio="xMidYMid slice" className="lm-aereo-svg" aria-hidden="true">
               <g className="lm-aereo-zoom">
-                <image href="/assets/minipie/terreno-aereo-200-v2.webp" x="0" y="0" width="1254" height="1254" />
+                <image href="/assets/minipie/terreno-aereo-200-v2.webp" x="0" y="340" width="940" height="520" />
                 <polygon className="lm-lote-relleno" points="380,640 475,535 735,630 640,735" />
                 <polygon className="lm-lote-borde" points="380,640 475,535 735,630 640,735" pathLength={100} />
                 <circle className="lm-lote-punto" cx="380" cy="640" r="6" />
@@ -1394,7 +1396,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
           <div className="lm-aereo" role="img" aria-label="Terreno de 390 m² (15 × 26 metros) marcado sobre una foto aérea de Lomas del Mar">
             <svg viewBox="0 348 740 420" preserveAspectRatio="xMidYMid slice" className="lm-aereo-svg" aria-hidden="true">
               <g className="lm-aereo-zoom" style={{"transformOrigin":"365px 558px"}}>
-                <image href="/assets/minipie/terreno-aereo-200-v2.webp" x="0" y="0" width="1254" height="1254" />
+                <image href="/assets/minipie/terreno-aereo-200-v2.webp" x="0" y="340" width="940" height="520" />
                 <polygon className="lm-lote-relleno" points="150,560 260,440 580,556 470,676" />
                 <polygon className="lm-lote-borde" points="150,560 260,440 580,556 470,676" pathLength={100} />
                 <circle className="lm-lote-punto" cx="150" cy="560" r="6" />
@@ -2093,18 +2095,18 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
     </div>
     <div id="client-marquee" style={{"position":"relative","zIndex":"1","overflow":"hidden","width":"100%","WebkitMaskImage":"linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)","maskImage":"linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)"}}>
       <div className="marquee-track" style={{"display":"flex","gap":"18px","width":"max-content","animation":"marqueeScroll 38s linear infinite","padding":"0 9px"}}>
-        <img className="client-shot" src="/assets/minipie/testimonio-1.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-2.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-3.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-4.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-5.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-6.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-1.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-2.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-3.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-4.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-5.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
-        <img className="client-shot" src="/assets/minipie/testimonio-6.webp" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-1.webp" loading="lazy" decoding="async" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-2.webp" loading="lazy" decoding="async" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-3.webp" loading="lazy" decoding="async" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-4.webp" loading="lazy" decoding="async" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-5.webp" loading="lazy" decoding="async" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-6.webp" loading="lazy" decoding="async" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-1.webp" loading="lazy" decoding="async" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-2.webp" loading="lazy" decoding="async" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-3.webp" loading="lazy" decoding="async" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-4.webp" loading="lazy" decoding="async" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-5.webp" loading="lazy" decoding="async" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
+        <img className="client-shot" src="/assets/minipie/testimonio-6.webp" loading="lazy" decoding="async" alt="Cliente Alimin" style={{"width":"236px","height":"295px","objectFit":"cover","borderRadius":"16px","flexShrink":"0","boxShadow":"0 8px 28px rgba(0,0,0,.35)"}} />
       </div>
     </div>
   </div>
@@ -2117,7 +2119,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
 {planVisible && (
   <div onClick={closePlan} style={{"position":"fixed","inset":"0","zIndex":"9999","background":"rgba(0,0,0,.88)","display":"flex","alignItems":"center","justifyContent":"center","padding":"20px","cursor":"zoom-out"}}>
     <div onClick={stopProp} style={{"position":"relative","maxWidth":"1100px","width":"100%","cursor":"default"}}>
-      <img src="/assets/minipie/plano-loteo-v2.webp" alt="Plano Lomas del Mar" style={{"width":"100%","borderRadius":"16px","display":"block","boxShadow":"0 32px 80px rgba(0,0,0,.6)"}} />
+      <img src="/assets/minipie/plano-loteo-v2.webp" decoding="async" alt="Plano Lomas del Mar" style={{"width":"100%","borderRadius":"16px","display":"block","boxShadow":"0 32px 80px rgba(0,0,0,.6)"}} />
       <button onClick={closePlan} style={{"position":"absolute","top":"-14px","right":"-14px","width":"40px","height":"40px","background":"#76d845","border":"none","borderRadius":"50%","cursor":"pointer","display":"flex","alignItems":"center","justifyContent":"center","font":"700 20px 'Montserrat',sans-serif","color":"#fff","boxShadow":"0 4px 16px rgba(0,0,0,.4)"}}>×</button>
       <div style={{"textAlign":"center","marginTop":"14px","font":"600 13px 'Montserrat',sans-serif","color":"rgba(255,255,255,.6)"}}>Plano del proyecto · Lomas del Mar · El Tabo · Toca fuera para cerrar</div>
     </div>
