@@ -822,12 +822,29 @@
     background: #fff;
 }
 
+/* Arriba con menos aire para ganar espacio; título y bajada más grandes. */
+.seccion.seccionHoy {
+    padding-top: 48px;
+}
+
 .realidadCabecera {
     text-align: center;
 }
 
+.realidadCabecera .titulo {
+    font-size: clamp(2.1rem, 4.2vw, 3rem);
+    margin-bottom: 10px;
+}
+
 .realidadCabecera .bajadaSeccion {
-    margin-inline: auto;
+    font-size: clamp(1.15rem, 1.6vw, 1.3rem);
+    margin: 0 auto 26px;
+}
+
+@media (max-width: 768px) {
+    .seccion.seccionHoy {
+        padding-top: 30px;
+    }
 }
 
 .realidadGrid {
