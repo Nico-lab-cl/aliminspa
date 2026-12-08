@@ -156,7 +156,7 @@ const INCLUYE = [
    Solo datos ya confirmados en la landing (10 min en auto de la playa); sin promesas de plusvalía. */
 const FOTOS_HOY = [
     { src: '/assets/minipie/galeria/lomas-2.webp', alt: 'Terreno de Lomas del Mar', frase: 'Tu terreno, con el mar en el horizonte' },
-    { src: '/assets/minipie/galeria/lomas-3.webp', alt: 'Camino interior de Lomas del Mar', frase: 'Fines de semana entre eucaliptos' },
+    { src: '/assets/minipie/galeria/lomas-3.webp', alt: 'Camino interior de Lomas del Mar', frase: 'Rodeado de naturaleza' },
     { src: '/assets/minipie/galeria/lomas-4.webp', alt: 'Vista de Lomas del Mar', frase: 'Cerca de todo, lejos del ruido' },
     { src: '/assets/minipie/galeria/hoy-terreno.webp', alt: 'Terreno de Lomas del Mar con eucaliptos al fondo', frase: 'Aquí puede empezar la casa que imaginas' },
     { src: '/assets/minipie/galeria/hoy-dron-playa.webp', alt: 'Vista aérea de Lomas del Mar con la playa al fondo', frase: 'La playa a 10 minutos en auto' },
