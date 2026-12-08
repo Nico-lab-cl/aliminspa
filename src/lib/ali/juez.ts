@@ -3,6 +3,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { INSTRUCCIONES_ALI, INSTRUCCIONES_REDES } from './conocimiento'
 import { bloqueRemoto, configRemota } from './config-remota'
 import { HERRAMIENTAS } from './herramientas'
+import { CRITERIO_DEL_EQUIPO } from './criterio-equipo'
 
 /**
  * La ficha de Ali y el juez que la usa (Fase 2 del roadmap, 20-11-2026).
@@ -22,12 +23,16 @@ import { HERRAMIENTAS } from './herramientas'
 
 const MODELO_JUEZ = 'claude-haiku-5-5'
 
-/** Instrucciones completas que sigue Ali en redes y WhatsApp, tal como las lee ella. */
+/**
+ * Instrucciones completas que sigue Ali en redes y WhatsApp, tal como las lee
+ * ella, más el criterio del equipo (criterio-equipo.ts), que solo leen los
+ * jueces: lo que se decidió con Nicolás, Patricio y Marcela y vive en código.
+ */
 export async function fichaDeAli() {
     const remota = await configRemota().catch(() => null)
     const config = remota?.agente.activo ? remota : null
     const extra = config ? bloqueRemoto(config, HERRAMIENTAS.map(h => h.name)) : null
-    const texto = [INSTRUCCIONES_ALI, extra, INSTRUCCIONES_REDES].filter(Boolean).join('\n\n')
+    const texto = [INSTRUCCIONES_ALI, extra, INSTRUCCIONES_REDES, CRITERIO_DEL_EQUIPO].filter(Boolean).join('\n\n')
     const version = createHash('sha1').update(texto).digest('hex').slice(0, 10)
     return { texto, version }
 }
