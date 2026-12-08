@@ -109,75 +109,27 @@
   100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
 }
 
-/* Initial Speech Bubble Tooltip - Placed ABOVE Ali in bottom-right corner */
-.speechBubble {
-  pointer-events: auto;
+/* "¿Te ayudo?" pegado bajo Ali. Reemplaza al globo con saludo: no tapa la
+   página ni hay que cerrarlo. pointer-events en none para que el toque llegue
+   al personaje, que es el que abre el chat. */
+.teAyudo {
   position: absolute;
-  bottom: 260px;
-  right: 20px;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  pointer-events: none;
   white-space: nowrap;
   background: #ffffff;
-  color: #1a2b27;
-  padding: 13px 18px;
-  border-radius: 20px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(26, 138, 125, 0.15);
-  border: 1.5px solid rgba(26, 138, 125, 0.25);
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  color: #0F3B36;
+  border: 1px solid rgba(26, 138, 125, 0.3);
+  border-radius: 999px;
+  padding: 4px 12px;
+  box-shadow: 0 4px 12px rgba(15, 59, 54, 0.18);
   font-family: 'Montserrat', sans-serif;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
-  cursor: pointer;
-  animation: bubblePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-  transform-origin: bottom right;
-}
-
-/* Tail pointing DOWN towards Ali's head */
-.speechBubble::after {
-  content: '';
-  position: absolute;
-  bottom: -10px;
-  right: 50px;
-  width: 0;
-  height: 0;
-  border-left: 10px solid transparent;
-  border-right: 10px solid transparent;
-  border-top: 11px solid #ffffff;
-}
-
-/* Texto en flujo normal: con `display: flex` cada nodo (el "Hola, soy", el
-   <strong> y el resto) se convertía en un ítem que se partía en columnas
-   angostas al envolver en pantallas chicas. */
-.speechBubbleText {
-  display: block;
-  color: #0F3B36;
-  line-height: 1.35;
-}
-
-.speechBubbleText strong {
-  color: #1A8A7D;
-}
-
-.closeBubble {
-  background: transparent;
-  border: none;
-  color: #94A3B8;
-  font-size: 14px;
-  cursor: pointer;
-  padding: 2px 4px;
-  border-radius: 50%;
-  line-height: 1;
-  transition: color 0.2s;
-}
-
-.closeBubble:hover {
-  color: #0F3B36;
-}
-
-@keyframes bubblePop {
-  from { opacity: 0; transform: scale(0.7) translateY(10px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+  line-height: 1.2;
 }
 
 /* Modal / Interactive Chat Popup Card - Placed ABOVE Ali */
@@ -489,11 +441,6 @@
     height: 236px;
   }
 
-  .speechBubble {
-    bottom: 200px;
-    right: 20px;
-  }
-
   .chatModal {
     bottom: 210px;
     max-height: calc(100vh - 230px - var(--ali-offset-bottom));
@@ -505,12 +452,6 @@
   .characterBox {
     width: 180px;
     height: 193px;
-  }
-
-  .speechBubble {
-    bottom: 165px;
-    right: 14px;
-    font-size: 12.5px;
   }
 
   .chatModal {
@@ -530,22 +471,6 @@
   .characterBox {
     width: 140px;
     height: 150px;
-  }
-
-  .speechBubble {
-    right: 8px;
-    bottom: 128px;
-    font-size: 12px;
-    padding: 10px 14px;
-    /* Ancho acotado para que el texto envuelva en 2-3 líneas legibles en vez
-       de quedar en columnas de una palabra. */
-    width: max-content;
-    max-width: min(230px, calc(100vw - 32px));
-    white-space: normal;
-  }
-
-  .speechBubble::after {
-    right: 30px;
   }
 
   .chatModal {
@@ -597,17 +522,20 @@
     }
 }
 
-/* Saludo del globo: largo en escritorio, corto en el celular. */
-.saludoCorto {
-  display: none;
+/* En el celular el rótulo va más chico, igual que Ali. */
+@media (max-width: 768px) {
+  .teAyudo {
+    font-size: 11.5px;
+    padding: 3px 10px;
+  }
 }
 
-@media (max-width: 768px) {
-  .saludoLargo {
-    display: none;
-  }
-
-  .saludoCorto {
-    display: inline;
+/* Ali del porte de un botón (portada en celular y mapa de lotes). */
+@media (max-width: 860px) {
+  .compacto .teAyudo,
+  .enPortada .teAyudo {
+    font-size: 10.5px;
+    padding: 2px 8px;
+    bottom: 2px;
   }
 }

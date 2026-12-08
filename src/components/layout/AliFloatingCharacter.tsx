@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SITE } from '@/lib/constants';
 import AliChat from './AliChat';
-import { GorroAli, NAVIDAD_ACTIVA } from '@/components/navidad/Navidad'
+import { GorroAli } from '@/components/navidad/Navidad'
 import styles from './AliFloatingCharacter.module.css';
 
 // Dynamic import of Spline to prevent SSR window/WebGL issues
@@ -47,7 +47,6 @@ export default function AliFloatingCharacter({
   utmPorDefecto,
   offsetBottom,
 }: AliFloatingCharacterProps = {}) {
-  const [showSpeechBubble, setShowSpeechBubble] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   // El chat es lo primero que ve el visitante: abrir a un menú de opciones
   // agregaba un toque extra antes de poder escribir. WhatsApp y "agendar
@@ -57,7 +56,7 @@ export default function AliFloatingCharacter({
   const [splineLoaded, setSplineLoaded] = useState(false);
   const [shouldLoadScene, setShouldLoadScene] = useState(false);
 
-  /* En el mapa de lotes Ali se achica y no saluda.
+  /* En el mapa de lotes Ali se achica.
      La página entera es la herramienta: el globo tapaba el plano justo en el
      rincón donde caen las etapas 1 y 2, y en un teléfono eso es una porción
      grande del loteo. Achicado sigue estando a un toque, que es para lo que
@@ -71,7 +70,7 @@ export default function AliFloatingCharacter({
   /* En el celular, mientras la persona está en la portada, Ali va chico, sin
      globo y sin la escena 3D: en Clarity el globo tapaba "Ver terrenos" del
      hero y cerrarlo sumaba ~30 toques al mes en Lomas del Mar, y la escena
-     competía con la carga de la portada. Al bajar vuelve a su tamaño, saluda y
+     competía con la carga de la portada. Al bajar vuelve a su tamaño y
      carga la escena. En escritorio no cambia nada (la clase solo actúa en el
      media query del celular y el efecto la apaga al montar). */
   const [enPortada, setEnPortada] = useState(true);
@@ -94,15 +93,6 @@ export default function AliFloatingCharacter({
     window.addEventListener('scroll', revisar, { passive: true });
     return () => window.removeEventListener('scroll', revisar);
   }, [pathname]);
-
-  // Auto show speech bubble with smooth delay if closed
-  useEffect(() => {
-    if (enMapa || enPortada) return;
-    const timer = setTimeout(() => {
-      setShowSpeechBubble(true);
-    }, 800);
-    return () => clearTimeout(timer);
-  }, [enMapa, enPortada]);
 
   /* Ali se ve como imagen (≈20 KB). La escena 3D (≈4 MB entre el motor de
      Spline y la escena) se carga solo en computador, cuando la persona pasa
@@ -145,7 +135,6 @@ export default function AliFloatingCharacter({
 
   const handleCharacterClick = () => {
     setIsModalOpen((prev) => !prev);
-    setShowSpeechBubble(false);
   };
 
   const handleCloseModal = () => {
@@ -299,32 +288,6 @@ export default function AliFloatingCharacter({
         </div>
       )}
 
-      {/* ── SPEECH BUBBLE TOOLTIP ────────────────────────── */}
-      {showSpeechBubble && !isModalOpen && !enMapa && !enPortada && (
-        <div
-          className={styles.speechBubble}
-          onClick={handleCharacterClick}
-          role="button"
-          tabIndex={0}
-        >
-          <span className={styles.speechBubbleText}>
-            {/* En el celular el globo tapaba media pantalla: ahí va solo el saludo. */}
-            <span className={styles.saludoLargo}>{NAVIDAD_ACTIVA ? '¡Felices fiestas! Soy ' : 'Hola, soy '}<strong>Ali</strong>, estoy aquí para ayudarte {NAVIDAD_ACTIVA ? '🎄' : '👋'}</span>
-            <span className={styles.saludoCorto}>{NAVIDAD_ACTIVA ? <>¡Felices fiestas! Soy <strong>Ali</strong> 🎄</> : <>¡Hola, soy <strong>Ali</strong>! 👋</>}</span>
-          </span>
-          <button
-            className={styles.closeBubble}
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowSpeechBubble(false);
-            }}
-            aria-label="Cerrar mensaje"
-          >
-            ✕
-          </button>
-        </div>
-      )}
-
       {/* ── ALI 3D CHARACTER BOX (SPLINE) ────────────────── */}
       <div
         className={styles.characterBox}
@@ -361,6 +324,11 @@ export default function AliFloatingCharacter({
             />
           </div>
         )}
+
+        {/* Rótulo pegado bajo Ali. Reemplaza al globo con saludo, que había
+            que cerrar con la ✕ y tapaba la página. No se cierra: es parte del
+            personaje y abre el chat igual que él. */}
+        {!isModalOpen && <span className={styles.teAyudo}>¿Te ayudo?</span>}
         <GorroAli />
       </div>
     </div>
