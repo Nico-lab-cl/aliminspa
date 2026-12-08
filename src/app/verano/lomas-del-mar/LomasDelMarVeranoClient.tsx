@@ -152,6 +152,16 @@ const INCLUYE = [
     { icono: Trees, texto: 'Áreas verdes' },
 ]
 
+/* Fotos reales de «Así se ve hoy», cada una con una frase que invita a imaginarse ahí.
+   Solo datos ya confirmados en la landing (10 min en auto de la playa); sin promesas de plusvalía. */
+const FOTOS_HOY = [
+    { src: '/assets/minipie/galeria/lomas-2.webp', alt: 'Terreno de Lomas del Mar', frase: 'Tu terreno, con el mar en el horizonte' },
+    { src: '/assets/minipie/galeria/lomas-3.webp', alt: 'Camino interior de Lomas del Mar', frase: 'Fines de semana entre eucaliptos' },
+    { src: '/assets/minipie/galeria/lomas-4.webp', alt: 'Vista de Lomas del Mar', frase: 'Cerca de todo, lejos del ruido' },
+    { src: '/assets/minipie/galeria/hoy-terreno.webp', alt: 'Terreno de Lomas del Mar con eucaliptos al fondo', frase: 'Aquí puede empezar la casa que imaginas' },
+    { src: '/assets/minipie/galeria/hoy-dron-playa.webp', alt: 'Vista aérea de Lomas del Mar con la playa al fondo', frase: 'La playa a 10 minutos en auto' },
+]
+
 export default function LomasDelMarVeranoClient({ terrenoInicial }: { terrenoInicial?: '390' }) {
     const router = useRouter()
     const consentimiento = useConsentimiento()
@@ -622,11 +632,12 @@ export default function LomasDelMarVeranoClient({ terrenoInicial }: { terrenoIni
                                 </video>
                             </div>
                             <div className={styles.realidadFotos}>
-                                <img src="/assets/minipie/galeria/lomas-2.webp" alt="Terreno de Lomas del Mar" loading="lazy" />
-                                <img src="/assets/minipie/galeria/lomas-3.webp" alt="Camino interior de Lomas del Mar" loading="lazy" />
-                                <img src="/assets/minipie/galeria/lomas-4.webp" alt="Vista de Lomas del Mar" loading="lazy" />
-                                <img src="/assets/minipie/galeria/hoy-terreno.webp" alt="Terreno de Lomas del Mar con eucaliptos al fondo" loading="lazy" />
-                                <img src="/assets/minipie/galeria/hoy-dron-playa.webp" alt="Vista aérea de Lomas del Mar con la playa al fondo" loading="lazy" />
+                                {FOTOS_HOY.map((foto) => (
+                                    <figure key={foto.src} className={styles.realidadFoto}>
+                                        <img src={foto.src} alt={foto.alt} loading="lazy" />
+                                        <figcaption>{foto.frase}</figcaption>
+                                    </figure>
+                                ))}
                             </div>
                         </div>
                     </div>
