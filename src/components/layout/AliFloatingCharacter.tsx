@@ -65,8 +65,12 @@ export default function AliFloatingCharacter({
   const pathname = usePathname();
   /* Igual en las landings de Google Ads: en Clarity, cerrar el chat sumaba el
      10% de los toques en Lomas del Mar (se abría sin querer porque el
-     personaje tapa el segundo botón del hero en el celular). */
-  const enMapa = pathname === '/agendar-visita' || (pathname?.startsWith('/google/') ?? false);
+     personaje tapa el segundo botón del hero en el celular). En /verano también:
+     la landing tiene su barra fija abajo y Ali va chico, sin taparla. */
+  const enMapa =
+    pathname === '/agendar-visita' ||
+    (pathname?.startsWith('/google/') ?? false) ||
+    (pathname?.startsWith('/verano/') ?? false);
 
   /* En el celular, mientras la persona está en la portada, Ali va chico, sin
      globo y sin la escena 3D: en Clarity el globo tapaba "Ver terrenos" del
@@ -162,7 +166,7 @@ export default function AliFloatingCharacter({
     <div
       className={[styles.floatingWrapper, enMapa && styles.compacto, enPortada && styles.enPortada].filter(Boolean).join(' ')}
       id="whatsapp-float"
-      data-landing-ads={/^\/(google|meta)\//.test(pathname ?? '') ? '' : undefined}
+      data-landing-ads={/^\/(google|meta|verano)\//.test(pathname ?? '') ? '' : undefined}
       /* La variable la leen tanto el anclaje del wrapper como el techo del
          modal, para que al levantarlo no se salga por el borde superior. */
       style={offsetBottom ? ({ '--ali-offset-bottom': offsetBottom } as React.CSSProperties) : undefined}

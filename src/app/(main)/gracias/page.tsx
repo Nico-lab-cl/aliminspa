@@ -13,7 +13,15 @@ export const metadata: Metadata = {
     robots: 'noindex, follow', // Perfect for Google Ads conversion pages
 }
 
-export default function GraciasPage() {
+export default async function GraciasPage({
+    searchParams,
+}: {
+    searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+    // La landing de verano de Lomas del Mar manda acá con ?plan=contado a quien
+    // respondió "Prefiero contado": además le mostramos Arena y Sol.
+    const { plan } = await searchParams
+    const prefiereContado = plan === 'contado'
     return (
         <div className={styles.graciasPage}>
             {/* Hero Section */}
@@ -53,6 +61,21 @@ export default function GraciasPage() {
                     </AnimatedSection>
                 </div>
             </section>
+
+            {prefiereContado && (
+                <section className={styles.infoSection} style={{ backgroundColor: '#ffffff' }}>
+                    <div className={styles.container} style={{ textAlign: 'center' }}>
+                        <h2 className={styles.sectionTitle}>¿Prefieres pagar al contado? Conoce Arena y Sol</h2>
+                        <div className={styles.sectionDivider} />
+                        <p style={{ maxWidth: 640, margin: '0 auto 24px', lineHeight: 1.7, color: '#4B5563' }}>
+                            Además de Lomas del Mar, tu asesor puede contarte de Arena y Sol, nuestro otro proyecto en El Tabo.
+                        </p>
+                        <Link href="/proyectos/arena-y-sol" className="btn btn-primary btn-lg">
+                            Ver Arena y Sol
+                        </Link>
+                    </div>
+                </section>
+            )}
 
             {/* Testimonials Section - Proof and Trust */}
             <section className={styles.infoSection}>
