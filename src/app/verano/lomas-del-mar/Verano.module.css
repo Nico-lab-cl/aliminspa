@@ -1722,8 +1722,8 @@
         order: 2;
     }
 
-    /* Hero y planes comparten un contenedor: en el celular los planes suben
-       justo bajo la cinta y el formulario queda después. */
+    /* Hero, «Así se ve hoy» y planes comparten un contenedor: en el celular
+       van video, cinta, «Así se ve hoy», planes y el formulario al final. */
     .inicio {
         display: flex;
         flex-direction: column;
@@ -1740,13 +1740,17 @@
         padding-inline: 20px;
     }
 
-    .seccionPlan {
+    .seccionHoy {
         order: 3;
+    }
+
+    .seccionPlan {
+        order: 4;
         padding: 40px 0;
     }
 
     .tarjetaForm {
-        order: 4;
+        order: 5;
         margin: 32px 20px 40px;
         padding: 22px 18px;
     }

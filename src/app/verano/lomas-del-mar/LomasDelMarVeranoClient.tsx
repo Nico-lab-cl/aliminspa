@@ -603,6 +603,33 @@ export default function LomasDelMarVeranoClient({ terrenoInicial }: { terrenoIni
                     </div>
                 </section>
 
+                {/* 16. Prueba de realidad: justo bajo la cinta del video de inicio. */}
+                <section className={`${styles.seccion} ${styles.seccionNoche} ${styles.seccionHoy}`} aria-labelledby="t-hoy">
+                    <div className={styles.contenedor}>
+                        <h2 className={styles.titulo} id="t-hoy">Así se ve hoy</h2>
+                        <p className={styles.bajadaSeccion}>Video y fotos reales de Lomas del Mar, con el mar al fondo.</p>
+                        <div className={styles.realidadGrid}>
+                            <div className={styles.realidadVideo}>
+                                <video data-hoy className={styles.hoyPc} muted loop playsInline preload="none" poster="/videos/verano/hoy-pc-poster.webp" aria-label="Vista aérea de Lomas del Mar con el mar al fondo">
+                                    <source src="/videos/verano/hoy-pc.webm" type="video/webm" />
+                                    <source src="/videos/verano/hoy-pc.mp4" type="video/mp4" />
+                                </video>
+                                <video data-hoy className={styles.hoyMovil} muted loop playsInline preload="none" poster="/videos/verano/hoy-movil-poster.webp" aria-label="Vista aérea de Lomas del Mar con el mar al fondo">
+                                    <source src="/videos/verano/hoy-movil.webm" type="video/webm" />
+                                    <source src="/videos/verano/hoy-movil.mp4" type="video/mp4" />
+                                </video>
+                            </div>
+                            <div className={styles.realidadFotos}>
+                                <img src="/assets/minipie/galeria/lomas-2.webp" alt="Terreno de Lomas del Mar" loading="lazy" />
+                                <img src="/assets/minipie/galeria/lomas-3.webp" alt="Camino interior de Lomas del Mar" loading="lazy" />
+                                <img src="/assets/minipie/galeria/lomas-4.webp" alt="Vista de Lomas del Mar" loading="lazy" />
+                                <img src="/assets/minipie/galeria/hoy-terreno.webp" alt="Terreno de Lomas del Mar con eucaliptos al fondo" loading="lazy" />
+                                <img src="/assets/minipie/galeria/hoy-dron-playa.webp" alt="Vista aérea de Lomas del Mar con la playa al fondo" loading="lazy" />
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
                 {/* 13–15. Tu plan, en pesos */}
                 <section className={`${styles.seccion} ${styles.seccionCrema} ${styles.seccionPlan}`} aria-labelledby="t-plan">
                     <div className={styles.contenedor}>
@@ -692,34 +719,6 @@ export default function LomasDelMarVeranoClient({ terrenoInicial }: { terrenoIni
                     </div>
                 </section>
                 </div>
-
-                {/* 16. Prueba de realidad */}
-                <section className={`${styles.seccion} ${styles.seccionNoche}`} aria-labelledby="t-hoy">
-                    <div className={styles.contenedor}>
-                        <span className={styles.eyebrow}>Sin renders</span>
-                        <h2 className={styles.titulo} id="t-hoy">Así se ve hoy</h2>
-                        <p className={styles.bajadaSeccion}>Video y fotos reales de Lomas del Mar, con el mar al fondo.</p>
-                        <div className={styles.realidadGrid}>
-                            <div className={styles.realidadVideo}>
-                                <video data-hoy className={styles.hoyPc} muted loop playsInline preload="none" poster="/videos/verano/hoy-pc-poster.webp" aria-label="Vista aérea de Lomas del Mar con el mar al fondo">
-                                    <source src="/videos/verano/hoy-pc.webm" type="video/webm" />
-                                    <source src="/videos/verano/hoy-pc.mp4" type="video/mp4" />
-                                </video>
-                                <video data-hoy className={styles.hoyMovil} muted loop playsInline preload="none" poster="/videos/verano/hoy-movil-poster.webp" aria-label="Vista aérea de Lomas del Mar con el mar al fondo">
-                                    <source src="/videos/verano/hoy-movil.webm" type="video/webm" />
-                                    <source src="/videos/verano/hoy-movil.mp4" type="video/mp4" />
-                                </video>
-                            </div>
-                            <div className={styles.realidadFotos}>
-                                <img src="/assets/minipie/galeria/lomas-2.webp" alt="Terreno de Lomas del Mar" loading="lazy" />
-                                <img src="/assets/minipie/galeria/lomas-3.webp" alt="Camino interior de Lomas del Mar" loading="lazy" />
-                                <img src="/assets/minipie/galeria/lomas-4.webp" alt="Vista de Lomas del Mar" loading="lazy" />
-                                <img src="/assets/minipie/galeria/hoy-terreno.webp" alt="Terreno de Lomas del Mar con eucaliptos al fondo" loading="lazy" />
-                                <img src="/assets/minipie/galeria/hoy-dron-playa.webp" alt="Vista aérea de Lomas del Mar con la playa al fondo" loading="lazy" />
-                            </div>
-                        </div>
-                    </div>
-                </section>
 
                 {/* 17. Solo testimonios reales, con nombre. */}
                 <section className={`${styles.seccion} ${styles.seccionCrema}`} aria-labelledby="t-testimonios">
