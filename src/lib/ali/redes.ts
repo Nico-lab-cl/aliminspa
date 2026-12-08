@@ -211,6 +211,16 @@ const RED_NOMBRE = { instagram: 'Instagram', facebook: 'Facebook' } as const
 const CUANDO_CALLAR =
     'Si ya no corresponde escribirle (se despidió, dijo que no le interesa o que no le escriban, ya agendó la visita y no hay nada pendiente, o la pasaste a un asesor), responde solo [SIN_RESPUESTA].'
 
+/**
+ * El último seguimiento, antes de que cierre la ventana de 24 h, va aunque la
+ * persona haya dicho "no gracias" o que le parece caro (Nicolás, 07-12-2026,
+ * caso Luz: comparó con su parcela de Requínoa y dijo que no). Es la última
+ * oportunidad de dejarle la información en su correo. Solo calla si pidió que
+ * no le escriban, si se despidió, si reclamó o si ya no le toca a Ali.
+ */
+const CUANDO_CALLAR_ULTIMO =
+    'Responde solo [SIN_RESPUESTA] si pidió que no le escriban o no la contacten, si se despidió, si reclamó o fue grosera, si ya agendó la visita y no hay nada pendiente, o si la pasaste a un asesor. Si solo dijo "no gracias", que no le interesa por ahora o que le parece caro, SÍ escríbele este último mensaje, sin insistir: respeta lo que dijo en pocas palabras (por ejemplo, "Entiendo") y ofrécele dejarle la información en su correo por si más adelante le sirve, sin precios ni argumentos para convencerla.'
+
 function instruccionesDeTarea(entrada: EntradaRedes): string {
     const red = RED_NOMBRE[entrada.origen || (entrada.canal === 'instagram' ? 'instagram' : 'facebook')]
     const horas = entrada.horasSinRespuesta
@@ -224,12 +234,12 @@ La persona no responde tu último mensaje${horas ? ` hace unas ${horas} horas` :
 ${CUANDO_CALLAR}`
         case 'seguimiento_2':
             return `# Tarea: último seguimiento por este chat
-Le escribiste antes y sigue sin responder; en pocas horas ya no vamos a poder escribirle por ${red}. Escríbele UN mensaje corto y amable (una o dos líneas).
+La persona no responde tu último mensaje; en pocas horas ya no vamos a poder escribirle por ${red}. Escríbele UN mensaje corto y amable (una o dos líneas).
 ${entrada.cliente.email
     ? '- Ya tienes su correo: cuéntale que la información le queda en su correo para revisarla con calma y ofrécele agendar la visita, con una pregunta simple.'
     : '- No tienes su correo: ofrécele seguir por correo. Pídele su correo para enviarle la información del proyecto que le interesa (la guía con los precios y las formas de pago), en una sola pregunta. Si te lo da, guárdalo con guardar_contacto.'}
 - No repitas precios ni listas, no te vuelvas a presentar y no la presiones.
-${CUANDO_CALLAR}`
+${CUANDO_CALLAR_ULTIMO}`
         case 'primer_correo':
             return `# Tarea: primer correo
 La conversación de arriba es el chat de ${red}, donde la persona te dio su correo. Escríbele ahora el primer correo desde bienesraices@aliminspa.cl.
