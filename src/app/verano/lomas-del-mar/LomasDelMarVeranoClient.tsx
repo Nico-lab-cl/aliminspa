@@ -75,9 +75,6 @@ const OTRA = 'Otra'
 const WHATSAPP_URL = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(
     'Hola, vengo de la página de verano de Lomas del Mar y quiero mi plan de pago.'
 )}`
-const WHATSAPP_VISITA_URL = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(
-    'Hola, vengo de la página de verano de Lomas del Mar y quiero agendar una visita al terreno.'
-)}`
 
 type TrackingWindow = {
     fbq?: (action: string, event: string, data: Record<string, string>, opts: { eventID: string }) => void
@@ -288,6 +285,22 @@ export default function LomasDelMarVeranoClient({ terrenoInicial }: { terrenoIni
         if (o.id === 'minipie-200' || o.id === 'minipie-390') setPlanId(o.id)
     }
 
+    /* «Agendar visita al terreno» baja al formulario del asesor. Mientras baja
+       cargan fotos y videos que cambian el alto de la página, y el scroll suave
+       puede quedar corto: se revisa dos veces y se corrige si hace falta. */
+    const irAlAsesor = () => {
+        const llegar = () => {
+            const el = document.getElementById('cotiza-asesor')
+            if (!el) return
+            const margen = parseFloat(getComputedStyle(el).scrollMarginTop) || 0
+            const arriba = el.getBoundingClientRect().top - margen
+            if (Math.abs(arriba) > 24) window.scrollTo({ top: window.scrollY + arriba, behavior: 'smooth' })
+        }
+        llegar()
+        setTimeout(llegar, 900)
+        setTimeout(llegar, 1800)
+    }
+
     /* Al pasar al paso 2 la tarjeta crece: si su borde de arriba quedó bajo la
        barra, se sube a la vista; y el foco va al nombre sin mover la página. */
     const irAlPaso2 = () => {
@@ -469,9 +482,13 @@ export default function LomasDelMarVeranoClient({ terrenoInicial }: { terrenoIni
                                 <button type="button" className={styles.btnPrincipal} onClick={irAlPaso1}>
                                     Arma tu plan de pago
                                 </button>
-                                <a className={styles.btnSecundario} href={WHATSAPP_VISITA_URL} target="_blank" rel="noopener noreferrer">
+                                <button
+                                    type="button"
+                                    className={styles.btnSecundario}
+                                    onClick={irAlAsesor}
+                                >
                                     Agendar visita al terreno
-                                </a>
+                                </button>
                             </div>
                         </div>
 
