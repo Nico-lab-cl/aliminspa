@@ -604,10 +604,12 @@ export default function LomasDelMarVeranoClient({ terrenoInicial }: { terrenoIni
                 </section>
 
                 {/* 16. Prueba de realidad: justo bajo la cinta del video de inicio. */}
-                <section className={`${styles.seccion} ${styles.seccionNoche} ${styles.seccionHoy}`} aria-labelledby="t-hoy">
+                <section className={`${styles.seccion} ${styles.seccionHoy}`} aria-labelledby="t-hoy">
                     <div className={styles.contenedor}>
-                        <h2 className={styles.titulo} id="t-hoy">Así se ve hoy</h2>
-                        <p className={styles.bajadaSeccion}>Video y fotos reales de Lomas del Mar, con el mar al fondo.</p>
+                        <div className={styles.realidadCabecera}>
+                            <h2 className={styles.titulo} id="t-hoy">Así se ve hoy</h2>
+                            <p className={styles.bajadaSeccion}>Video y fotos reales de Lomas del Mar.</p>
+                        </div>
                         <div className={styles.realidadGrid}>
                             <div className={styles.realidadVideo}>
                                 <video data-hoy className={styles.hoyPc} muted loop playsInline preload="none" poster="/videos/verano/hoy-pc-poster.webp" aria-label="Vista aérea de Lomas del Mar con el mar al fondo">

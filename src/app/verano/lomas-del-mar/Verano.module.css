@@ -817,6 +817,19 @@
 }
 
 /* ── 16. Así se ve hoy ───────────────────────────────────── */
+/* Fondo blanco, título y bajada al centro. */
+.seccionHoy {
+    background: #fff;
+}
+
+.realidadCabecera {
+    text-align: center;
+}
+
+.realidadCabecera .bajadaSeccion {
+    margin-inline: auto;
+}
+
 .realidadGrid {
     display: grid;
     gap: 16px;
