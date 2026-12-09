@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
         }
     }
 
-    const canal = json.canal === 'facebook' || json.canal === 'whatsapp' ? json.canal : 'instagram'
+    const canal = json.canal === 'facebook' || json.canal === 'whatsapp' || json.canal === 'tiktok' ? json.canal : 'instagram'
     const entrada = validarEntrada({
         canal,
         via: 'dm',

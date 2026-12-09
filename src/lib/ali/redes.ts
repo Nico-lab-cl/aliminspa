@@ -58,7 +58,7 @@ export function burbujasRedes(texto: string) {
  * que mandar y los datos que juntó, y el CRM envía, guarda y crea el lead.
  */
 
-export type CanalRedes = 'instagram' | 'facebook' | 'whatsapp' | 'correo'
+export type CanalRedes = 'instagram' | 'facebook' | 'whatsapp' | 'tiktok' | 'correo'
 
 export interface MensajeRedes {
     de: 'cliente' | 'ali' | 'asesor'
@@ -84,8 +84,8 @@ export interface EntradaRedes {
     canal: CanalRedes
     /** Mensaje que Ali escribe por iniciativa propia (seguimiento o correo). Sin tarea, responde al cliente. */
     tarea?: TareaRedes | null
-    /** En las tareas de correo: la red donde fue el chat ("instagram" o "facebook"). */
-    origen?: 'instagram' | 'facebook' | null
+    /** En las tareas de correo: la red donde fue el chat ("instagram", "facebook" o "tiktok"). */
+    origen?: 'instagram' | 'facebook' | 'tiktok' | null
     /** En los seguimientos: horas desde el último mensaje de la persona. */
     horasSinRespuesta?: number | null
     conversacionId: string
@@ -203,9 +203,21 @@ export function cuerpoDeCorreo(texto: string) {
     return t.replace(/\n{3,}/g, '\n\n')
 }
 
+/**
+ * TikTok (desde el 08-12-2026, Business Messaging API): solo texto, sin
+ * botones, y TikTok permite pocos mensajes por conversación (10 cada 48 h
+ * desde el último mensaje de la persona). El CRM junta las burbujas si se
+ * pasa; acá se le pide a Ali que escriba poco.
+ */
+export const INSTRUCCIONES_TIKTOK =
+    'Aquí los mensajes son solo texto: no hay botones ni archivos adjuntos, así que si mandas una guía o un plano le llega como enlace escrito. TikTok permite pocos mensajes por conversación: escribe respuestas cortas, en pocos mensajes. Todo lo de Instagram y Facebook vale igual aquí, salvo lo del brochure y los comentarios.'
+
 /* ── Seguimientos y correos que Ali escribe por iniciativa propia ──────── */
 
-const RED_NOMBRE = { instagram: 'Instagram', facebook: 'Facebook' } as const
+const RED_NOMBRE = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok' } as const
+
+/** La red del chat para nombrarla en las tareas: la de origen en los correos, si no la del canal. */
+const redDeTarea = (e: EntradaRedes) => RED_NOMBRE[e.origen || (e.canal === 'instagram' || e.canal === 'tiktok' ? e.canal : 'facebook')]
 
 /** Cuándo no se escribe: la conversación terminó o ya no le corresponde a Ali. */
 const CUANDO_CALLAR =
@@ -222,7 +234,7 @@ const CUANDO_CALLAR_ULTIMO =
     'Responde solo [SIN_RESPUESTA] si pidió que no le escriban o no la contacten, si se despidió, si reclamó o fue grosera, si ya agendó la visita y no hay nada pendiente, o si la pasaste a un asesor. Si solo dijo "no gracias", que no le interesa por ahora o que le parece caro, SÍ escríbele este último mensaje, sin insistir: respeta lo que dijo en pocas palabras (por ejemplo, "Entiendo") y ofrécele dejarle la información en su correo por si más adelante le sirve, sin precios ni argumentos para convencerla.'
 
 function instruccionesDeTarea(entrada: EntradaRedes): string {
-    const red = RED_NOMBRE[entrada.origen || (entrada.canal === 'instagram' ? 'instagram' : 'facebook')]
+    const red = redDeTarea(entrada)
     const horas = entrada.horasSinRespuesta
     switch (entrada.tarea) {
         case 'seguimiento_1':
@@ -276,7 +288,7 @@ function datosDeTarea(entrada: EntradaRedes) {
     const ahora = new Date().toLocaleString('es-CL', { timeZone: TIMEZONE, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })
     const hoyISO = new Date().toLocaleDateString('en-CA', { timeZone: TIMEZONE })
     const { nombre, telefono, email } = entrada.cliente
-    const red = RED_NOMBRE[entrada.origen || (entrada.canal === 'instagram' ? 'instagram' : 'facebook')]
+    const red = redDeTarea(entrada)
     return [
         `Ahora en Chile: ${ahora} (hoy es ${hoyISO}).`,
         entrada.canal === 'correo' ? INSTRUCCIONES_CORREO : `Canal: mensaje privado de ${red}.`,
@@ -308,7 +320,7 @@ const texto = (v: unknown, max = MAX_TEXTO) => (typeof v === 'string' ? v.trim()
 export function validarEntrada(json: unknown): EntradaRedes | null {
     if (!json || typeof json !== 'object') return null
     const j = json as Record<string, unknown>
-    if (j.canal !== 'instagram' && j.canal !== 'facebook' && j.canal !== 'whatsapp' && j.canal !== 'correo') return null
+    if (j.canal !== 'instagram' && j.canal !== 'facebook' && j.canal !== 'whatsapp' && j.canal !== 'tiktok' && j.canal !== 'correo') return null
     if (j.via !== 'comentario' && j.via !== 'dm') return null
     const conversacionId = texto(j.conversacionId, 120)
     if (!conversacionId || !Array.isArray(j.mensajes)) return null
@@ -335,7 +347,7 @@ export function validarEntrada(json: unknown): EntradaRedes | null {
     return {
         canal: j.canal,
         tarea,
-        origen: j.origen === 'instagram' || j.origen === 'facebook' ? j.origen : null,
+        origen: j.origen === 'instagram' || j.origen === 'facebook' || j.origen === 'tiktok' ? j.origen : null,
         horasSinRespuesta: Number.isFinite(horas) && horas > 0 ? Math.round(horas) : null,
         via: j.via,
         conversacionId,
@@ -436,7 +448,7 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
         minute: '2-digit',
     })
     const hoyISO = new Date().toLocaleDateString('en-CA', { timeZone: TIMEZONE })
-    const red = entrada.canal === 'instagram' ? 'Instagram' : entrada.canal === 'whatsapp' ? 'WhatsApp' : 'Facebook'
+    const red = entrada.canal === 'instagram' ? 'Instagram' : entrada.canal === 'whatsapp' ? 'WhatsApp' : entrada.canal === 'tiktok' ? 'TikTok' : 'Facebook'
     const { nombre, telefono, email } = entrada.cliente
     const faltan = [!nombre && 'nombre', !telefono && 'teléfono', !email && 'correo'].filter(Boolean)
     // El brochure automático del primer contacto llega marcado: no cuenta como
@@ -529,12 +541,14 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
             ? INSTRUCCIONES_CORREO
             : entrada.canal === 'whatsapp'
             ? 'Canal: WhatsApp, al número de Alimin que atiendes tú. Ya tienes su teléfono (es el número desde el que escribe): nunca se lo pidas. Pídele el nombre y después el correo, como dice "Datos de contacto" (con el ofrecimiento del plano). Todo lo de Instagram y Facebook vale igual aquí, salvo lo del brochure y los comentarios.'
+            : entrada.canal === 'tiktok'
+            ? `Canal: mensaje privado de TikTok. ${INSTRUCCIONES_TIKTOK}`
             : `Canal: mensaje privado de ${red}${entrada.via === 'comentario' ? ', a partir de un comentario en una publicación' : ''}.`,
         entrada.publicacion
             ? entrada.canal === 'correo'
                 ? `Correo nuestro al que responde (asunto y comienzo, solo para ti): "${entrada.publicacion}". Si nombra un proyecto, orienta la respuesta a ese proyecto.`
                 : entrada.canal === 'whatsapp' || desdeAnuncio
-                ? `Llegó desde un anuncio de Meta: "${entrada.publicacion}". Ya mostró interés: úsalo para orientar la conversación hacia ese proyecto.`
+                ? `Llegó desde un anuncio de ${entrada.canal === 'tiktok' ? 'TikTok' : 'Meta'}: "${entrada.publicacion}". Ya mostró interés: úsalo para orientar la conversación hacia ese proyecto.`
                 : `Publicación comentada: "${entrada.publicacion}"`
             : null,
         `Datos que ya tienes del cliente: nombre ${nombre || '(no lo sabes)'}, teléfono ${telefono ? 'sí' : 'no'}, correo ${email ? 'sí' : 'no'}.`,

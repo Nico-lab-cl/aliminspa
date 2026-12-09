@@ -28,7 +28,7 @@ const PROYECTOS_EN_VENTA: Record<string, Proyecto> = {
     'Arena y Sol': ARENA_Y_SOL,
 }
 
-export type CanalAli = 'web' | 'instagram' | 'facebook' | 'whatsapp' | 'correo'
+export type CanalAli = 'web' | 'instagram' | 'facebook' | 'whatsapp' | 'tiktok' | 'correo'
 
 export interface ContactoAli {
     nombre: string | null
@@ -581,6 +581,8 @@ async function agendar(
               ? 'Mensaje privado de Facebook con Ali'
               : ctx.canal === 'whatsapp'
                 ? 'WhatsApp con Ali'
+                : ctx.canal === 'tiktok'
+                  ? 'Mensaje privado de TikTok con Ali'
                 : ctx.canal === 'correo'
                   ? 'Correo con Ali'
                   : 'Chat web con Ali'
