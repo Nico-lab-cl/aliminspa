@@ -90,7 +90,7 @@ export const ENTREGA_ETAPA: Record<number, string> = {
  */
 export function resolverLoteLomas(
     libres: LoteLomas[],
-    texto: unknown
+    texto: unknown,
 ): { ok: true; lote: LoteLomas } | { ok: false; error: string; preguntaEtapa?: boolean } {
     const pedido = leerLoteLomas(texto)
     if (!pedido) return { ok: false, error: 'No dijo qué lote. Pregúntale cuál quiere (etapa y número).' }
@@ -123,6 +123,13 @@ export async function crearPagoLomas(datos: {
     email: string
     phone: string
     rut: string
+    marital_status?: string
+    profession?: string
+    nationality?: string
+    address_street?: string
+    address_number?: string
+    address_commune?: string
+    address_region?: string
     utm_source?: string | null
     utm_medium?: string | null
     utm_campaign?: string | null
