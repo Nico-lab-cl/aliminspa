@@ -250,26 +250,28 @@ export default async function ReservarPage({
                             </p>
                             <Tarjetas />
                         </div>
-
-                        <div className={s.tarjeta}>
-                            <h2 className={s.subtitulo}>Así sigue tu compra</h2>
-                            <ol className={s.linea}>
-                                <li>
-                                    <b>Hoy</b> pagas {monto ? <b>{monto}</b> : 'la reserva'} y el terreno queda a tu nombre.
-                                </li>
-                                <li>
-                                    <b>En los días siguientes</b> un asesor te contacta y procesamos tu contrato.
-                                </li>
-                                <li>
-                                    <b>Dentro de 10 días</b> pagas el pie y firmas la promesa de compraventa.
-                                </li>
-                                <li>
-                                    <b>Desde ahí</b> sigues todo en tu portal de pagos: terreno, cuotas, documentos y avances.
-                                </li>
-                            </ol>
-                        </div>
                     </aside>
                 </div>
+
+                <section className={s.bloqueSigue} aria-label="Así sigue tu compra">
+                    <div className={`${s.tarjeta} ${s.sigue}`}>
+                        <h2 className={s.subtitulo}>Así sigue tu compra</h2>
+                        <ol className={s.linea}>
+                            <li>
+                                <b>Hoy</b> pagas {monto ? <b>{monto}</b> : 'la reserva'} y el terreno queda a tu nombre.
+                            </li>
+                            <li>
+                                <b>En los días siguientes</b> un asesor te contacta y procesamos tu contrato.
+                            </li>
+                            <li>
+                                <b>Dentro de 10 días</b> pagas el pie y firmas la promesa de compraventa.
+                            </li>
+                            <li>
+                                <b>Desde ahí</b> sigues todo en tu portal de pagos: terreno, cuotas, documentos y avances.
+                            </li>
+                        </ol>
+                    </div>
+                </section>
 
                 <section className={s.bloque} aria-label="Lo que dicen nuestros clientes">
                     <h2 className={s.tituloBloque}>Familias que ya dieron el paso</h2>

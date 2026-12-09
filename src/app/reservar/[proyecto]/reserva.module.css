@@ -1243,3 +1243,41 @@
     box-shadow: 0 0 0 3px rgba(75, 166, 70, 0.18);
     background: #f3faf4;
 }
+
+/* Así sigue tu compra: bajo el formulario; en escritorio, en una franja de 4 pasos. */
+.bloqueSigue {
+    margin-top: 14px;
+}
+
+@media (min-width: 900px) {
+    .bloqueSigue {
+        margin-top: 20px;
+    }
+
+    .sigue .subtitulo {
+        margin-bottom: 18px;
+    }
+
+    .sigue .linea {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 24px;
+        margin: 0;
+        padding: 18px 0 0;
+        border-left: 0;
+        border-top: 2px solid rgba(118, 216, 69, 0.55);
+    }
+
+    .sigue .linea li {
+        margin: 0;
+    }
+
+    .sigue .linea li::before {
+        left: 0;
+        top: -26px;
+    }
+
+    .lateral {
+        top: 20px;
+    }
+}
