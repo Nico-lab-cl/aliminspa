@@ -109,6 +109,11 @@ const RESPALDOS = [
         texto: 'ya tienen su terreno con Alimin en El Tabo.',
     },
     {
+        icono: '✍️',
+        titulo: 'Firma notarial digital',
+        texto: 'Tu contrato de reserva y tu compraventa se firman con firma notarial digital.',
+    },
+    {
         icono: '✅',
         titulo: 'Un proyecto ya entregado',
         texto: 'Libertad y Alegría, en El Tabo, está terminado y entregado.',
@@ -139,7 +144,7 @@ const RESPALDOS = [
 const PREGUNTAS = [
     {
         p: '¿Es seguro pagar aquí?',
-        r: 'Sí. Pagas con tu tarjeta de débito o crédito a través de Transbank, en una conexión segura. Nosotros nunca vemos los datos de tu tarjeta.',
+        r: 'Sí. Pagas con tu tarjeta de débito o crédito a través de Transbank, en una conexión segura, y nunca vemos los datos de tu tarjeta. Además, tu contrato de reserva y tu compraventa quedan respaldados con firma notarial digital.',
     },
     {
         p: '¿Qué pasa después de pagar?',
@@ -192,7 +197,7 @@ export default async function ReservarPage({
                     <ul className={s.sellos}>
                         <li>Pago seguro con débito o crédito</li>
                         <li>Más de 200 familias con su terreno</li>
-                        <li>El Tabo, Litoral Central</li>
+                        <li>Contratos con firma notarial digital</li>
                     </ul>
                 </div>
             </header>
@@ -267,10 +272,11 @@ export default async function ReservarPage({
                                 y el equipo de postventa se pone en contacto contigo.
                             </li>
                             <li>
-                                <b>Recibes el contrato de reserva</b> automáticamente, para firmarlo de forma digital.
+                                <b>Recibes el contrato de reserva</b> automáticamente, para firmarlo con firma notarial digital.
                             </li>
                             <li>
-                                <b>Firmas el contrato de compraventa</b> y empiezas a pagar tu terreno.
+                                <b>Dentro de 10 días</b> pagas el pie y firmas la promesa de compraventa, también con firma notarial
+                                digital. Al firmar se pagan $350.000 de gastos operacionales y empiezas a pagar tu terreno.
                             </li>
                             <li>
                                 <b>Entras a tu portal de pagos</b>, donde ves el estado de tu terreno, tus pagos, documentos y noticias.

@@ -546,6 +546,7 @@ export default function ReservaForm({ proyecto, lotes: lotesIniciales, loteInici
                         <ul>
                             <li>Tienes 10 días corridos para pagar el pie y firmar la promesa de compraventa.</li>
                             <li>Al firmar se pagan $350.000 de gastos operacionales (abogado y notaría incluidos).</li>
+                            <li>Tu contrato de reserva y tu promesa de compraventa se firman con firma notarial digital.</li>
                             <li>La reserva no se devuelve si decides no seguir.</li>
                         </ul>
                     </div>

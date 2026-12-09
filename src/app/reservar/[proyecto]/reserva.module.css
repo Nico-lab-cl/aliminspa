@@ -1060,11 +1060,6 @@
         align-items: start;
     }
 
-    .lateral {
-        position: sticky;
-        top: 16px;
-    }
-
     .tarjeta,
     .tarjetaForm {
         padding: 28px;
@@ -1276,8 +1271,12 @@
         left: 0;
         top: -26px;
     }
+}
 
+/* La columna lateral acompaña al formulario solo si cabe entera en la pantalla. */
+@media (min-width: 900px) and (min-height: 860px) {
     .lateral {
+        position: sticky;
         top: 20px;
     }
 }
