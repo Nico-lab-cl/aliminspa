@@ -143,7 +143,7 @@ const PREGUNTAS = [
     },
     {
         p: '¿Qué pasa después de pagar?',
-        r: 'El terreno queda reservado a tu nombre y te llega la confirmación por correo. Un asesor de Alimin te contacta para acompañarte con el contrato y los siguientes pasos.',
+        r: 'El terreno queda reservado a tu nombre y el equipo de postventa se pone en contacto contigo. Automáticamente recibes el contrato de reserva para firmarlo de forma digital, y después el contrato de compraventa, con el que empiezas a pagar tu terreno.',
     },
     {
         p: '¿Cuánto tiempo tengo para el pie?',
@@ -159,7 +159,7 @@ const PREGUNTAS = [
     },
     {
         p: '¿Dónde veo mis pagos?',
-        r: 'Te creamos un acceso a nuestro portal de pagos. Ahí ves tu terreno, tus pagos, tus documentos y los avances del proyecto.',
+        r: 'Tienes acceso a nuestro portal de pagos. Ahí ves el estado de tu terreno, tus pagos, tus documentos y las noticias del proyecto.',
     },
 ]
 
@@ -258,16 +258,22 @@ export default async function ReservarPage({
                         <h2 className={s.subtitulo}>Así sigue tu compra</h2>
                         <ol className={s.linea}>
                             <li>
-                                <b>Hoy</b> pagas {monto ? <b>{monto}</b> : 'la reserva'} y el terreno queda a tu nombre.
+                                <b>Pagas la reserva</b>{' '}
+                                {monto ? (
+                                    <>
+                                        de <b>{monto}</b>{' '}
+                                    </>
+                                ) : null}
+                                y el equipo de postventa se pone en contacto contigo.
                             </li>
                             <li>
-                                <b>En los días siguientes</b> un asesor te contacta y procesamos tu contrato.
+                                <b>Recibes el contrato de reserva</b> automáticamente, para firmarlo de forma digital.
                             </li>
                             <li>
-                                <b>Dentro de 10 días</b> pagas el pie y firmas la promesa de compraventa.
+                                <b>Firmas el contrato de compraventa</b> y empiezas a pagar tu terreno.
                             </li>
                             <li>
-                                <b>Desde ahí</b> sigues todo en tu portal de pagos: terreno, cuotas, documentos y avances.
+                                <b>Entras a tu portal de pagos</b>, donde ves el estado de tu terreno, tus pagos, documentos y noticias.
                             </li>
                         </ol>
                     </div>
