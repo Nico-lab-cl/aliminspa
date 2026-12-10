@@ -6,7 +6,6 @@ const inter = Inter({ subsets: ['latin'], weight: '700', display: 'swap' })
 
 const FRASES = [
     'Crédito directo',
-    'Sin importar tu DICOM',
     'Sin evaluación bancaria',
     'Promoción Minipie',
     'Pie desde $1.500.000',
