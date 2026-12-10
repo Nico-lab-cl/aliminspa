@@ -2435,3 +2435,70 @@
         padding-bottom: 104px;
     }
 }
+
+/* ── Hero del celular en una sola pantalla (Nicolás, 10-12-2026) ──
+   Cintillo + video + texto + cinta + barra de abajo = alto de la pantalla.
+   El texto va abajo y el video llena lo que sobra arriba; textos más chicos. */
+@media (max-width: 768px) {
+    .pagina {
+        --cinta-h: 44px;
+        --barra-fija-h: calc(64px + env(safe-area-inset-bottom));
+    }
+
+    .heroTexto {
+        --video-limpio: 96px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: flex-start;
+        min-height: calc(100svh - var(--cintillo-h) - var(--cinta-h) - var(--barra-fija-h));
+        padding-bottom: 18px;
+    }
+
+    .heroBotones {
+        align-self: stretch;
+    }
+
+    .heroEtiqueta {
+        font-size: 10.5px;
+        padding: 5px 12px;
+        margin-bottom: 12px;
+    }
+
+    .h1 {
+        font-size: clamp(1.6rem, 7.4vw, 2rem);
+        line-height: 1.08;
+        margin-bottom: 10px;
+    }
+
+    .heroBajada {
+        font-size: 0.92rem;
+        line-height: 1.5;
+        margin-bottom: 16px;
+    }
+
+    .heroBotones {
+        gap: 10px;
+    }
+
+    .heroBotones .btnPrincipal,
+    .heroBotones .btnSecundario {
+        min-height: 48px;
+        font-size: 15px;
+    }
+
+    .cintaLista li {
+        font-size: 13.5px;
+    }
+
+    /* Subtítulos de las secciones, un poco más chicos en el celular. */
+    .titulo {
+        font-size: 1.5rem;
+    }
+
+    .bajadaSeccion {
+        font-size: 0.95rem;
+        line-height: 1.55;
+        margin-bottom: 24px;
+    }
+}
