@@ -1244,7 +1244,7 @@ export default function ArenaYSolClient() {
                 <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#76d845"}}>{clp(PLAN.pie)}</span>
               </div>
               <div style={{"display":"flex","justifyContent":"space-between","alignItems":"center","paddingBottom":"8px","borderBottom":"1px solid rgba(255,255,255,.08)"}}>
-                <span style={{"font":"400 14px 'Roboto',sans-serif","color":"rgba(255,255,255,.55)"}}>Cuota referencial</span>
+                <span style={{"font":"400 14px 'Roboto',sans-serif","color":"rgba(255,255,255,.55)"}}>Cuota desde</span>
                 <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#fff"}}>{clp(PLAN.dividendo)}</span>
               </div>
               <div style={{"display":"flex","justifyContent":"space-between","alignItems":"center","paddingBottom":"8px","borderBottom":"1px solid rgba(255,255,255,.08)"}}>

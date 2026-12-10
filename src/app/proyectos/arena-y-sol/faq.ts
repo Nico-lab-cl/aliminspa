@@ -6,7 +6,7 @@
 export const FAQ_ARENA_Y_SOL = [
     {
         question: '¿La escritura queda a mi nombre?',
-        answer: 'Sí. Cada lote tiene rol propio: la escritura queda a tu nombre y eres dueño de verdad, no de un papel de promesa.',
+        answer: 'Sí. Cada terreno tiene rol propio: la escritura queda a tu nombre y eres dueño de verdad, no de un papel de promesa.',
     },
     {
         question: '¿El terreno tiene agua?',
@@ -14,11 +14,11 @@ export const FAQ_ARENA_Y_SOL = [
     },
     {
         question: '¿Hay luz eléctrica?',
-        answer: 'Sí, el loteo cuenta con red de luz eléctrica y portón automático en el acceso.',
+        answer: 'Sí, el proyecto cuenta con red de luz eléctrica y portón automático en el acceso.',
     },
     {
-        question: '¿Puedo ir a ver el loteo antes de comprar?',
-        answer: 'Claro, y te lo recomendamos. Coordinamos una visita contigo y te mostramos los lotes disponibles en terreno.',
+        question: '¿Puedo ir a ver el terreno antes de comprar?',
+        answer: 'Claro, y te lo recomendamos. Coordinamos una visita contigo y te mostramos los terrenos disponibles en el lugar.',
     },
     {
         question: '¿Cómo es la forma de pago?',
