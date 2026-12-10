@@ -1992,10 +1992,6 @@
         font-size: 12.5px;
     }
 
-    .legal {
-        padding-bottom: 104px;
-    }
-
 
     .cintaLista li {
         font-size: 15px;
@@ -2429,10 +2425,16 @@
     }
 }
 
-@media (min-width: 769px) {
-    /* En el computador la barra flota abajo: espacio para que no tape la nota legal. */
-    .legal {
-        padding-bottom: 104px;
+/* Footer del sitio al final: su verde sigue bajo la barra fija para que esta
+   no tape el © del final. */
+.footerSitio {
+    background: var(--verde-solido, #4ba646);
+    padding-bottom: 96px;
+}
+
+@media (max-width: 768px) {
+    .footerSitio {
+        padding-bottom: calc(72px + env(safe-area-inset-bottom));
     }
 }
 

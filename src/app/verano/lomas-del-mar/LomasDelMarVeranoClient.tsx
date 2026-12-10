@@ -32,6 +32,7 @@ import { SITE } from '@/lib/constants'
 import MetaTrackPageView from '@/components/analytics/MetaTrackPageView'
 import { getUtmParams, newEventId, trackGoogleAdsLead } from '@/lib/track'
 import AliFloatingCharacter from '@/components/layout/AliFloatingCharacter'
+import Footer from '@/components/layout/Footer'
 import ConsentimientoFormulario, { useConsentimiento } from '@/components/consent/ConsentimientoFormulario'
 import { REGIONES } from '@/app/venta-de-terrenos-litoral-central/regiones'
 import { PLANES_VERANO, clp, type PlanVerano } from './planes'
@@ -957,6 +958,12 @@ export default function LomasDelMarVeranoClient() {
                     </p>
                 </div>
             </footer>
+
+            {/* Footer de siempre del sitio (Nicolás, 10-12-2026). El contenedor deja
+                espacio abajo para que la barra fija no tape la última línea. */}
+            <div className={styles.footerSitio}>
+                <Footer />
+            </div>
 
             {/* 23. Barra fija abajo: plan de pago, WhatsApp y correo (Nicolás, 10-12-2026). */}
             <nav className={styles.barraFija} aria-label="Contacto">
