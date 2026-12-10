@@ -44,11 +44,12 @@ const wa = (phone: string, message: string) =>
   `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
 
 // Videos de "Lo que dicen nuestros clientes". Se reproducen al tocarlos, con sonido.
-const VIDEOS_TESTIMONIO = [
+const VIDEOS_TESTIMONIO: { src: string; poster: string; titulo?: string; sub?: string }[] = [
   { src: '/assets/minipie/testimonio-video.mp4', poster: '/assets/minipie/testimonio-video-poster.webp',
     titulo: 'Un cliente de Arena y Sol', sub: 'Su experiencia invirtiendo con Alimin · Toca para reproducir' },
-  { src: '/videos/arena-y-sol/testimonio-soledad.mp4', poster: '/videos/arena-y-sol/testimonio-soledad-poster.webp',
-    titulo: 'Soledad, clienta de Arena y Sol', sub: 'Por qué confió en Alimin · Toca para reproducir' },
+  // La portada de Soledad ya trae su nombre y la pregunta grabados en el cuadro,
+  // así que la tarjeta no repite el título encima (Nicolás, 10-12-2026).
+  { src: '/videos/arena-y-sol/testimonio-soledad.mp4', poster: '/videos/arena-y-sol/testimonio-soledad-poster.webp' },
 ]
 
 /* Globales que inyecta el layout raíz: el Pixel de Meta y el tracker del CRM. */
@@ -1664,6 +1665,7 @@ export default function ArenaYSolClient() {
             <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" style={{"marginLeft":"4px"}}><path d="M8 5v14l11-7z"></path></svg>
           </div>
 
+          {t.titulo && (
           <div style={{"position":"relative","padding":"24px","zIndex":"1"}}>
             <div style={{"display":"inline-flex","alignItems":"center","gap":"6px","background":"rgba(118,216,69,.2)","border":"1px solid rgba(118,216,69,.4)","borderRadius":"100px","padding":"4px 12px","marginBottom":"10px"}}>
               <span style={{"width":"7px","height":"7px","background":"#76d845","borderRadius":"50%","display":"inline-block"}}></span>
@@ -1672,6 +1674,7 @@ export default function ArenaYSolClient() {
             <div style={{"font":"800 19px 'Montserrat',sans-serif","color":"#fff","lineHeight":"1.2","marginBottom":"4px"}}>{t.titulo}</div>
             <div style={{"font":"400 13px 'Roboto',sans-serif","color":"rgba(255,255,255,.7)"}}>{t.sub}</div>
           </div>
+          )}
         </div>
       </div>
       ))}

@@ -53,18 +53,18 @@ const CINTILLO = [RESENA_DESTACADA, ...REVIEWS]
 const CLIENT_PHOTOS = [1, 2, 3, 4, 5, 6]
 
 // En celular los dos videos van en un carrusel horizontal.
-const VIDEOS = [
+const VIDEOS: { src: string; poster: string; titulo?: string; sub?: string }[] = [
     {
         src: '/assets/homepage-v2/video-testimonio-cliente.mp4',
         poster: '/assets/homepage-v2/video-testimonio-cliente-poster.webp',
         titulo: 'Un cliente de Arena y Sol',
         sub: 'Su experiencia invirtiendo con Alimin',
     },
+    // La portada de Soledad ya trae su nombre y la pregunta grabados en el cuadro,
+    // así que la tarjeta no repite el título encima (Nicolás, 10-12-2026).
     {
         src: '/videos/arena-y-sol/testimonio-soledad.mp4',
         poster: '/videos/arena-y-sol/testimonio-soledad-poster.webp',
-        titulo: 'Soledad, clienta de Arena y Sol',
-        sub: 'Por qué confió en Alimin',
     },
 ]
 
@@ -106,10 +106,12 @@ export default function Testimonials() {
                                     <path d="M8 5v14l11-7z" />
                                 </svg>
                             </div>
-                            <div className={styles.videoCaption}>
-                                <div className={styles.videoCaptionTitle}>{v.titulo}</div>
-                                <div className={styles.videoCaptionDesc}>{v.sub}</div>
-                            </div>
+                            {v.titulo && (
+                                <div className={styles.videoCaption}>
+                                    <div className={styles.videoCaptionTitle}>{v.titulo}</div>
+                                    <div className={styles.videoCaptionDesc}>{v.sub}</div>
+                                </div>
+                            )}
                         </div>
                     ))}
                 </div>
