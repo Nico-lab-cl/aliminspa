@@ -6,6 +6,7 @@ import AnimatedSection from '@/components/ui/AnimatedSection'
 import Testimonials from '@/components/sections/Testimonials'
 import { AdvisorsSection } from '@/components/sections/AdvisorsSection'
 import styles from './Gracias.module.css'
+import SugerenciaContado from './SugerenciaContado'
 
 export const metadata: Metadata = {
     title: '¡Gracias por contactarnos!',
@@ -53,6 +54,8 @@ export default function GraciasPage() {
                     </AnimatedSection>
                 </div>
             </section>
+
+            <SugerenciaContado />
 
             {/* Testimonials Section - Proof and Trust */}
             <section className={styles.infoSection}>

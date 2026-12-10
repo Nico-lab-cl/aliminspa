@@ -8,6 +8,7 @@ import {
     isSlotBookable,
     getBookableSlots,
     getSlotsForDay,
+    esDiaSinVisitas,
     weekdayOf,
     minLeadLabel,
 } from '@/lib/booking-rules'
@@ -73,7 +74,9 @@ export async function agendarVisita(
         const quedanHorarios = getBookableSlots(calendarDate).length > 0
 
         let error: string
-        if (!enHorarioDeAtencion) {
+        if (esDiaSinVisitas(calendarDate)) {
+            error = 'Ese día no hay visitas al terreno. Elige otro día en el calendario.'
+        } else if (!enHorarioDeAtencion) {
             error = 'Ese horario está fuera del horario de atención. Elige otro bloque en el calendario.'
         } else if (quedanHorarios) {
             error = `Ese horario ya no está disponible. Las visitas se agendan con al menos ${minLeadLabel()} de anticipación.`

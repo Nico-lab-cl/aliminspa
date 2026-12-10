@@ -25,6 +25,18 @@ export const AVAILABILITY: Record<number, { start: number; end: number }> = {
     6: { start: 9, end: 19 },  // Sábado
 }
 
+/**
+ * Días sin visitas al terreno, todos los años (MM-DD). Se aplican en el
+ * calendario del sitio, en /api/availability (landings y Ali) y al validar
+ * una reserva en el servidor. Pedido de Nico, 09-12-2026.
+ */
+export const DIAS_SIN_VISITAS = ['12-24', '12-25', '12-31', '01-01']
+
+export function esDiaSinVisitas(d: CalendarDate): boolean {
+    const mmdd = `${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`
+    return DIAS_SIN_VISITAS.includes(mmdd)
+}
+
 /** Fecha de calendario sin hora ni zona horaria. month va de 1 a 12. */
 export interface CalendarDate {
     year: number
@@ -77,6 +89,7 @@ export function earliestBookableInstant(now: Date = new Date()): Date {
 
 /** Horarios de un día que respetan tanto la disponibilidad como la brecha. */
 export function getBookableSlots(d: CalendarDate, now: Date = new Date()): string[] {
+    if (esDiaSinVisitas(d)) return []
     const min = earliestBookableInstant(now).getTime()
     return getSlotsForDay(weekdayOf(d)).filter(slot => {
         const hour = Number(slot.split(':')[0])
