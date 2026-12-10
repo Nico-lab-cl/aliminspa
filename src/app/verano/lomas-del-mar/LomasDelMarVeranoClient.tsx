@@ -54,7 +54,7 @@ const UTM_VERANO = {
    lleva el terreno y el pie que se guardan en el lead (nota 7). */
 const OPCIONES_PLAN = [
     { id: 'minipie-200', titulo: 'Minipie 200 m²', detalle: 'pie $1.500.000 · 71 cuotas', valor: '$550.000', terreno: '200 m²', pie: '$1.500.000' },
-    { id: 'minipie-390', titulo: 'Minipie 390 m²', detalle: 'pie $2.500.000 · 82 cuotas', valor: '$550.000', terreno: '390 m²', pie: '$2.500.000' },
+    { id: 'minipie-390', titulo: 'Minipie 390 m²', detalle: 'pie $3.500.000 · 81 cuotas', valor: '$550.000', terreno: '390 m²', pie: '$3.500.000' },
     {
         id: 'normal',
         titulo: 'Pie normal',
@@ -170,7 +170,7 @@ function PieDesde() {
     return (
         <>
             <span className={styles.pie200}>$1.500.000</span>
-            <span className={styles.pie390}>$2.500.000</span>
+            <span className={styles.pie390}>$3.500.000</span>
         </>
     )
 }

@@ -38,7 +38,8 @@ export const PROYECTOS_RESERVA: Record<string, ProyectoReserva> = {
         prefijo: 'P',
         // 29-11-2026 (Patricio, confirmado por Nicolás): $500.000, igual que Lomas del Mar.
         monto: 500_000,
-        resumen: 'Terrenos de 200 m² en El Tabo · $39.000.000 al contado, o pie de $20.000.000 + 44 cuotas de $500.000',
+        // Oferta de verano (Patricio, 03-12 y 09-12-2026).
+        resumen: 'Terrenos de 200 m² en El Tabo · $38.400.000 al contado, o pie de $18.000.000 + 55 cuotas desde $500.000',
         lotes: (planoArena as { lotes: LotePlano[] }).lotes,
     },
 }

@@ -55,11 +55,14 @@ export const PLANES_VERANO: PlanVerano[] = [
         id: 'minipie-390',
         etiqueta: 'Minipie 390 m²',
         m2: 390,
-        pie: 2_500_000,
-        saldoFinanciar: 38_500_000,
+        // 09-12-2026 (Patricio): el pie del Minipie 390 sube de $2.500.000 a
+        // $3.500.000. El total a crédito no cambia: queda en 81 cuotas, la
+        // última de $590.000.
+        pie: 3_500_000,
+        saldoFinanciar: 37_500_000,
         cuotaInicial: 550_000,
-        cuotas: 82,
-        cuotaFinal: 853_000,
+        cuotas: 81,
+        cuotaFinal: 590_000,
         totalCredito: 54_890_000,
         contado: 41_000_000,
         tramos: [
@@ -69,7 +72,7 @@ export const PLANES_VERANO: PlanVerano[] = [
             { anio: 4, desde: 37, hasta: 48, cuota: 637_000 },
             { anio: 5, desde: 49, hasta: 60, cuota: 669_000 },
             { anio: 6, desde: 61, hasta: 72, cuota: 702_000 },
-            { anio: 7, desde: 73, hasta: 81, cuota: 737_000 },
+            { anio: 7, desde: 73, hasta: 80, cuota: 737_000 },
         ],
     },
     {

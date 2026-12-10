@@ -29,16 +29,31 @@ const REGLAS: Regla[] = [
         patron: /(ya )?(tiene|tienen|con) (su |sus )?rol(es)? propios?( (inscritos?|asignados?))?|rol propio (inscrito|asignado)|✅\s*rol propio/gi,
         motivo: 'El rol propio se dice siempre en futuro: "se van a entregar con rol propio".',
     },
+    {
+        // Oferta de verano: el Minipie es "hasta agotar los cupos" (Nicolás,
+        // 10-12-2026: cupos limitados sí), sin fecha de término, y la cuota
+        // sube una vez al año. Los PDFs de Patricio traen estas frases.
+        patron: /por tiempo limitado|[uú]ltimos d[ií]as de la promo|cuotas? fijas?/gi,
+        motivo: 'El Minipie no tiene fecha de término (está disponible hasta agotar los cupos) y la cuota no es fija: se ajusta una vez al año según la tabla del contrato.',
+    },
+    {
+        patron: /(cuotas?|pies?|plazos?) m[aá]s (bajos?|bajas?|largos?) (del mercado|de la zona|del litoral)|el pie m[aá]s bajo|el plazo m[aá]s largo/gi,
+        motivo: 'Sin superlativos frente a otras inmobiliarias: di lo concreto (pie desde $1.500.000, cuotas desde $550.000, sin banco ni aval).',
+    },
 ]
 
 /**
- * Pie con crédito directo → total con crédito (ficha de conocimiento.ts; si
- * cambia un precio, cambiarlo también aquí).
+ * Pie con crédito directo → total con crédito y contado, oferta de verano
+ * (ficha de conocimiento.ts y src/app/verano/lomas-del-mar/planes.ts; si
+ * cambia un precio, cambiarlo también aquí). El total es único por plan; el
+ * contado lo comparten el Minipie y el pie normal del mismo tamaño.
  */
 const TOTALES_CON_CREDITO: [pie: string, total: string, contado: string][] = [
-    ['$5.500.000', '$37.990.000', '$35.000.000'], // Lomas del Mar 200 m²
-    ['$7.500.000', '$45.990.000', '$43.000.000'], // Lomas del Mar 390 m²
-    ['$20.000.000', '$42.000.000', '$39.000.000'], // Arena y Sol
+    ['$1.500.000', '$45.890.000', '$33.000.000'], // Lomas del Mar Minipie 200 m²
+    ['$3.500.000', '$54.890.000', '$41.000.000'], // Lomas del Mar Minipie 390 m² (pie desde el 09-12-2026)
+    ['$5.500.000', '$38.890.000', '$33.000.000'], // Lomas del Mar pie normal 200 m²
+    ['$7.500.000', '$48.890.000', '$41.000.000'], // Lomas del Mar pie normal 390 m²
+    ['$18.000.000', '$47.890.000', '$38.400.000'], // Arena y Sol
 ]
 
 /** Lo que va antes de la frase la deja bien: una negación o el futuro. */
@@ -134,11 +149,20 @@ export function modismos(texto: string): string[] {
 export function precioIncompleto(texto: string, yaDijoLoQueViene: boolean, canal: string): string[] {
     const problemas: string[] = []
     let dioPrecio = false
-    for (const [pie, total, contado] of TOTALES_CON_CREDITO) {
-        if (!texto.includes(contado) && !texto.includes(total)) continue
+    for (const [pie, total] of TOTALES_CON_CREDITO) {
+        if (!texto.includes(total)) continue
         dioPrecio = true
         if (!texto.includes(pie)) {
-            problemas.push(`Diste ${texto.includes(contado) ? contado : total} sin el pie (${pie}) ni las cuotas: el precio con crédito va siempre con pie, cuotas y total, aunque ya se lo hayas dicho antes.`)
+            problemas.push(`Diste ${total} sin el pie (${pie}) ni las cuotas: el precio con crédito va siempre con pie, cuotas y total, aunque ya se lo hayas dicho antes.`)
+        }
+    }
+    // El contado de un tamaño vale para el Minipie y el pie normal: basta uno de sus pies.
+    for (const contado of new Set(TOTALES_CON_CREDITO.map(([, , c]) => c))) {
+        if (!texto.includes(contado)) continue
+        dioPrecio = true
+        const pies = TOTALES_CON_CREDITO.filter(([, , c]) => c === contado).map(([p]) => p)
+        if (!pies.some(p => texto.includes(p))) {
+            problemas.push(`Diste ${contado} sin el pie (${pies.join(' o ')}) ni las cuotas: el precio con crédito va siempre con pie, cuotas y total, aunque ya se lo hayas dicho antes.`)
         }
     }
     if (dioPrecio && !yaDijoLoQueViene && !LO_QUE_VIENE.test(texto)) {

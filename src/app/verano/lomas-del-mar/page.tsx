@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 }
 
 /* Nota 3: si el anuncio es de 390 m², su enlace trae ?terreno=390 (o 390 en
-   utm_content) y el H1 dice "pie desde $2.500.000".
+   utm_content) y el H1 dice "pie desde $3.500.000".
 
    La página es estática a propósito: Cloudflare guarda el HTML 5 minutos y su
    clave ignora la query string (fbclid, utm). Si el servidor leyera
