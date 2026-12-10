@@ -38,9 +38,12 @@ const REGLAS: Regla[] = [
         motivo: 'El Minipie no tiene una fecha de término anunciada (sí es por tiempo limitado y con cupos limitados, pero sin fecha ni cuenta regresiva) y la cuota no es fija: se ajusta una vez al año según la tabla del contrato.',
     },
     {
-        // Alimin sí revisa la situación de deudas (Nicolás, 10-12-2026: "saquemos eso del dicom").
-        patron: /(sin|no (te |nos )?importa|aunque est[eé]s?|sirve con|sirve aunque|da igual|aun(que)? (si )?est[aá]s?)[^.\n]{0,25}dicom|dicom[^.\n]{0,20}no (es|ser[aá]) (problema|impedimento)/gi,
-        motivo: 'No se promete nada sobre DICOM: el crédito es directo con Alimin, sin banco ni aval, y la situación de cada persona la revisa un asesor.',
+        // El DICOM se pide solo en el Minipie (Patricio, 10-12-2026, aprobado
+        // por Nicolás): decir "en el pie normal no pedimos DICOM" o "para el
+        // Minipie revisamos tu estado en DICOM" sí se puede. Lo que no se
+        // puede es prometer que da lo mismo estar en DICOM.
+        patron: /(sin importar|no (te |nos )?importa|da igual|no influye)[^.\n]{0,15}dicom|(sirve|funciona|puedes? comprar|igual (te )?(sirve|damos))[^.\n]{0,20}(aunque|aun(que)? est[eé]s?)[^.\n]{0,20}dicom|aunque est[eé]s? en dicom[^.\n]{0,30}(sirve|igual|no hay problema|se puede)|dicom[^.\n]{0,20}no (es|ser[aá]) (problema|impedimento)/gi,
+        motivo: 'No se promete nada sobre DICOM: el DICOM se pide solo en el Minipie, en el plan de pie normal no se pide, y si la persona está en DICOM y quiere el Minipie, su situación la revisa un asesor.',
     },
     {
         patron: /(cuotas?|pies?|plazos?) m[aá]s (bajos?|bajas?|largos?) (del mercado|de la zona|del litoral)|el pie m[aá]s bajo|el plazo m[aá]s largo/gi,
