@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import Link from 'next/link'
 import s from './Navidad.module.css'
 
 /* Decoración navideña. Todo es visual (aria-hidden) y no toca contenido ni SEO.
@@ -54,13 +55,26 @@ export function GuirnaldaLuces() {
     )
 }
 
-/** Cintillo sobre el menú. data-nosnippet: los buscadores no lo usan en el resumen. */
+/** Cintillo sobre el menú: Promoción Navidad Minipie, lleva a la landing
+    (Nicolás, 10-12-2026). data-nosnippet: los buscadores no lo usan en el resumen. */
 export function CintilloNavidad() {
     if (!NAVIDAD_ACTIVA) return null
     return (
-        <div className={s.cintillo} aria-hidden="true" data-nosnippet="" data-navidad-cintillo="">
-            <span>✦</span> Esta Navidad, regálate un lugar junto al mar <span>✦</span>
-        </div>
+        <Link
+            href="/verano/lomas-del-mar"
+            className={`${s.cintillo} crm-track-click`}
+            data-nosnippet=""
+            data-navidad-cintillo=""
+            data-crm-name="Promoción Minipie - Cintillo Navidad"
+            data-crm-category="Promoción"
+        >
+            <span className={s.cintilloLargo} aria-hidden="true">✦</span>
+            <b className={s.cintilloLargo}>Promoción Navidad Minipie: tu terreno en Lomas del Mar con pie desde $1.500.000</b>
+            <b className={s.cintilloCorto}>Promo Navidad Minipie · pie desde $1.500.000</b>
+            <em className={s.cintilloCta}>
+                <i className={s.cintilloLargo}>Ver promoción </i>→
+            </em>
+        </Link>
     )
 }
 

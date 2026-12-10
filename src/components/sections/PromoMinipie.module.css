@@ -1,0 +1,244 @@
+.seccion {
+    padding: 56px 20px;
+    background: linear-gradient(180deg, #f3f5f4 0%, #fff 100%);
+}
+
+.enProyectos {
+    padding: 0 0 40px;
+    background: none;
+}
+
+.tarjeta {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    max-width: 1180px;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 26px;
+    background: #fff;
+    border: 2px solid rgba(118, 216, 69, 0.55);
+    box-shadow: 0 22px 50px rgba(28, 40, 49, 0.14);
+    color: #1c2831;
+    text-decoration: none;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+@media (hover: hover) {
+    .tarjeta:hover {
+        transform: translateY(-4px);
+        border-color: #4ba646;
+        box-shadow: 0 28px 60px rgba(28, 40, 49, 0.2);
+    }
+
+    .tarjeta:hover .foto img {
+        transform: scale(1.04);
+    }
+
+    .tarjeta:hover .boton svg {
+        transform: translateX(4px);
+    }
+}
+
+.tarjeta:focus-visible {
+    outline: 3px solid #76d845;
+    outline-offset: 4px;
+}
+
+/* Foto */
+.foto {
+    position: relative;
+    min-height: 360px;
+    background: #0e1a24;
+}
+
+.foto img {
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
+
+.fotoVelo {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(14, 26, 36, 0.55) 100%);
+}
+
+.fotoLugar {
+    position: absolute;
+    left: 18px;
+    bottom: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 100px;
+    background: rgba(255, 255, 255, 0.94);
+    color: #2d7a3a;
+    font: 700 13px 'Montserrat', sans-serif;
+}
+
+/* Texto */
+.contenido {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 36px 40px 32px;
+}
+
+.etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 100px;
+    background: linear-gradient(90deg, #a3161c, #cf2a2e);
+    color: #fff;
+    font: 800 12px 'Montserrat', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    box-shadow: 0 6px 16px rgba(207, 42, 46, 0.3);
+}
+
+.etiqueta svg {
+    color: #ffd766;
+}
+
+.titulo {
+    margin: 16px 0 10px;
+    font: 900 clamp(1.6rem, 2.6vw, 2.3rem) / 1.12 'Montserrat', sans-serif;
+    letter-spacing: -0.02em;
+}
+
+.titulo em {
+    font-style: normal;
+    color: #4ba646;
+    white-space: nowrap;
+}
+
+.bajada {
+    margin: 0 0 20px;
+    font: 400 15.5px/1.6 'Roboto', sans-serif;
+    color: #4b5563;
+}
+
+.planes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    margin: 0 0 22px;
+    padding: 0;
+    list-style: none;
+}
+
+.planes li {
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #f5f9f0;
+    border: 1px solid rgba(118, 216, 69, 0.45);
+}
+
+.planM2 {
+    font: 700 11.5px 'Montserrat', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #4ba646;
+}
+
+.planPie {
+    font: 500 14px 'Montserrat', sans-serif;
+}
+
+.planPie strong {
+    font-weight: 800;
+    font-size: 17px;
+}
+
+.planCuotas {
+    font: 400 12.5px/1.35 'Roboto', sans-serif;
+    color: #5b6670;
+}
+
+.boton {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 0 26px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #76d845, #4ba646);
+    color: #fff;
+    font: 700 16px 'Montserrat', sans-serif;
+    box-shadow: 0 10px 26px rgba(75, 166, 70, 0.38);
+}
+
+.boton svg {
+    transition: transform 0.2s ease;
+}
+
+.nota {
+    margin-top: 10px;
+    font: 500 12.5px 'Roboto', sans-serif;
+    color: #6b7280;
+}
+
+@media (max-width: 860px) {
+    .seccion {
+        padding: 36px 16px;
+    }
+
+    .enProyectos {
+        padding: 0 0 28px;
+    }
+
+    .tarjeta {
+        grid-template-columns: 1fr;
+        border-radius: 22px;
+    }
+
+    .foto {
+        min-height: 0;
+        aspect-ratio: 16 / 9;
+    }
+
+    .contenido {
+        padding: 22px 18px 22px;
+    }
+
+    .titulo {
+        margin-top: 12px;
+        font-size: 1.5rem;
+    }
+
+    .bajada {
+        font-size: 14.5px;
+        margin-bottom: 16px;
+    }
+
+    .planes {
+        gap: 8px;
+        margin-bottom: 18px;
+    }
+
+    .planes li {
+        padding: 10px 11px;
+    }
+
+    .planPie strong {
+        font-size: 15.5px;
+    }
+
+    .boton {
+        width: 100%;
+        justify-content: center;
+        min-height: 50px;
+        font-size: 15.5px;
+    }
+
+    .nota {
+        align-self: center;
+    }
+}

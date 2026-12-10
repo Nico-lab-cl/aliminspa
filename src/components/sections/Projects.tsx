@@ -111,7 +111,7 @@ export default function Projects() {
                         <span className={styles.ruleRight} />
                     </div>
                     <h2 className={styles.title}>Terrenos Disponibles</h2>
-                    <p className={styles.subtitle}>Nuestros dos proyectos activos con lotes disponibles hoy en El Tabo.</p>
+                    <p className={styles.subtitle}>Nuestros dos proyectos activos con terrenos disponibles hoy en El Tabo.</p>
                 </div>
 
                 <div className={styles.videoGrid}>
@@ -125,7 +125,7 @@ export default function Projects() {
                         <MonoNavidad />
                         <div className={styles.videoCaption}>
                             <div className={styles.videoTitle}>Lomas del Mar</div>
-                            <div className={styles.videoDesc}>Terrenos de 200 m² – 390 m² · A 8 min de la playa</div>
+                            <div className={styles.videoDesc}>Terrenos de 200 m² – 390 m² · A 10 min en auto de la playa</div>
                         </div>
                     </div>
                     <div className={styles.videoCard}>
@@ -138,7 +138,7 @@ export default function Projects() {
                         <MonoNavidad />
                         <div className={styles.videoCaption}>
                             <div className={styles.videoTitle}>Arena y Sol</div>
-                            <div className={styles.videoDesc}>Terrenos de 200 m² · A 8 min de la playa</div>
+                            <div className={styles.videoDesc}>Terrenos de 200 m² · A 8 min en auto de la playa</div>
                         </div>
                     </div>
                 </div>

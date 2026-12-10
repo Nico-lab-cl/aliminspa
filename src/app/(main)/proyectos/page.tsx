@@ -7,6 +7,7 @@ import AnimatedSection from '@/components/ui/AnimatedSection'
 import { BreadcrumbSchema } from '@/components/seo/JsonLd'
 import MetaTrackPageView from '@/components/analytics/MetaTrackPageView'
 import styles from './page.module.css'
+import PromoMinipie from '@/components/sections/PromoMinipie'
 import { BTN_NAVIDAD, MonoNavidad } from '@/components/navidad/Navidad'
 
 export const metadata: Metadata = {
@@ -83,6 +84,9 @@ export default function ProyectosPage() {
                             </div>
                         </div>
                     </AnimatedSection>
+
+                    {/* La promoción Minipie va primero y destaca sobre los tres proyectos (Nicolás, 10-12-2026). */}
+                    <PromoMinipie origen="Proyectos" />
 
                     {/* PC: 3 columnas. Celular y tablet: carrusel manual que se desliza con
                         el dedo, dejando ver parte de la siguiente tarjeta. */}

@@ -1,5 +1,6 @@
 import Hero from '@/components/sections/Hero'
 import Cintillo from '@/components/sections/Cintillo'
+import PromoMinipie from '@/components/sections/PromoMinipie'
 import Benefits from '@/components/sections/Benefits'
 import Projects from '@/components/sections/Projects'
 import StrategicLocation from '@/components/sections/StrategicLocation'
@@ -24,6 +25,8 @@ export default function HomePage() {
             <FAQSchema />
             <Hero />
             <Cintillo />
+            {/* Promoción Navidad Minipie, bajo el cintillo (Nicolás, 10-12-2026). */}
+            <PromoMinipie origen="Inicio" />
             <Benefits />
             <Projects />
             <SeccionCalculadora origen="Inicio" valoresIniciales={PLAN_LOMAS_200} />
