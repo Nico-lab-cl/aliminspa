@@ -15,7 +15,7 @@ export interface Faq {
 export const FAQS: Faq[] = [
     {
         q: '¿Cuánto cuesta un terreno barato en la playa del Litoral Central?',
-        a: 'El terreno más barato de Alimin en el Litoral Central cuesta $35.000.000 al contado: 200 m² urbanizados en Lomas del Mar, El Tabo, a 10 minutos de la playa. Financiado queda en $37.990.000 con un pie de $5.500.000 y 60 cuotas de $550.000. El de mejor precio por m² es el lote de 390 m² a $110.256 el m².',
+        a: 'El terreno más barato de Alimin en el Litoral Central cuesta $33.000.000 al contado: 200 m² urbanizados en Lomas del Mar, El Tabo, a 10 minutos de la playa. Financiado queda en $38.890.000 con un pie de $5.500.000 y 56 cuotas desde $550.000. El de mejor precio por m² es el terreno de 390 m² a $105.128 el m².',
     },
     {
         q: '¿Dónde encuentro los terrenos más baratos en la playa en Chile?',
@@ -39,7 +39,7 @@ export const FAQS: Faq[] = [
     },
     {
         q: '¿A cuánto está el metro cuadrado de terreno en el Litoral Central?',
-        a: 'En nuestros proyectos de El Tabo el metro cuadrado va desde $110.256 en el lote de 390 m² y desde $175.000 en los lotes de 200 m², calculado sobre el valor al contado. El lote más grande siempre rinde mejor por metro cuadrado.',
+        a: 'En nuestros proyectos de El Tabo el metro cuadrado va desde $105.128 en el terreno de 390 m² y desde $165.000 en los terrenos de 200 m², calculado sobre el valor al contado. El terreno más grande siempre rinde mejor por metro cuadrado.',
     },
     {
         q: '¿Qué tan lejos de la playa quedan estos terrenos baratos?',

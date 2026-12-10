@@ -73,7 +73,7 @@ export default function TerrenosBaratosLanding({ variante }: { variante?: Varian
                         </h1>
 
                         <p className={`${styles.heroSubtitle} ${styles.mOcultar}`}>
-                            Lotes urbanizados en El Tabo{' '}
+                            Terrenos urbanizados en El Tabo{' '}
                             <strong className={styles.heroSubtitleStrong}>desde {PRECIO_DESDE}</strong>, a 8 y 10 minutos
                             de la playa. Con rol propio, agua y luz incluidas, y financiamiento directo{' '}
                             <strong className={styles.heroSubtitleStrong}>sin banco</strong>.
@@ -227,7 +227,7 @@ export default function TerrenosBaratosLanding({ variante }: { variante?: Varian
                                             <span className={styles.terrenoDetalleValor}>{t.pie}</span>
                                         </div>
                                         <div className={styles.terrenoDetalleFila}>
-                                            <span>Cuota mensual</span>
+                                            <span>Cuota mensual desde</span>
                                             <span className={styles.terrenoDetalleValor}>{t.cuota}</span>
                                         </div>
                                         <div className={styles.terrenoDetalleFila}>

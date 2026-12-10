@@ -32,7 +32,7 @@ const UTM_CHAT = {
 // de un conteo que dejamos de mantener: es el único número que sigue a la
 // vista, en la barra de progreso.
 const VENDIDOS_PCT = 60
-const PLAZO_CUOTAS = 44
+const PLAZO_CUOTAS = 55
 
 const WA_MARCELA = '56956654833'
 const WA_ORLANDO = '56973077128'
@@ -62,7 +62,7 @@ const WA_PATH =
 const MARQUEE_ITEMS = [
     { lima: true, text: '⚠ Últimos terrenos disponibles en Arena y Sol' },
     { lima: false, text: '200 m² · Rol propio · A 8 min de la playa' },
-    { lima: false, text: 'Sin bancos, sin intereses y sin importar tu DICOM' },
+    { lima: false, text: 'Sin bancos, sin aval y sin importar tu DICOM' },
 ]
 
 const TRUST_ITEMS = [
@@ -167,8 +167,8 @@ const CANALES = ['Instagram', 'Facebook', 'TikTok', 'Recomendación', 'Google', 
 
 const PRICE_ROWS = [
     { label: 'Superficie', value: '200 m²', lima: false },
-    { label: 'Pie', value: '$20.000.000', lima: false },
-    { label: 'Cuota referencial', value: '$500.000', lima: true },
+    { label: 'Pie', value: '$18.000.000', lima: false },
+    { label: 'Cuota desde', value: '$500.000', lima: true },
     { label: 'Plazo', value: `${PLAZO_CUOTAS} cuotas`, lima: false },
 ]
 
@@ -1096,7 +1096,7 @@ html{scroll-behavior:smooth}
                     >
                         Terrenos de 200 m² con urbanización avanzada, a 8 minutos de la playa.
                         <br />
-                        Sin bancos, sin intereses, sin importar tu DICOM y con financiamiento directo.
+                        Sin bancos, sin aval, sin importar tu DICOM y con financiamiento directo.
                     </p>
 
                     <div
@@ -1683,7 +1683,7 @@ html{scroll-behavior:smooth}
                         <SectionHeader
                             kicker="Inversión"
                             title="Precio claro, sin letra chica"
-                            subtitle="Pie, cuotas y valor total. Todo en pesos y fijo desde el primer día."
+                            subtitle="Pie, cuotas y valor total. Todo en pesos, sin UF."
                         />
                     </div>
                     <div
@@ -1752,7 +1752,7 @@ html{scroll-behavior:smooth}
                                 >
                                     <span style={{ font: "700 15px 'Montserrat',sans-serif" }}>Valor total</span>
                                     <span style={{ font: "900 26px 'Montserrat',sans-serif", letterSpacing: '-.02em' }}>
-                                        $42.000.000
+                                        $47.890.000
                                     </span>
                                 </div>
                             </div>
@@ -1787,7 +1787,7 @@ html{scroll-behavior:smooth}
                                         marginBottom: '8px',
                                     }}
                                 >
-                                    $39.000.000
+                                    $38.400.000
                                 </div>
                                 <div
                                     style={{
@@ -1800,7 +1800,7 @@ html{scroll-behavior:smooth}
                                         color: '#b8f07a',
                                     }}
                                 >
-                                    Ahorras $3.000.000
+                                    Ahorras $9.490.000
                                 </div>
                                 <p
                                     style={{
@@ -1809,7 +1809,7 @@ html{scroll-behavior:smooth}
                                         margin: '18px 0 0',
                                     }}
                                 >
-                                    Precios en pesos, fijos. Sin UF, sin sorpresas.
+                                    Precios en pesos. Sin UF, sin sorpresas.
                                 </p>
                             </div>
                             <CtaButton href="#registro" fullWidth>

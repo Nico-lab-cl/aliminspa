@@ -20,7 +20,7 @@ export const FAQS: Faq[] = [
     },
     {
         q: '¿Cuánto cuesta un terreno en el Litoral Central y cómo es el pie?',
-        a: 'En Lomas del Mar (El Tabo) el pie parte en $5.500.000 para 200 m² y en Arena y Sol en $20.000.000 para 200 m², con cuotas mensuales referenciales de $500.000 a $550.000. Cotiza en línea para recibir la lista de precios actualizada.',
+        a: 'En Lomas del Mar (El Tabo) el terreno de 200 m² cuesta $33.000.000 al contado o $5.500.000 de pie y 56 cuotas desde $550.000; en Arena y Sol, el de 200 m² cuesta $38.400.000 al contado o $18.000.000 de pie y 55 cuotas desde $500.000. Cotiza en línea para recibir la lista de precios actualizada.',
     },
     {
         q: '¿Es seguro comprar un terreno en el Litoral Central?',

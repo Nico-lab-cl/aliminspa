@@ -1091,7 +1091,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
               <span style={{"font":"600 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.45)"}}>Pie</span>
               <span style={{"font":"800 16px 'Montserrat',sans-serif","color":"#76d845"}}>$5.500.000</span>
             </div>
-            <div style={{"font":"500 10px 'Roboto',sans-serif","color":"rgba(118,216,69,.7)"}}>60 cuotas de $550.000</div>
+            <div style={{"font":"500 10px 'Roboto',sans-serif","color":"rgba(118,216,69,.7)"}}>56 cuotas desde $550.000</div>
           </div>
 
 
@@ -1101,7 +1101,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
               <span style={{"font":"600 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.45)"}}>Pie</span>
               <span style={{"font":"800 16px 'Montserrat',sans-serif","color":"#76d845"}}>$7.500.000</span>
             </div>
-            <div style={{"font":"500 10px 'Roboto',sans-serif","color":"rgba(118,216,69,.7)"}}>70 cuotas de $550.000</div>
+            <div style={{"font":"500 10px 'Roboto',sans-serif","color":"rgba(118,216,69,.7)"}}>68 cuotas desde $550.000</div>
           </div>
 
         </div>
@@ -1185,11 +1185,11 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
         <div>
           <div style={{"font":"800 22px 'Montserrat',sans-serif","color":"#fff","lineHeight":"1","marginBottom":"3px"}}>Pie desde</div>
           <div style={{"font":"700 11px 'Montserrat',sans-serif","color":"#76d845","textTransform":"uppercase","letterSpacing":".06em","marginBottom":"4px"}}>$5.500.000 CLP</div>
-          <div style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.6)","lineHeight":"1.5"}}>El resto en cuotas<br />mensuales fijas</div>
+          <div style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.6)","lineHeight":"1.5"}}>El resto en cuotas<br />mensuales en pesos</div>
         </div>
       </div>
       <div className="lm-ben-reverso" aria-hidden={beneficioAbierto !== 0}>
-        <p className="lm-ben-texto">Con el pie aseguras tu terreno y el resto lo pagas en cuotas mensuales fijas, directo con Alimin. Sabes desde el primer día cuánto vas a pagar.</p>
+        <p className="lm-ben-texto">Con el pie aseguras tu terreno y el resto lo pagas en cuotas mensuales desde $550.000, directo con Alimin. La tabla de cuotas queda escrita en tu contrato desde el primer día.</p>
         <span className="lm-ben-volver">← Volver</span>
       </div>
       </div>
@@ -1206,7 +1206,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
         <div>
           <div style={{"font":"800 24px 'Montserrat',sans-serif","color":"#fff","lineHeight":"1","marginBottom":"3px"}}>Pesos</div>
           <div style={{"font":"700 11px 'Montserrat',sans-serif","color":"#76d845","textTransform":"uppercase","letterSpacing":".06em","marginBottom":"4px"}}>No en UF</div>
-          <div style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.6)","lineHeight":"1.5"}}>Precios fijos,<br />sin sorpresas</div>
+          <div style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.6)","lineHeight":"1.5"}}>Todo en pesos,<br />sin UF</div>
         </div>
       </div>
       <div className="lm-ben-reverso" aria-hidden={beneficioAbierto !== 1}>
@@ -1343,23 +1343,23 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
             <div style={{"display":"flex","flexDirection":"column","gap":"9px"}}>
               <div style={{"display":"flex","justifyContent":"space-between","alignItems":"center","paddingBottom":"8px","borderBottom":"1px solid rgba(255,255,255,.08)"}}>
                 <span style={{"font":"400 14px 'Roboto',sans-serif","color":"rgba(255,255,255,.55)"}}>Valor total</span>
-                <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#fff"}}>$37.990.000</span>
+                <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#fff"}}>$38.890.000</span>
               </div>
               <div style={{"display":"flex","justifyContent":"space-between","alignItems":"center","paddingBottom":"8px","borderBottom":"1px solid rgba(255,255,255,.08)"}}>
                 <span style={{"font":"400 14px 'Roboto',sans-serif","color":"rgba(255,255,255,.55)"}}>Pie</span>
                 <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#76d845"}}>$5.500.000</span>
               </div>
               <div style={{"display":"flex","justifyContent":"space-between","alignItems":"center","paddingBottom":"8px","borderBottom":"1px solid rgba(255,255,255,.08)"}}>
-                <span style={{"font":"400 14px 'Roboto',sans-serif","color":"rgba(255,255,255,.55)"}}>Cuota mensual</span>
+                <span style={{"font":"400 14px 'Roboto',sans-serif","color":"rgba(255,255,255,.55)"}}>Cuota mensual desde</span>
                 <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#fff"}}>$550.000</span>
               </div>
               <div style={{"display":"flex","justifyContent":"space-between","alignItems":"center","paddingBottom":"8px","borderBottom":"1px solid rgba(255,255,255,.08)"}}>
                 <span style={{"font":"400 14px 'Roboto',sans-serif","color":"rgba(255,255,255,.55)"}}>Plazo</span>
-                <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#fff"}}>60 cuotas</span>
+                <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#fff"}}>56 cuotas</span>
               </div>
               <div style={{"display":"flex","justifyContent":"space-between","alignItems":"center"}}>
                 <span style={{"font":"400 14px 'Roboto',sans-serif","color":"rgba(255,255,255,.55)"}}>Al contado</span>
-                <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#76d845"}}>$35.000.000</span>
+                <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#76d845"}}>$33.000.000</span>
               </div>
             </div>
           </div>
@@ -1442,23 +1442,23 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
             <div style={{"display":"flex","flexDirection":"column","gap":"9px"}}>
               <div style={{"display":"flex","justifyContent":"space-between","alignItems":"center","paddingBottom":"8px","borderBottom":"1px solid rgba(255,255,255,.08)"}}>
                 <span style={{"font":"400 14px 'Roboto',sans-serif","color":"rgba(255,255,255,.55)"}}>Valor total</span>
-                <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#fff"}}>$45.990.000</span>
+                <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#fff"}}>$48.890.000</span>
               </div>
               <div style={{"display":"flex","justifyContent":"space-between","alignItems":"center","paddingBottom":"8px","borderBottom":"1px solid rgba(255,255,255,.08)"}}>
                 <span style={{"font":"400 14px 'Roboto',sans-serif","color":"rgba(255,255,255,.55)"}}>Pie</span>
                 <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#76d845"}}>$7.500.000</span>
               </div>
               <div style={{"display":"flex","justifyContent":"space-between","alignItems":"center","paddingBottom":"8px","borderBottom":"1px solid rgba(255,255,255,.08)"}}>
-                <span style={{"font":"400 14px 'Roboto',sans-serif","color":"rgba(255,255,255,.55)"}}>Cuota mensual</span>
+                <span style={{"font":"400 14px 'Roboto',sans-serif","color":"rgba(255,255,255,.55)"}}>Cuota mensual desde</span>
                 <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#fff"}}>$550.000</span>
               </div>
               <div style={{"display":"flex","justifyContent":"space-between","alignItems":"center","paddingBottom":"8px","borderBottom":"1px solid rgba(255,255,255,.08)"}}>
                 <span style={{"font":"400 14px 'Roboto',sans-serif","color":"rgba(255,255,255,.55)"}}>Plazo</span>
-                <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#fff"}}>70 cuotas</span>
+                <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#fff"}}>68 cuotas</span>
               </div>
               <div style={{"display":"flex","justifyContent":"space-between","alignItems":"center"}}>
                 <span style={{"font":"400 14px 'Roboto',sans-serif","color":"rgba(255,255,255,.55)"}}>Al contado</span>
-                <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#76d845"}}>$43.000.000</span>
+                <span style={{"font":"700 15px 'Montserrat',sans-serif","color":"#76d845"}}>$41.000.000</span>
               </div>
             </div>
           </div>
@@ -1706,11 +1706,11 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
       {!variante && <div className="m-ocultar" style={{"maxWidth":"620px","margin":"28px auto 0","background":"rgba(255,255,255,.06)","border":"1px solid rgba(255,255,255,.14)","borderRadius":"16px","padding":"18px 22px","textAlign":"left","display":"flex","gap":"14px","alignItems":"flex-start"}}>
         <span style={{"fontSize":"20px","lineHeight":"1.2","flexShrink":"0"}}>📌</span>
         <div>
-          <div style={{"font":"700 14px 'Montserrat',sans-serif","color":"#fff","marginBottom":"5px"}}>¿Llegaste buscando la promoción Mini Pie?</div>
+          <div style={{"font":"700 14px 'Montserrat',sans-serif","color":"#fff","marginBottom":"5px"}}>¿Llegaste buscando el Minipie?</div>
           <p style={{"font":"400 13px/1.65 'Roboto',sans-serif","color":"rgba(255,255,255,.6)","margin":"0"}}>
-            Esa edición ya terminó. Los terrenos siguen disponibles con nuestro financiamiento
-            directo de siempre: sin banco, sin aval y en pesos. Regístrate igual y, si lanzamos
-            una nueva promoción, eres de los primeros en enterarte.
+            Volvió con la oferta de verano, solo en Lomas del Mar: pie de $1.500.000 para 200 m²
+            y de $3.500.000 para 390 m², con cuotas desde $550.000.{' '}
+            <a href="/verano/lomas-del-mar" style={{"color":"#76d845","fontWeight":"600"}}>Ver los planes del Minipie →</a>
           </p>
         </div>
       </div>}
@@ -1804,11 +1804,11 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
             <div className="terreno-btns">
               <button type="button" onClick={onTerreno200} style={{"background":t200SelectedBg,"border":t200SelectedBorder,"borderRadius":"12px","padding":"14px 16px","cursor":"pointer","transition":"all .2s","textAlign":"left","backdropFilter":"blur(8px)"}}>
                 <div style={{"font":"700 16px 'Montserrat',sans-serif","color":t200SelectedColor,"marginBottom":"2px"}}>200 m²</div>
-                <div style={{"font":"400 12px 'Roboto',sans-serif","color":"#6B7280"}}>Pie $5.500.000 · 60 cuotas $550K</div>
+                <div style={{"font":"400 12px 'Roboto',sans-serif","color":"#6B7280"}}>Pie $5.500.000 · 56 cuotas desde $550K</div>
               </button>
               <button type="button" onClick={onTerreno390} style={{"background":t390SelectedBg,"border":t390SelectedBorder,"borderRadius":"12px","padding":"14px 16px","cursor":"pointer","transition":"all .2s","textAlign":"left","backdropFilter":"blur(8px)"}}>
                 <div style={{"font":"700 16px 'Montserrat',sans-serif","color":t390SelectedColor,"marginBottom":"2px"}}>390 m² ✦</div>
-                <div style={{"font":"400 12px 'Roboto',sans-serif","color":"#6B7280"}}>Pie $7.500.000 · 70 cuotas $550K</div>
+                <div style={{"font":"400 12px 'Roboto',sans-serif","color":"#6B7280"}}>Pie $7.500.000 · 68 cuotas desde $550K</div>
               </button>
             </div>
           </div>
@@ -2184,11 +2184,11 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
       
       <div hidden={!!variante} style={{"background":faq0bg,"borderRadius":"14px","border":"1.5px solid #e0eecc","overflow":"hidden","transition":"background .25s"}}>
         <button onClick={toggleFaq0} style={{"width":"100%","display":"flex","justifyContent":"space-between","alignItems":"center","padding":"18px 22px","background":"none","border":"none","cursor":"pointer","textAlign":"left","gap":"12px"}}>
-          <span style={{"font":"600 15px 'Montserrat',sans-serif","color":"#1a2b3d"}}>¿Sigue vigente la promoción Mini Pie?</span>
+          <span style={{"font":"600 15px 'Montserrat',sans-serif","color":"#1a2b3d"}}>¿Volvió el Minipie?</span>
           <span style={{"font":"700 22px 'Montserrat',sans-serif","color":"#4ba646","flexShrink":"0","transition":"transform .3s"}}>{faq0icon}</span>
         </button>
         <div style={{"maxHeight":faq0h,"overflow":"hidden","transition":"max-height .35s cubic-bezier(.16,1,.3,1)"}}>
-          <p style={{"padding":"0 22px 18px","font":"400 14px/1.7 'Roboto',sans-serif","color":"#4B5563"}}>No. El Mini Pie fue una promoción por tiempo limitado y ya finalizó. Los terrenos de Lomas del Mar siguen disponibles con nuestras condiciones habituales: pie desde $5.500.000 para 200 m² y $7.500.000 para 390 m², con financiamiento directo Alimin. Si te registras, te avisamos cuando lancemos una nueva promoción.</p>
+          <p style={{"padding":"0 22px 18px","font":"400 14px/1.7 'Roboto',sans-serif","color":"#4B5563"}}>Sí. El Minipie volvió con la oferta de verano y es solo para Lomas del Mar: en 200 m² pagas $1.500.000 de pie y 71 cuotas desde $550.000, y en 390 m² pagas $3.500.000 de pie y 81 cuotas desde $550.000. También puedes comprar con pie normal: $5.500.000 para 200 m² y $7.500.000 para 390 m², con financiamiento directo Alimin.</p>
         </div>
       </div>
       
@@ -2198,7 +2198,7 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
           <span style={{"font":"700 22px 'Montserrat',sans-serif","color":"#4ba646","flexShrink":"0"}}>{faq1icon}</span>
         </button>
         <div style={{"maxHeight":faq1h,"overflow":"hidden","transition":"max-height .35s cubic-bezier(.16,1,.3,1)"}}>
-          <p style={{"padding":"0 22px 18px","font":"400 14px/1.7 'Roboto',sans-serif","color":"#4B5563"}}>Pagas el pie inicial y el saldo se financia directamente con Alimin. Sin banco, sin aval. El saldo se divide en cuotas mensuales de $550.000: 60 cuotas para 200 m² y 70 cuotas para 390 m².</p>
+          <p style={{"padding":"0 22px 18px","font":"400 14px/1.7 'Roboto',sans-serif","color":"#4B5563"}}>Pagas el pie inicial y el saldo se financia directamente con Alimin. Sin banco, sin aval. El saldo se paga en cuotas mensuales desde $550.000: 56 cuotas para 200 m² y 68 cuotas para 390 m². La cuota se ajusta una vez al año según la tabla del contrato.</p>
         </div>
       </div>
       

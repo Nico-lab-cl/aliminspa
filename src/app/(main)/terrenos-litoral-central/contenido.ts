@@ -41,7 +41,7 @@ export const COMUNAS: Comuna[] = [
         nombre: 'El Tabo',
         etiqueta: 'Aquí están nuestros terrenos',
         local: true,
-        texto: 'Lomas del Mar y Arena y Sol están en El Tabo, a 10 y 8 minutos de la playa. Terrenos urbanos de 200 y 390 m², con rol propio, agua potable y luz, desde $35.000.000.',
+        texto: 'Lomas del Mar y Arena y Sol están en El Tabo, a 10 y 8 minutos de la playa. Terrenos urbanos de 200 y 390 m², con rol propio, agua potable y luz, desde $33.000.000.',
     },
     {
         id: 'las-cruces',
@@ -123,7 +123,7 @@ export const CHECKLIST = [
 export const FAQS = [
     {
         q: '¿Cuánto cuesta un terreno en la playa del Litoral Central?',
-        a: 'Depende de la comuna, la distancia al mar y si viene urbanizado. En Alimin, un terreno urbano de 200 m² en El Tabo cuesta $35.000.000 al contado en Lomas del Mar y $39.000.000 en Arena y Sol; el de 390 m² en Lomas del Mar cuesta $43.000.000. Todos incluyen rol propio, agua potable y luz.',
+        a: 'Depende de la comuna, la distancia al mar y si viene urbanizado. En Alimin, un terreno urbano de 200 m² en El Tabo cuesta $33.000.000 al contado en Lomas del Mar y $38.400.000 en Arena y Sol; el de 390 m² en Lomas del Mar cuesta $41.000.000. Todos incluyen rol propio, agua potable y luz.',
     },
     {
         q: '¿Qué comunas forman el Litoral Central?',
@@ -131,7 +131,7 @@ export const FAQS = [
     },
     {
         q: '¿Se puede comprar un terreno en la playa sin crédito hipotecario?',
-        a: 'Sí. Con el crédito directo de Alimin pagas un pie y el saldo en cuotas fijas en pesos, sin banco, sin aval y sin evaluación bancaria, aunque estés en DICOM. Por ejemplo, el terreno de 200 m² en Lomas del Mar se paga con $5.500.000 de pie y 60 cuotas de $550.000.',
+        a: 'Sí. Con el crédito directo de Alimin pagas un pie y el saldo en cuotas mensuales en pesos, sin banco, sin aval y sin evaluación bancaria, aunque estés en DICOM. Por ejemplo, el terreno de 200 m² en Lomas del Mar se paga con $5.500.000 de pie y 56 cuotas desde $550.000.',
     },
     {
         q: '¿Los terrenos tienen luz y agua?',

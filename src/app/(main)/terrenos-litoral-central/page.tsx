@@ -22,7 +22,7 @@ export const metadata: Metadata = {
         absolute: 'Terrenos en la Playa del Litoral Central: Guía por Comuna y Precios',
     },
     description:
-        'Guía de terrenos en la playa del Litoral Central: comunas de Algarrobo a Santo Domingo, cuánto cuesta un terreno, qué revisar antes de comprar y cómo pagar sin banco. Terrenos en El Tabo desde $35.000.000 con rol propio, agua y luz.',
+        'Guía de terrenos en la playa del Litoral Central: comunas de Algarrobo a Santo Domingo, cuánto cuesta un terreno, qué revisar antes de comprar y cómo pagar sin banco. Terrenos en El Tabo desde $33.000.000 con rol propio, agua y luz.',
     keywords: [
         'terrenos en la playa',
         'terrenos litoral central',
@@ -40,13 +40,13 @@ export const metadata: Metadata = {
         locale: 'es_CL',
         title: 'Terrenos en la Playa del Litoral Central: Guía por Comuna y Precios',
         description:
-            'Comunas, precios, qué revisar y cómo pagar sin banco. Terrenos en El Tabo desde $35.000.000 con rol propio, agua y luz.',
+            'Comunas, precios, qué revisar y cómo pagar sin banco. Terrenos en El Tabo desde $33.000.000 con rol propio, agua y luz.',
         images: [{ url: OG_IMAGE, alt: 'Terrenos en la playa del Litoral Central, El Tabo' }],
     },
     twitter: {
         card: 'summary_large_image',
         title: 'Terrenos en la Playa del Litoral Central: Guía por Comuna y Precios',
-        description: 'Comunas, precios y cómo pagar sin banco. Terrenos en El Tabo desde $35.000.000.',
+        description: 'Comunas, precios y cómo pagar sin banco. Terrenos en El Tabo desde $33.000.000.',
         images: [OG_IMAGE],
     },
     robots: {

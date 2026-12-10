@@ -7,12 +7,12 @@ import type { PlanCredito } from './calculo'
  */
 
 export const PLANES_LOMAS_DEL_MAR: PlanCredito[] = [
-    { etiqueta: '200 m²', datos: { valorTotal: 37_990_000, pie: 5_500_000, dividendo: 550_000 } },
-    { etiqueta: '390 m²', datos: { valorTotal: 45_990_000, pie: 7_500_000, dividendo: 550_000 } },
+    { etiqueta: '200 m²', datos: { valorTotal: 38_890_000, pie: 5_500_000, dividendo: 550_000 } },
+    { etiqueta: '390 m²', datos: { valorTotal: 48_890_000, pie: 7_500_000, dividendo: 550_000 } },
 ]
 
 export const PLANES_ARENA_Y_SOL: PlanCredito[] = [
-    { etiqueta: '200 m²', datos: { valorTotal: 42_000_000, pie: 20_000_000, dividendo: 500_000 } },
+    { etiqueta: '200 m²', datos: { valorTotal: 47_890_000, pie: 18_000_000, dividendo: 500_000 } },
 ]
 
 /** Proyectos que se pueden elegir en /credito, en el orden de los botones. */

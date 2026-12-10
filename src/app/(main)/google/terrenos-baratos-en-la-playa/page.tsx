@@ -11,7 +11,7 @@ import TerrenosBaratosLanding from '../../terrenos-baratos-en-la-playa-litoral-c
 export const metadata: Metadata = {
     title: { absolute: 'Terrenos Baratos en la Playa — Pie desde $5.500.000 | Alimin' },
     description:
-        'Terrenos baratos en la playa del Litoral Central: pie desde $5.500.000 y cuotas fijas, sin banco. Lotes urbanizados en El Tabo desde $35.000.000.',
+        'Terrenos baratos en la playa del Litoral Central: pie desde $5.500.000 y cuotas desde $500.000, sin banco. Terrenos urbanizados en El Tabo desde $33.000.000.',
     robots: { index: false, follow: false },
     alternates: { canonical: `${SITE.url}/terrenos-baratos-en-la-playa-litoral-central-chile` },
 }

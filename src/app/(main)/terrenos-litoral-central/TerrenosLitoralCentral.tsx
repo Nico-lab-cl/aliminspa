@@ -54,7 +54,7 @@ export default function TerrenosLitoralCentral() {
                     </h1>
                     <p className={styles.lead}>
                         En el Litoral Central un terreno urbano a minutos de la playa parte en{' '}
-                        <strong>$35.000.000 al contado</strong>: 200 m² en El Tabo, con rol propio, agua potable y
+                        <strong>$33.000.000 al contado</strong>: 200 m² en El Tabo, con rol propio, agua potable y
                         luz. Acá tienes las comunas de la costa, cuánto cuesta un terreno, qué revisar antes de
                         comprar y cómo pagarlo sin banco.
                     </p>
@@ -154,7 +154,7 @@ export default function TerrenosLitoralCentral() {
                                         <td className={styles.tablaPrecio}>{t.contadoTexto}</td>
                                         <td>{t.precioM2}</td>
                                         <td>
-                                            Pie {t.pie} + {t.plazo.toLowerCase()} de {t.cuota}
+                                            Pie {t.pie} + {t.plazo.toLowerCase()} desde {t.cuota}
                                         </td>
                                     </tr>
                                 ))}
@@ -214,15 +214,15 @@ export default function TerrenosLitoralCentral() {
                             <h3 className={styles.h3}>Al contado</h3>
                             <p className={styles.tarjetaTexto}>
                                 Pagas el total y firmas la compraventa en notaría. Es el precio más bajo: desde
-                                $35.000.000 por 200 m².
+                                $33.000.000 por 200 m².
                             </p>
                         </div>
                         <div className={`${styles.tarjeta} ${styles.tarjetaLocal}`}>
                             <h3 className={styles.h3}>Crédito directo Alimin</h3>
                             <p className={styles.tarjetaTexto}>
-                                Pagas un pie y el saldo en cuotas fijas en pesos, sin UF, sin banco, sin aval y sin
+                                Pagas un pie y el saldo en cuotas mensuales en pesos, sin UF, sin banco, sin aval y sin
                                 evaluación bancaria. Sirve aunque estés en DICOM. Ejemplo: 200 m² en Lomas del Mar
-                                con $5.500.000 de pie y 60 cuotas de $550.000.
+                                con $5.500.000 de pie y 56 cuotas desde $550.000.
                             </p>
                             <Link href="/credito" className={styles.enlaceFlecha}>
                                 Simula tu crédito →

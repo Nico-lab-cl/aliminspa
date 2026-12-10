@@ -498,15 +498,15 @@ export default function VentaTerrenosClient({ variante }: { variante?: VarianteL
                             </div>
                             <div className="al-lomas-sizes" style={s("padding:0 26px")}>
                                 {[
-                                    { m: '200 m²', pie: '$5.500.000', total: '$37.990.000', cuota: '$550.000', plazo: '60 cuotas', contado: '$35.000.000' },
-                                    { m: '390 m²', pie: '$7.500.000', total: '$45.990.000', cuota: '$550.000', plazo: '70 cuotas', contado: '$43.000.000' },
+                                    { m: '200 m²', pie: '$5.500.000', total: '$38.890.000', cuota: '$550.000', plazo: '56 cuotas', contado: '$33.000.000' },
+                                    { m: '390 m²', pie: '$7.500.000', total: '$48.890.000', cuota: '$550.000', plazo: '68 cuotas', contado: '$41.000.000' },
                                 ].map((x) => (
                                     <div key={x.m} {...tarjetaCotizable('Lomas del Mar', x.m)} style={s("background:rgba(0,0,0,.28);border:1px solid rgba(118,216,69,.22);border-radius:14px;padding:16px")}>
                                         <div style={s("font:900 22px 'Montserrat',sans-serif;color:#fff;margin-bottom:2px")}>{x.m}</div>
                                         <div style={s("font:600 11px 'Montserrat',sans-serif;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px")}>Pie <span style={s("color:#76d845;font-weight:900;font-size:15px;letter-spacing:0;text-transform:none")}>{x.pie}</span></div>
                                         <div style={s("display:flex;justify-content:space-between;font:400 12.5px 'Roboto',sans-serif;color:rgba(255,255,255,.6);padding:4px 0")}><span>Valor total</span><b style={s("color:#fff;font-weight:600")}>{x.total}</b></div>
-                                        <div style={s("display:flex;justify-content:space-between;font:400 12.5px 'Roboto',sans-serif;color:rgba(255,255,255,.6);padding:4px 0")}><span>Cuota ref.</span><b style={s("color:#fff;font-weight:600")}>{x.cuota}</b></div>
-                                        <div style={s("display:flex;justify-content:space-between;font:400 12.5px 'Roboto',sans-serif;color:rgba(255,255,255,.6);padding:4px 0")}><span>Plazo aprox.</span><b style={s("color:#fff;font-weight:600")}>{x.plazo}</b></div>
+                                        <div style={s("display:flex;justify-content:space-between;font:400 12.5px 'Roboto',sans-serif;color:rgba(255,255,255,.6);padding:4px 0")}><span>Cuota desde</span><b style={s("color:#fff;font-weight:600")}>{x.cuota}</b></div>
+                                        <div style={s("display:flex;justify-content:space-between;font:400 12.5px 'Roboto',sans-serif;color:rgba(255,255,255,.6);padding:4px 0")}><span>Plazo</span><b style={s("color:#fff;font-weight:600")}>{x.plazo}</b></div>
                                         <div style={s("display:flex;justify-content:space-between;font:400 12.5px 'Roboto',sans-serif;color:rgba(255,255,255,.6);padding:4px 0;border-top:1px solid rgba(255,255,255,.08);margin-top:4px")}><span>Contado</span><b style={s("color:#76d845;font-weight:700")}>{x.contado}</b></div>
                                         <div style={s("margin-top:8px;font:700 12px 'Montserrat',sans-serif;color:#76d845")}>Cotizar {x.m} →</div>
                                     </div>
@@ -528,18 +528,19 @@ export default function VentaTerrenosClient({ variante }: { variante?: VarianteL
                                     <span style={s("font-size:11px")}>📍</span><span style={s("font:600 11px 'Montserrat',sans-serif;color:#dcbf7f")}>A 8 minutos de la playa</span>
                                 </div>
                                 <h3 style={s("font:800 26px 'Montserrat',sans-serif;color:#fff;margin:0 0 4px")}>Arena y Sol</h3>
-                                <p style={s("font:400 14px/1.5 'Roboto',sans-serif;color:rgba(255,255,255,.55);margin:0 0 6px")}>Terrenos urbanizados · Sin importar tu DICOM · Últimos cupos</p>
+                                <p style={s("font:400 14px/1.5 'Roboto',sans-serif;color:rgba(255,255,255,.55);margin:0 0 6px")}>Terrenos urbanizados · Sin importar tu DICOM · Últimos terrenos</p>
                                 <p style={s("font:700 13px 'Montserrat',sans-serif;color:#C5A059;margin:0 0 18px")}>Terrenos de 200 m²</p>
                             </div>
                             <div style={s("padding:0 26px")}>
                                 <div {...tarjetaCotizable('Arena y Sol', '200 m²')} style={s("background:rgba(0,0,0,.28);border:1px solid rgba(197,160,89,.24);border-radius:14px;padding:20px")}>
                                     <div style={s("display:flex;align-items:baseline;gap:10px;margin-bottom:14px")}>
                                         <div style={s("font:900 26px 'Montserrat',sans-serif;color:#fff")}>200 m²</div>
-                                        <div style={s("font:600 11px 'Montserrat',sans-serif;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.06em")}>Pie <span style={s("color:#C5A059;font-weight:900;font-size:17px;letter-spacing:0;text-transform:none")}>$20.000.000</span></div>
+                                        <div style={s("font:600 11px 'Montserrat',sans-serif;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.06em")}>Pie <span style={s("color:#C5A059;font-weight:900;font-size:17px;letter-spacing:0;text-transform:none")}>$18.000.000</span></div>
                                     </div>
-                                    <div style={s("display:flex;justify-content:space-between;font:400 13.5px 'Roboto',sans-serif;color:rgba(255,255,255,.6);padding:6px 0")}><span>Valor total</span><b style={s("color:#fff;font-weight:600")}>$42.000.000</b></div>
-                                    <div style={s("display:flex;justify-content:space-between;font:400 13.5px 'Roboto',sans-serif;color:rgba(255,255,255,.6);padding:6px 0")}><span>Cuota referencial</span><b style={s("color:#fff;font-weight:600")}>$500.000</b></div>
-                                    <div style={s("display:flex;justify-content:space-between;font:400 13.5px 'Roboto',sans-serif;color:rgba(255,255,255,.6);padding:6px 0;border-top:1px solid rgba(255,255,255,.08);margin-top:6px")}><span>Pago de contado</span><b style={s("color:#C5A059;font-weight:700")}>$39.000.000</b></div>
+                                    <div style={s("display:flex;justify-content:space-between;font:400 13.5px 'Roboto',sans-serif;color:rgba(255,255,255,.6);padding:6px 0")}><span>Valor total</span><b style={s("color:#fff;font-weight:600")}>$47.890.000</b></div>
+                                    <div style={s("display:flex;justify-content:space-between;font:400 13.5px 'Roboto',sans-serif;color:rgba(255,255,255,.6);padding:6px 0")}><span>Cuota desde</span><b style={s("color:#fff;font-weight:600")}>$500.000</b></div>
+                                    <div style={s("display:flex;justify-content:space-between;font:400 13.5px 'Roboto',sans-serif;color:rgba(255,255,255,.6);padding:6px 0")}><span>Plazo</span><b style={s("color:#fff;font-weight:600")}>55 cuotas</b></div>
+                                    <div style={s("display:flex;justify-content:space-between;font:400 13.5px 'Roboto',sans-serif;color:rgba(255,255,255,.6);padding:6px 0;border-top:1px solid rgba(255,255,255,.08);margin-top:6px")}><span>Pago de contado</span><b style={s("color:#C5A059;font-weight:700")}>$38.400.000</b></div>
                                     <div style={s("margin-top:8px;font:700 12px 'Montserrat',sans-serif;color:#dcbf7f")}>Cotizar 200 m² →</div>
                                 </div>
                             </div>
@@ -600,7 +601,7 @@ export default function VentaTerrenosClient({ variante }: { variante?: VarianteL
                             <PlanoCard title="Lomas del Mar" badge={<span style={s("background:linear-gradient(135deg,#ff5b5b,#ff8a3d);color:#fff;font:800 10px 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:5px 11px;border-radius:100px;box-shadow:0 4px 14px rgba(255,91,91,.35)")}>🔥 Hot Sale</span>} img={ASSET + '/plano-lomas-del-mar-2026-12-04.webp'} onCotizar={cotizar('Lomas del Mar')} onOpen={() => openPlano('Lomas del Mar')} borderColor="rgba(118,216,69,.3)" />
                         )}
                         {showArena && (
-                            <PlanoCard title="Arena y Sol" badge={<span style={s("background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#e2564a;font:800 10px 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:5px 11px;border-radius:100px")}>⚠ Últimos cupos</span>} img={ASSET + '/plano-arena-y-sol-2026-12-03.webp'} onCotizar={cotizar('Arena y Sol')} onOpen={() => openPlano('Arena y Sol')} borderColor="rgba(197,160,89,.35)" />
+                            <PlanoCard title="Arena y Sol" badge={<span style={s("background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#e2564a;font:800 10px 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:5px 11px;border-radius:100px")}>⚠ Últimos terrenos</span>} img={ASSET + '/plano-arena-y-sol-2026-12-03.webp'} onCotizar={cotizar('Arena y Sol')} onOpen={() => openPlano('Arena y Sol')} borderColor="rgba(197,160,89,.35)" />
                         )}
                     </div>
                 </div>

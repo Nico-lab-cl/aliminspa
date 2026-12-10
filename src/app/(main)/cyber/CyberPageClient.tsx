@@ -211,8 +211,8 @@ function CyberForm({ proyectoInteres, setProyectoInteres }: CyberFormProps) {
                     }}
                 >
                     <option value="">Selecciona un proyecto</option>
-                    <option value="Lomas del Mar">Lomas del Mar (Desde $37.990.000)</option>
-                    <option value="Arena y Sol">Arena y Sol (Desde $42.000.000)</option>
+                    <option value="Lomas del Mar">Lomas del Mar (Desde $33.000.000)</option>
+                    <option value="Arena y Sol">Arena y Sol (Desde $38.400.000)</option>
                     <option value="Ambos / Consulta general">Ambos / Consulta general</option>
                 </select>
             </div>
@@ -462,11 +462,11 @@ export default function CyberPageClient() {
                                     <div className={styles.financeDetails}>
                                         <div className={styles.financeItem}>
                                             <span className={styles.financeLabel}>Valor contado especial:</span>
-                                            <span className={`${styles.financeValue} ${styles.highlightValue}`}>Desde $35.000.000</span>
+                                            <span className={`${styles.financeValue} ${styles.highlightValue}`}>Desde $33.000.000</span>
                                         </div>
                                         <div className={styles.financeItem}>
                                             <span className={styles.financeLabel}>Pago con financiamiento:</span>
-                                            <span className={styles.financeValue}>Total $37.990.000</span>
+                                            <span className={styles.financeValue}>Total $38.890.000</span>
                                         </div>
                                         <div className={styles.financeItem}>
                                             <span className={styles.financeLabel}>Pie Cyber (3 cuotas sin interés):</span>
@@ -556,15 +556,15 @@ export default function CyberPageClient() {
                                     <div className={styles.financeDetails}>
                                         <div className={styles.financeItem}>
                                             <span className={styles.financeLabel}>Valor contado especial:</span>
-                                            <span className={`${styles.financeValue} ${styles.highlightValue}`}>Desde $39.000.000</span>
+                                            <span className={`${styles.financeValue} ${styles.highlightValue}`}>Desde $38.400.000</span>
                                         </div>
                                         <div className={styles.financeItem}>
                                             <span className={styles.financeLabel}>Financiamiento / pie:</span>
-                                            <span className={styles.financeValue}>Total $42.000.000</span>
+                                            <span className={styles.financeValue}>Total $47.890.000</span>
                                         </div>
                                         <div className={styles.financeItem}>
                                             <span className={styles.financeLabel}>Pie Cyber (3 cuotas sin interés):</span>
-                                            <span className={styles.financeValue}>Pie $20.000.000</span>
+                                            <span className={styles.financeValue}>Pie $18.000.000</span>
                                         </div>
                                         <div className={styles.financeItem}>
                                             <span className={styles.financeLabel}>Dimensiones terreno:</span>

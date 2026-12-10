@@ -10,7 +10,7 @@ import LomasDelMarClient from './LomasDelMarClient'
 export const metadata: Metadata = {
     title: 'Lomas del Mar | Terrenos en El Tabo con Financiamiento Directo',
     description:
-        'Terrenos urbanizados con rol propio en Lomas del Mar, El Tabo (Litoral Central). Financiamiento directo Alimin: sin banco, sin aval y sin importar tu DICOM. Pie desde $5.500.000 y cuotas mensuales fijas.',
+        'Terrenos urbanizados con rol propio en Lomas del Mar, El Tabo (Litoral Central). Financiamiento directo Alimin: sin banco, sin aval y sin importar tu DICOM. Pie desde $5.500.000 y cuotas desde $550.000.',
     alternates: { canonical: `${SITE.url}/proyectos/lomas-del-mar` },
 }
 

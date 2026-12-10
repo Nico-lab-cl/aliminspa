@@ -31,9 +31,9 @@ export interface LoteEditor {
     sold: boolean
 }
 
-/** Los dos precios que maneja el proyecto, según superficie. */
-const PRECIO_CHICO = 35990000
-const PRECIO_GRANDE = 43990000
+/** Los dos precios al contado del proyecto (oferta de verano, dic-2026), según superficie. */
+const PRECIO_CHICO = 33000000
+const PRECIO_GRANDE = 41000000
 
 const precioDe = (area: number) => (area < 300 ? PRECIO_CHICO : PRECIO_GRANDE)
 

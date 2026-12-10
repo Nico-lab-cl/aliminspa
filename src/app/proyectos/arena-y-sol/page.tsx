@@ -12,7 +12,7 @@ import { FAQ_ARENA_Y_SOL } from './faq'
 export const metadata: Metadata = {
     title: 'Arena y Sol | Terrenos Urbanizados de 200 m² en El Tabo',
     description:
-        'Terrenos de 200 m² en Arena y Sol, El Tabo, a 8 minutos de la playa. Rol propio, luz eléctrica, portón automático y red de agua en instalación. Financiamiento directo, sin bancos ni intereses.',
+        'Terrenos de 200 m² en Arena y Sol, El Tabo, a 8 minutos de la playa. Rol propio, luz eléctrica, portón automático y red de agua en instalación. Financiamiento directo, sin bancos ni aval.',
     alternates: { canonical: `${SITE.url}/proyectos/arena-y-sol` },
     openGraph: {
         type: 'website',

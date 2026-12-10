@@ -22,7 +22,7 @@ export const FAQ_ARENA_Y_SOL = [
     },
     {
         question: '¿Cómo es la forma de pago?',
-        answer: 'Pie de $20.000.000 y cuotas referenciales de $500.000. El valor total es $42.000.000 en pesos, fijo. Si pagas al contado, son $39.000.000.',
+        answer: 'Pie de $18.000.000 y 55 cuotas desde $500.000. El valor total a crédito es $47.890.000, en pesos. Si pagas al contado, son $38.400.000.',
     },
     {
         question: '¿Me sirve si estoy en DICOM?',
@@ -30,6 +30,6 @@ export const FAQ_ARENA_Y_SOL = [
     },
     {
         question: '¿Cuándo puedo tomar posesión de mi terreno?',
-        answer: 'La urbanización está en estado avanzado y ya hay vecinos instalados con su cierre perimetral. Te confirmamos los plazos de entrega de tu lote al momento de cotizar.',
+        answer: 'La urbanización está en estado avanzado y ya hay vecinos instalados con su cierre perimetral. La entrega está proyectada para 2027, aproximadamente; al cotizar te confirmamos los plazos de tu terreno.',
     },
 ]
