@@ -18,8 +18,10 @@ import {
     Footprints,
     LampFloor,
     Route,
+    Sailboat,
     FileText,
     HardHat,
+    Landmark,
     Mail,
     MapPin,
     MessageCircle,
@@ -177,6 +179,53 @@ const FOTOS_HOY = [
     { src: '/assets/minipie/galeria/hoy-terreno.webp', w: 800, h: 1000, alt: 'Terreno de Lomas del Mar con eucaliptos al fondo', frase: 'Aquí puede empezar la casa que imaginas' },
     { src: '/assets/minipie/galeria/hoy-dron-playa.webp', w: 800, h: 1000, alt: 'Vista aérea de Lomas del Mar con la playa al fondo', frase: 'La playa a 10 minutos en auto' },
 ]
+
+/* Lugares cercanos (Nicolás, 10-12-2026): las mismas fotos, lugares y datos
+   de la página del proyecto (/proyectos/lomas-del-mar), ordenados por tiempo
+   en auto. La playa de El Tabo va a 10 min (dato confirmado; la página del
+   proyecto dice 5). Siempre "en auto". */
+const LUGARES = [
+    {
+        titulo: 'Quebrada de Córdova',
+        cat: 'Naturaleza',
+        min: 8,
+        Icono: Trees,
+        img: '/assets/minipie/pasted-1782761902415-0.webp',
+        alt: 'Quebrada de Córdova, donde el estero llega al mar',
+        desc: 'Santuario de la naturaleza donde el estero se une al Pacífico.',
+        info: ['Senderos entre bosque nativo', 'Avistamiento de aves', 'Caminatas y fotografía'],
+    },
+    {
+        titulo: 'Playa de El Tabo',
+        cat: 'Playa',
+        min: 10,
+        Icono: Waves,
+        img: '/assets/minipie/pasted-1782761706285-0.webp',
+        alt: 'Playa de El Tabo',
+        desc: 'Playa extensa de arena y el centro del pueblo.',
+        info: ['Costanera para caminar', 'Supermercados, comercio y restaurantes', 'Consultorio, bancos y bencineras'],
+    },
+    {
+        titulo: 'Isla Negra',
+        cat: 'Cultura',
+        min: 12,
+        Icono: Landmark,
+        img: '/assets/minipie/pasted-1782761935471-0.webp',
+        alt: 'Isla Negra, Casa Museo de Pablo Neruda',
+        desc: 'La Casa Museo de Pablo Neruda, Monumento Histórico Nacional.',
+        info: ['Feria de artesanía', 'Playa de roca para el atardecer', 'Cafés y restaurantes'],
+    },
+    {
+        titulo: 'Algarrobo',
+        cat: 'Verano',
+        min: 20,
+        Icono: Sailboat,
+        img: '/assets/minipie/pasted-1782761947129-0.webp',
+        alt: 'Algarrobo, San Alfonso del Mar y su gran laguna cristalina',
+        desc: 'San Alfonso del Mar y las playas más visitadas del Litoral.',
+        info: ['Playas y deportes náuticos', 'Islote Pájaros Niños, con pingüinos de Humboldt', 'Restaurantes y vida de verano'],
+    },
+] as const
 
 /* El pie "desde" de la portada. El HTML trae los dos montos y el CSS muestra
    el que corresponde según <html data-terreno="390"> (lo marca page.tsx antes
@@ -690,6 +739,70 @@ export default function LomasDelMarVeranoClient() {
                             </div>
                         </div>
                         <Confianza />
+                    </div>
+                </section>
+
+                {/* 16b. Lugares cercanos (Nicolás, 10-12-2026). Va justo después de «Así se
+                    ve hoy»: primero el terreno, después lo que hay a su alrededor, y recién
+                    ahí el plan de pago. Responde «¿dónde queda y qué hay cerca?», que aparece
+                    antes que la duda del precio en quien llega frío desde un anuncio. */}
+                <section className={`${styles.seccion} ${styles.seccionLugares}`} aria-labelledby="t-lugares" id="lugares">
+                    <div className={styles.contenedor}>
+                        <div className={styles.lugaresCabecera}>
+                            <span className={styles.eyebrow}>Alrededor de tu terreno</span>
+                            <h2 className={styles.titulo} id="t-lugares">Lo mejor del Litoral, a minutos</h2>
+                            <p className={styles.bajadaSeccion}>Playa, naturaleza y cultura cerca de Lomas del Mar. Tiempos en auto.</p>
+                        </div>
+
+                        {/* La ruta: desde el terreno a cada lugar, en minutos. */}
+                        <ol className={styles.lugaresRuta} aria-label="Tiempos en auto desde Lomas del Mar">
+                            <li className={styles.lugaresRutaInicio}>
+                                <span className={styles.lugaresRutaPunto}><MapPin size={16} aria-hidden /></span>
+                                <span>Lomas del Mar</span>
+                            </li>
+                            {LUGARES.map((l) => (
+                                <li key={l.titulo}>
+                                    <span className={styles.lugaresRutaPunto}>{l.min}′</span>
+                                    <span>{l.titulo}</span>
+                                </li>
+                            ))}
+                        </ol>
+
+                        <ul className={styles.lugaresGrid}>
+                            {LUGARES.map(({ titulo, cat, min, Icono, img, alt, desc, info }) => (
+                                <li key={titulo} className={styles.lugar}>
+                                    <div className={styles.lugarFoto}>
+                                        <Image src={img} alt={alt} fill sizes="(max-width: 768px) 78vw, 280px" />
+                                        <span className={styles.lugarMinutos}>
+                                            <Car size={15} aria-hidden /> {min} min
+                                        </span>
+                                        <span className={styles.lugarCategoria}>
+                                            <Icono size={14} aria-hidden /> {cat}
+                                        </span>
+                                        <div className={styles.lugarTitulo}>
+                                            <h3>{titulo}</h3>
+                                            <p>{desc}</p>
+                                        </div>
+                                    </div>
+                                    <ul className={styles.lugarInfo}>
+                                        {info.map((t) => (
+                                            <li key={t}>
+                                                <Check size={15} strokeWidth={2.6} aria-hidden /> {t}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </li>
+                            ))}
+                        </ul>
+                        <p className={styles.lugaresDesliza} aria-hidden>
+                            Desliza para ver más lugares →
+                        </p>
+
+                        <div className={styles.lugaresPie}>
+                            <a href="#t-mapa" className={styles.lugaresMapa}>
+                                <MapPin size={17} aria-hidden /> Ver la ubicación en el mapa
+                            </a>
+                        </div>
                     </div>
                 </section>
 
