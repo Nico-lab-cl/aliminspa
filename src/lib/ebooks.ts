@@ -65,7 +65,6 @@ export const EBOOKS: Record<EbookSlug, Ebook> = {
             { titulo: '¿Por qué cuesta lo que cuesta?' },
             { titulo: '¿Se puede construir?' },
             { titulo: '¿Cuándo me entregan el terreno?' },
-            { titulo: '¿Me sirve si estoy en DICOM?' },
             { titulo: '¿Qué necesito para comprar?' },
             { titulo: '¿Dónde están los terrenos?' },
             { titulo: '¿Puedo visitar antes de comprar?' },
@@ -76,7 +75,7 @@ export const EBOOKS: Record<EbookSlug, Ebook> = {
         portadaAlt: 'Terrenos del proyecto Arena y Sol en El Tabo',
         metaTitulo: 'Guía gratis: las preguntas que todos nos hacen',
         metaDescripcion:
-            'Descarga gratis la guía de Alimin con las respuestas a lo que más nos preguntan: precio, cómo se paga, si se puede construir, entrega, DICOM, requisitos y visitas.',
+            'Descarga gratis la guía de Alimin con las respuestas a lo que más nos preguntan: precio, cómo se paga, si se puede construir, entrega, requisitos y visitas.',
     },
 }
 
@@ -106,7 +105,6 @@ const POPUP_PREGUNTAS = [
     '/proyectos/arena-y-sol',
     '/credito',
     '/blog',
-    '/blog/comprar-terreno-financiamiento-directo-dicom',
     '/quienes-somos',
     '/asesores',
 ]

@@ -33,7 +33,7 @@ export const metadata: Metadata = {
         absolute: 'Terrenos Baratos en la Playa Litoral Central Chile — $33.000.000',
     },
     description:
-        'Terrenos baratos en la playa del Litoral Central, Chile. Terrenos urbanizados en El Tabo desde $33.000.000, a 10 minutos de la playa. Pie desde $5.500.000, cuotas desde $500.000, sin banco y sin importar tu DICOM. Rol propio, agua y luz incluidas. Ve precios y disponibilidad.',
+        'Terrenos baratos en la playa del Litoral Central, Chile. Terrenos urbanizados en El Tabo desde $33.000.000, a 10 minutos de la playa. Pie desde $5.500.000, cuotas desde $500.000, sin banco y sin aval. Rol propio, agua y luz incluidas. Ve precios y disponibilidad.',
     keywords: [
         'terrenos baratos en la playa litoral central chile',
         'terrenos baratos litoral central',
@@ -68,7 +68,7 @@ export const metadata: Metadata = {
         card: 'summary_large_image',
         title: 'Terrenos Baratos en la Playa Litoral Central Chile — Desde $33.000.000',
         description:
-            'Terrenos urbanizados en El Tabo desde $33.000.000, a 10 minutos de la playa. Sin banco y sin DICOM.',
+            'Terrenos urbanizados en El Tabo desde $33.000.000, a 10 minutos de la playa. Sin banco y sin aval.',
         images: [OG_IMAGE],
     },
     robots: {

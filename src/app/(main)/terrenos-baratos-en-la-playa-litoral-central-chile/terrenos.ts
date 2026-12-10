@@ -131,7 +131,7 @@ export const INCLUIDO = [
     },
     {
         titulo: 'Sin banco',
-        desc: 'Financiamiento directo con Alimin. Sin crédito hipotecario y sin importar tu DICOM.',
+        desc: 'Financiamiento directo con Alimin. Sin crédito hipotecario y sin aval.',
     },
     {
         titulo: 'Recinto cerrado',

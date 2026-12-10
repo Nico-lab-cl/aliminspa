@@ -25,10 +25,6 @@ export const FAQ_ARENA_Y_SOL = [
         answer: 'Pie de $18.000.000 y 55 cuotas desde $500.000. El valor total a crédito es $47.890.000, en pesos. Si pagas al contado, son $38.400.000.',
     },
     {
-        question: '¿Me sirve si estoy en DICOM?',
-        answer: 'Sí. El financiamiento es directo con Alimin, sin banco y sin evaluación bancaria, así que no importa tu DICOM.',
-    },
-    {
         question: '¿Cuándo puedo tomar posesión de mi terreno?',
         answer: 'La urbanización está en estado avanzado y ya hay vecinos instalados con su cierre perimetral. La entrega está proyectada para 2027, aproximadamente; al cotizar te confirmamos los plazos de tu terreno.',
     },

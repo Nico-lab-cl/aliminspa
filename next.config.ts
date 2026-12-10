@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // El post de DICOM se sacó (10-12-2026): Alimin sí revisa la situación de deudas.
+      { source: '/blog/comprar-terreno-financiamiento-directo-dicom', destination: '/credito', permanent: true },
       // Las dos páginas competían por "venta de terrenos / terrenos baratos en
       // el litoral central" (canibalización, mapa SEO del 2-nov-2026). Queda la
       // de terrenos baratos; la autoridad de esta pasa con el 301.

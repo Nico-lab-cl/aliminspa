@@ -11,7 +11,7 @@ import LomasDelMarMetaClient from './LomasDelMarMetaClient'
 export const metadata: Metadata = {
     title: 'Lomas del Mar | Terrenos en El Tabo con Financiamiento Directo',
     description:
-        'Terrenos urbanizados con rol propio en Lomas del Mar, El Tabo. Financiamiento directo Alimin: sin banco, sin aval y sin importar tu DICOM.',
+        'Terrenos urbanizados con rol propio en Lomas del Mar, El Tabo. Financiamiento directo Alimin: sin banco y sin aval.',
     robots: { index: false, follow: false },
     alternates: { canonical: `${SITE.url}/proyectos/lomas-del-mar` },
 }

@@ -1,7 +1,7 @@
 // FAQ de la landing "Venta de Terrenos Litoral Central".
 // Preguntas seleccionadas según intención de búsqueda real (Ubersuggest + SERP:
 // El Tabo, El Quisco, Algarrobo, Isla Negra, "terreno playa litoral central",
-// financiamiento sin banco / DICOM, loteos brujos, plusvalía). Se usan tanto en la
+// financiamiento sin banco, loteos brujos, plusvalía). Se usan tanto en la
 // UI (acordeón) como en el JSON-LD FAQPage para rich results de Google.
 
 export interface Faq {
@@ -15,8 +15,8 @@ export const FAQS: Faq[] = [
         a: 'Nuestros terrenos en El Tabo incluyen rol propio inscrito en el Conservador de Bienes Raíces, agua potable certificada por la SEREMI, luz eléctrica, portón automático y calles compactadas. Están urbanizados y listos para construir tu casa en la playa.',
     },
     {
-        q: '¿Puedo comprar un terreno sin historial crediticio o con DICOM?',
-        a: 'Sí. El financiamiento es directo con Alimin, sin evaluación bancaria ni aval. No importa si tienes DICOM u otro historial crediticio complejo: es la forma más simple de comprar un terreno en el Litoral Central.',
+        q: '¿Puedo comprar un terreno sin crédito hipotecario?',
+        a: 'Sí. El financiamiento es directo con Alimin, sin evaluación bancaria ni aval: es la forma más simple de comprar un terreno en el Litoral Central.',
     },
     {
         q: '¿Cuánto cuesta un terreno en el Litoral Central y cómo es el pie?',

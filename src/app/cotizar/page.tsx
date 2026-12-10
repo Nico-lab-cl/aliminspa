@@ -53,7 +53,7 @@ const CheckIcon = () => (
 const SELLOS = [
     'Rol propio inscrito a tu nombre',
     'Agua certificada y luz incluidas',
-    'Financiamiento directo, sin banco ni DICOM',
+    'Financiamiento directo, sin banco ni aval',
     'A 8 minutos de la playa de El Tabo',
 ]
 

@@ -68,7 +68,7 @@ const WA_PATH =
 const MARQUEE_ITEMS = [
     { lima: true, text: '⚠ Últimos terrenos disponibles en Arena y Sol' },
     { lima: false, text: '200 m² · Rol propio · A 8 min de la playa' },
-    { lima: false, text: 'Sin bancos, sin aval y sin importar tu DICOM' },
+    { lima: false, text: 'Sin bancos y sin aval: crédito directo Alimin' },
 ]
 
 const TRUST_ITEMS = [
@@ -1057,7 +1057,7 @@ html{scroll-behavior:smooth}
                     >
                         Terrenos de 200 m² con urbanización avanzada, a 8 minutos de la playa.
                         <br />
-                        Sin bancos, sin aval, sin importar tu DICOM y con financiamiento directo.
+                        Sin bancos, sin aval y con financiamiento directo.
                     </p>
 
                     <div

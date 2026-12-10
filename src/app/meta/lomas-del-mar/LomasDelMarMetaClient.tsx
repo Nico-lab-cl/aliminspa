@@ -1039,7 +1039,7 @@ export default function LomasDelMarMetaClient() {
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
       </div>
       <div>
-        <div style={{"font":"800 18px/1.2 'Montserrat',sans-serif","color":"#fff","marginBottom":"3px"}}>No nos importa<br />tu Dicom</div>
+        <div style={{"font":"800 18px/1.2 'Montserrat',sans-serif","color":"#fff","marginBottom":"3px"}}>Crédito directo<br />con Alimin</div>
         <div style={{"font":"700 11px 'Montserrat',sans-serif","color":"#76d845","textTransform":"uppercase","letterSpacing":".06em","marginBottom":"4px"}}>Sin evaluación bancaria</div>
         <div style={{"font":"400 12px 'Roboto',sans-serif","color":"rgba(255,255,255,.6)","lineHeight":"1.5"}}>Aprobación 100% propia</div>
       </div>
@@ -1957,7 +1957,7 @@ export default function LomasDelMarMetaClient() {
           <span style={{"font":"700 22px 'Montserrat',sans-serif","color":"#4ba646","flexShrink":"0"}}>{faq2icon}</span>
         </button>
         <div style={{"maxHeight":faq2h,"overflow":"hidden","transition":"max-height .35s cubic-bezier(.16,1,.3,1)"}}>
-          <p style={{"padding":"0 22px 18px","font":"400 14px/1.7 'Roboto',sans-serif","color":"#4B5563"}}>Sí. El financiamiento es directo con Alimin, sin evaluación bancaria. No importa si tienes DICOM u otro historial crediticio complejo. Nuestro equipo evalúa cada caso de forma personalizada para encontrar la solución ideal.</p>
+          <p style={{"padding":"0 22px 18px","font":"400 14px/1.7 'Roboto',sans-serif","color":"#4B5563"}}>Sí. El financiamiento es directo con Alimin, sin evaluación bancaria. Nuestro equipo evalúa cada caso de forma personalizada para encontrar la solución ideal.</p>
         </div>
       </div>
       

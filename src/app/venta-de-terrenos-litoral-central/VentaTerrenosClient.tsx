@@ -38,7 +38,7 @@ const GALLERY = [
 const STEPS = [
     { label: 'Cotiza', title: 'Cotiza en línea', desc: 'Completa el formulario y recibe precios y disponibilidad al instante, sin compromiso.', icon: '📝' },
     { label: 'Visita', title: 'Agenda tu visita', desc: 'Recorre los terrenos junto a un asesor de Alimin, sin costo, para conocer tu terreno en persona.', icon: '📍' },
-    { label: 'Reserva', title: 'Elige y reserva', desc: 'Bloquea el lote que más te gusta con el pie inicial. Sin banco y sin importar tu DICOM.', icon: '🤝' },
+    { label: 'Reserva', title: 'Elige y reserva', desc: 'Reserva el terreno que más te gusta con el pie inicial. Sin banco y sin aval.', icon: '🤝' },
     { label: 'Firma', title: 'Firma en notaría', desc: 'Firmamos un contrato de compraventa claro ante notario, con todo el respaldo legal.', icon: '✍️' },
     { label: 'Escritura', title: 'Escritura a tu nombre', desc: 'Recibe tu terreno urbanizado con el rol propio inscrito en el Conservador. Eres dueño.', icon: '🔑' },
 ]
@@ -309,9 +309,9 @@ export default function VentaTerrenosClient({ variante }: { variante?: VarianteL
                 <div className="al-hero-grid" style={s("position:relative;z-index:2;max-width:1280px;margin:0 auto")}>
                     <div>
                         <h1 style={s("font:900 clamp(2.4rem,5vw,4rem)/1.03 'Montserrat',sans-serif;letter-spacing:-.035em;margin:0 0 18px;color:#fff")}>{variante ? variante.h1.texto : 'Venta de Terrenos en el'} <em style={s("font-style:normal;background:linear-gradient(90deg,#76d845,#4ba646,#76d845) 0 0/200% text;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shimmerGold 3s linear infinite")}>{variante ? variante.h1.destacado : 'Litoral Central'}</em></h1>
-                        <p className="m-ocultar" style={s("font:300 clamp(1rem,2vw,1.18rem)/1.7 'Roboto',sans-serif;color:rgba(255,255,255,.66);margin:0 0 26px;max-width:520px")}>Terrenos urbanizados en El Tabo, a minutos de la playa. Escritura a tu nombre, agua y luz certificadas, y financiamiento directo <strong style={s("color:#fff;font-weight:500")}>sin banco y sin importar tu DICOM.</strong></p>
+                        <p className="m-ocultar" style={s("font:300 clamp(1rem,2vw,1.18rem)/1.7 'Roboto',sans-serif;color:rgba(255,255,255,.66);margin:0 0 26px;max-width:520px")}>Terrenos urbanizados en El Tabo, a minutos de la playa. Escritura a tu nombre, agua y luz certificadas, y financiamiento directo <strong style={s("color:#fff;font-weight:500")}>sin banco y sin aval.</strong></p>
                         <div style={s("display:flex;flex-wrap:wrap;gap:14px 26px;padding-top:22px;border-top:1px solid rgba(255,255,255,.09)")}>
-                            {['Rol propio incluido', 'Sin banco, sin DICOM', 'Agua certificada SEREMI'].map((t) => (
+                            {['Rol propio incluido', 'Sin banco, sin aval', 'Agua certificada SEREMI'].map((t) => (
                                 <div key={t} style={s("display:flex;align-items:center;gap:9px")}>
                                     <span style={s("width:22px;height:22px;border-radius:50%;background:rgba(118,216,69,.18);border:1px solid rgba(118,216,69,.5);display:flex;align-items:center;justify-content:center;color:#76d845;font-size:12px")}>✓</span>
                                     <span style={s("font:400 14px 'Roboto',sans-serif;color:rgba(255,255,255,.82)")}>{t}</span>
@@ -454,7 +454,7 @@ export default function VentaTerrenosClient({ variante }: { variante?: VarianteL
                         {[
                             { t: 'Escritura a tu nombre', d: 'Rol propio individual inscrito en el Conservador de Bienes Raíces. Ninguna copropiedad ni promesa sin respaldo.', p: 'M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4' },
                             { t: 'Firmas ante notario', d: 'Contrato de compraventa transparente, revisado y firmado ante notaría. Te acompañamos en todo el proceso legal.', p: 'circle' },
-                            { t: 'Sin banco, sin DICOM', d: 'Financiamiento directo con Alimin, sin evaluación bancaria ni aval. No importa tu historial crediticio.', p: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' },
+                            { t: 'Sin banco, sin aval', d: 'Financiamiento directo con Alimin, sin evaluación bancaria ni aval. Pie y cuotas en pesos.', p: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' },
                             { t: 'Terreno urbanizado', d: 'Agua potable certificada por la SEREMI, luz eléctrica, portón automático y calles compactadas. Listo para construir.', p: 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' },
                         ].map((c) => (
                             <div key={c.t} style={s("background:#fff;border:2px solid #4ba646;border-radius:18px;padding:28px;box-shadow:0 8px 26px rgba(75,166,70,.16)")}>
@@ -462,7 +462,7 @@ export default function VentaTerrenosClient({ variante }: { variante?: VarianteL
                                     {c.p === 'circle' ? (
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
                                     ) : (
-                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={c.p}></path>{c.t === 'Terreno urbanizado' && <polyline points="9 22 9 12 15 12 15 22"></polyline>}{c.t === 'Sin banco, sin DICOM' && <polyline points="9 12 11 14 15 10"></polyline>}</svg>
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={c.p}></path>{c.t === 'Terreno urbanizado' && <polyline points="9 22 9 12 15 12 15 22"></polyline>}{c.t === 'Sin banco, sin aval' && <polyline points="9 12 11 14 15 10"></polyline>}</svg>
                                     )}
                                 </div>
                                 <h3 style={s("font:700 17px 'Montserrat',sans-serif;color:#1a2b3d;margin:0 0 8px")}>{c.t}</h3>
@@ -496,7 +496,7 @@ export default function VentaTerrenosClient({ variante }: { variante?: VarianteL
                                     <span style={s("font-size:11px")}>📍</span><span style={s("font:600 11px 'Montserrat',sans-serif;color:#b8f07a")}>A 10 minutos de la playa</span>
                                 </div>
                                 <h3 style={s("font:800 26px 'Montserrat',sans-serif;color:#fff;margin:0 0 4px")}>Lomas del Mar</h3>
-                                <p style={s("font:400 14px/1.5 'Roboto',sans-serif;color:rgba(255,255,255,.55);margin:0 0 6px")}>Terrenos urbanizados · Sin importar tu DICOM · Crédito directo</p>
+                                <p style={s("font:400 14px/1.5 'Roboto',sans-serif;color:rgba(255,255,255,.55);margin:0 0 6px")}>Terrenos urbanizados · Sin banco ni aval · Crédito directo</p>
                                 <p style={s("font:700 13px 'Montserrat',sans-serif;color:#76d845;margin:0 0 18px")}>Elige entre 200 m² y 390 m²</p>
                             </div>
                             <div className="al-lomas-sizes" style={s("padding:0 26px")}>
@@ -531,7 +531,7 @@ export default function VentaTerrenosClient({ variante }: { variante?: VarianteL
                                     <span style={s("font-size:11px")}>📍</span><span style={s("font:600 11px 'Montserrat',sans-serif;color:#dcbf7f")}>A 8 minutos de la playa</span>
                                 </div>
                                 <h3 style={s("font:800 26px 'Montserrat',sans-serif;color:#fff;margin:0 0 4px")}>Arena y Sol</h3>
-                                <p style={s("font:400 14px/1.5 'Roboto',sans-serif;color:rgba(255,255,255,.55);margin:0 0 6px")}>Terrenos urbanizados · Sin importar tu DICOM · Últimos terrenos</p>
+                                <p style={s("font:400 14px/1.5 'Roboto',sans-serif;color:rgba(255,255,255,.55);margin:0 0 6px")}>Terrenos urbanizados · Sin banco ni aval · Últimos terrenos</p>
                                 <p style={s("font:700 13px 'Montserrat',sans-serif;color:#C5A059;margin:0 0 18px")}>Terrenos de 200 m²</p>
                             </div>
                             <div style={s("padding:0 26px")}>
@@ -824,7 +824,7 @@ export default function VentaTerrenosClient({ variante }: { variante?: VarianteL
 
                     <div style={s("display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px")}>
                         {[
-                            { in: 'RM', name: 'Rodrigo Muñoz', loc: 'El Tabo · Lomas del Mar', when: 'Hace 2 meses', txt: 'Compré mi terreno sin banco y sin importar mi DICOM. La escritura quedó a mi nombre en el Conservador, todo transparente y sin sorpresas.', g: 'linear-gradient(135deg,#325366,#4ba646)' },
+                            { in: 'RM', name: 'Rodrigo Muñoz', loc: 'El Tabo · Lomas del Mar', when: 'Hace 2 meses', txt: 'Compré mi terreno sin banco y sin aval. La escritura quedó a mi nombre en el Conservador, todo transparente y sin sorpresas.', g: 'linear-gradient(135deg,#325366,#4ba646)' },
                             { in: 'CS', name: 'Carla Soto', loc: 'Rancagua · Arena y Sol', when: 'Hace 3 meses', txt: 'El financiamiento directo me salvó. Cuota fija, sin intereses escondidos, y los asesores me acompañaron en cada firma. 100% recomendados.', g: 'linear-gradient(135deg,#4ba646,#76d845)' },
                             { in: 'JV', name: 'Jorge Vera', loc: 'Santiago · Lomas del Mar', when: 'Hace 5 meses', txt: 'Muy buenos los proyectos, cerca al centro del Tabo, con opciones de pago y fácil de llegar. Ya empezamos a construir la casa para la familia.', g: 'linear-gradient(135deg,#325366,#C5A059)' },
                         ].map((r) => (

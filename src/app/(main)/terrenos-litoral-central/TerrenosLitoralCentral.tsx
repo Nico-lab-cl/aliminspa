@@ -221,7 +221,7 @@ export default function TerrenosLitoralCentral() {
                             <h3 className={styles.h3}>Crédito directo Alimin</h3>
                             <p className={styles.tarjetaTexto}>
                                 Pagas un pie y el saldo en cuotas mensuales en pesos, sin UF, sin banco, sin aval y sin
-                                evaluación bancaria. Sirve aunque estés en DICOM. Ejemplo: 200 m² en Lomas del Mar
+                                evaluación bancaria. Ejemplo: 200 m² en Lomas del Mar
                                 con $5.500.000 de pie y 56 cuotas desde $550.000.
                             </p>
                             <Link href="/credito" className={styles.enlaceFlecha}>

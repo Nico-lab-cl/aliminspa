@@ -37,6 +37,11 @@ const REGLAS: Regla[] = [
         motivo: 'El Minipie no tiene fecha de término (está disponible hasta agotar los cupos) y la cuota no es fija: se ajusta una vez al año según la tabla del contrato.',
     },
     {
+        // Alimin sí revisa la situación de deudas (Nicolás, 10-12-2026: "saquemos eso del dicom").
+        patron: /(sin|no (te |nos )?importa|aunque est[eé]s?|sirve con|sirve aunque|da igual|aun(que)? (si )?est[aá]s?)[^.\n]{0,25}dicom|dicom[^.\n]{0,20}no (es|ser[aá]) (problema|impedimento)/gi,
+        motivo: 'No se promete nada sobre DICOM: el crédito es directo con Alimin, sin banco ni aval, y la situación de cada persona la revisa un asesor.',
+    },
+    {
         patron: /(cuotas?|pies?|plazos?) m[aá]s (bajos?|bajas?|largos?) (del mercado|de la zona|del litoral)|el pie m[aá]s bajo|el plazo m[aá]s largo/gi,
         motivo: 'Sin superlativos frente a otras inmobiliarias: di lo concreto (pie desde $1.500.000, cuotas desde $550.000, sin banco ni aval).',
     },

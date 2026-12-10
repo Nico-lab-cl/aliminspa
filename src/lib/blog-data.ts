@@ -235,54 +235,6 @@ export const BLOG_POSTS: BlogPost[] = [
         `
     },
     {
-        id: '4',
-        slug: 'comprar-terreno-financiamiento-directo-dicom',
-        title: '¿Puedo comprar mi terreno con financiamiento directo si estoy en DICOM?',
-        excerpt: 'Descubre cómo acceder al financiamiento directo en Alimin Inmobiliaria sin evaluaciones bancarias ni trabas comerciales, incluso si estás registrado en DICOM.',
-        coverImage: '/images/blog/blog-financiamiento-dicom.jpg',
-        category: 'Inversión Inmobiliaria',
-        author: 'Finanzas Alimin',
-        date: '2026-05-28',
-        readTime: '4 min de lectura',
-        tags: ['Financiamiento', 'DICOM', 'Crédito Directo', 'Inversión', 'El Tabo'],
-        metaTitle: 'Comprar Terreno con DICOM y Financiamiento Directo',
-        metaDescription: '¿Estás en DICOM y sueñas con tu terreno? En Alimin Inmobiliaria ofrecemos financiamiento directo sin requisitos bancarios para parcelas en El Tabo.',
-        content: `
-            <p>Una de las barreras más grandes para cumplir el sueño del terreno propio en Chile son las estrictas exigencias de la banca tradicional. Si tienes algún antecedente comercial desfavorable o estás en DICOM, conseguir un crédito hipotecario para una parcela de agrado se vuelve una tarea prácticamente imposible.</p>
-
-            <p>En <strong>Alimin Inmobiliaria</strong> creemos que los antecedentes financieros pasados no deben truncar tu derecho a construir un patrimonio sólido para tu familia. Por eso, hemos diseñado una alternativa inclusiva y viable: el <strong>financiamiento directo</strong>.</p>
-
-            <h2>¿Qué es el Financiamiento Directo y cómo funciona?</h2>
-            <p>El financiamiento directo es un modelo de compra a crédito donde la misma inmobiliaria actúa como el ente financiador, sin intermediación de bancos ni cooperativas. Los términos de pago, cuotas y plazos se acuerdan directamente en el contrato de promesa de compraventa.</p>
-            
-            <p>Los principales beneficios de este sistema en Alimin incluyen:</p>
-            <ul>
-                <li><strong>Sin evaluación de DICOM:</strong> No solicitamos informes comerciales ni rechazamos compradores por deudas pasadas.</li>
-                <li><strong>Requisitos mínimos:</strong> Solo necesitas acreditar tu identidad, una fuente de ingresos regular (sea como dependiente o independiente) y contar con el pie mínimo establecido.</li>
-                <li><strong>Aprobación inmediata:</strong> Al no depender de comités bancarios, el crédito se aprueba en menos de 24 horas tras definir tu lote.</li>
-            </ul>
-
-            <div class="blog-callout">
-                <strong>Facilidades Especiales Cyber:</strong> Durante periodos promocionales, ofrecemos facilidades de hasta 3 cuotas sin interés para pagar el pie de tu parcela o terrenos seleccionados, haciendo la entrada aún más accesible.
-            </div>
-
-            <h2>¿Cómo es el proceso de compra con financiamiento directo en Alimin?</h2>
-            <p>El proceso es extremadamente transparente, rápido y seguro:</p>
-            <ol>
-                <li><strong>Selección del terreno:</strong> Eliges el lote de tu preferencia en cualquiera de nuestros proyectos activos (como <em>Lomas del Mar</em> o <em>Arena y Sol</em>).</li>
-                <li><strong>Definición del Plan de Pagos:</strong> Acuerdas con nuestros asesores el monto del pie inicial y la cantidad de cuotas mensuales en las que deseas dividir el saldo restante.</li>
-                <li><strong>Firma en Notaría:</strong> Se suscribe una Promesa de Compraventa ante notario que detalla el plan de pagos convenido.</li>
-                <li><strong>Entrega y Escrituración:</strong> Una vez completado el plan de pagos (o según el acuerdo particular de entrega), se procede a la firma de la escritura de compraventa definitiva y su inscripción en el Conservador de Bienes Raíces a tu nombre.</li>
-            </ol>
-
-            <h2>¿Es seguro comprar un terreno bajo este modelo?</h2>
-            <p>Absolutamente, siempre y cuando lo hagas con una inmobiliaria formalizada y dueña de los terrenos. En Alimin todos nuestros loteos cuentan con Roles Propios individuales del SII inscritos vigentes en el Conservador de Bienes Raíces. Todo el dinero abonado queda respaldado en instrumentos jurídicos notariales que protegen tu inversión de principio a fin.</p>
-
-            <h2>Conclusión</h2>
-            <p>Estar en DICOM no es un impedimento para convertirte en propietario en el Litoral Central. Con nuestro financiamiento directo, te saltas la burocracia bancaria y accedes a plazos cómodos que se adaptan a tu presupuesto real. Contáctanos hoy y cotiza el plan a tu medida.</p>
-        `
-    },
-    {
         id: '5',
         slug: 'certificacion-agua-seremi-salud',
         title: '¿Cómo funciona la certificación de agua por la SEREMI de Salud?',

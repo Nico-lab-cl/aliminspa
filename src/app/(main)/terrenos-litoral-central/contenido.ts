@@ -113,8 +113,8 @@ export const CHECKLIST = [
     {
         titulo: 'Que el pago quede por escrito',
         desc: 'Pie, número de cuotas y valor de cada una deben estar en el contrato, en pesos y sin reajustes sorpresa.',
-        href: '/blog/comprar-terreno-financiamiento-directo-dicom',
-        enlace: 'Comprar con financiamiento directo',
+        href: '/credito',
+        enlace: 'Simula tu crédito directo',
     },
 ]
 
@@ -131,7 +131,7 @@ export const FAQS = [
     },
     {
         q: '¿Se puede comprar un terreno en la playa sin crédito hipotecario?',
-        a: 'Sí. Con el crédito directo de Alimin pagas un pie y el saldo en cuotas mensuales en pesos, sin banco, sin aval y sin evaluación bancaria, aunque estés en DICOM. Por ejemplo, el terreno de 200 m² en Lomas del Mar se paga con $5.500.000 de pie y 56 cuotas desde $550.000.',
+        a: 'Sí. Con el crédito directo de Alimin pagas un pie y el saldo en cuotas mensuales en pesos, sin banco, sin aval y sin evaluación bancaria. Por ejemplo, el terreno de 200 m² en Lomas del Mar se paga con $5.500.000 de pie y 56 cuotas desde $550.000.',
     },
     {
         q: '¿Los terrenos tienen luz y agua?',

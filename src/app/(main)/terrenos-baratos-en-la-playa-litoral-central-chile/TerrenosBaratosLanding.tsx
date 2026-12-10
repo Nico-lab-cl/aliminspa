@@ -459,7 +459,7 @@ export default function TerrenosBaratosLanding({ variante }: { variante?: Varian
                             </div>
                             <div className={styles.trustItem}>
                                 <span className={styles.checkIcon}><CheckIcon /></span>
-                                <span>Financiamiento directo, sin banco y sin importar tu DICOM</span>
+                                <span>Financiamiento directo, sin banco y sin aval</span>
                             </div>
                         </div>
                     </div>

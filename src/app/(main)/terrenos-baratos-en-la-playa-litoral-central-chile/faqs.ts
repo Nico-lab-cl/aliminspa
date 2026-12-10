@@ -30,8 +30,8 @@ export const FAQS: Faq[] = [
         a: 'Sí. Todos nuestros terrenos incluyen empalme de agua potable certificado por la Seremi de Salud y empalme de luz eléctrica, sin costo adicional. También vienen con calles compactadas, veredas con soleras, luminarias solares, portón automático y áreas verdes. El precio publicado es el precio del terreno urbanizado y listo para construir.',
     },
     {
-        q: '¿Puedo comprar un terreno barato en la playa sin banco y con DICOM?',
-        a: 'Sí. El financiamiento es directo con Alimin, sin evaluación bancaria ni aval, y no importa si estás en DICOM. Pagas un pie desde $5.500.000 y el saldo en cuotas mensuales desde $500.000. Es la forma más simple de comprar un terreno en el Litoral Central si no calificas para un crédito hipotecario.',
+        q: '¿Puedo comprar un terreno barato en la playa sin banco?',
+        a: 'Sí. El financiamiento es directo con Alimin, sin evaluación bancaria ni aval. Pagas un pie desde $5.500.000 y el saldo en cuotas mensuales desde $500.000. Es la forma más simple de comprar un terreno en el Litoral Central si no calificas para un crédito hipotecario.',
     },
     {
         q: '¿Un terreno barato en la playa es una buena inversión?',
