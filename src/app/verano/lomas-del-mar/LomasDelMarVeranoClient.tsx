@@ -9,6 +9,8 @@ import {
     CarFront,
     Check,
     ChevronDown,
+    ChevronLeft,
+    ChevronRight,
     DoorOpen,
     Droplet,
     ExternalLink,
@@ -17,6 +19,8 @@ import {
     LampFloor,
     Route,
     FileText,
+    HardHat,
+    Mail,
     MapPin,
     MessageCircle,
     Trees,
@@ -50,20 +54,17 @@ const UTM_VERANO = {
     utm_campaign: 'lomasdelmar_verano',
 }
 
-/* Paso 1 compacto: una sola lista de planes (valores del PDF). Cada opción
-   lleva el terreno y el pie que se guardan en el lead (nota 7). */
+/* Paso 1 compacto: una grilla de 2 columnas (200 m² y 390 m²) y 3 filas
+   (Minipie, pie normal y contado), para que el paso entre en una pantalla sin
+   bajar. Valores del PDF. Cada opción lleva el terreno y el pie que se guardan
+   en el lead (nota 7). El contado va por tamaño (Nicolás, 10-12-2026). */
 const OPCIONES_PLAN = [
-    { id: 'minipie-200', titulo: 'Minipie 200 m²', detalle: 'pie $1.500.000 · 71 cuotas', valor: '$550.000', terreno: '200 m²', pie: '$1.500.000' },
-    { id: 'minipie-390', titulo: 'Minipie 390 m²', detalle: 'pie $3.500.000 · 81 cuotas', valor: '$550.000', terreno: '390 m²', pie: '$3.500.000' },
-    {
-        id: 'normal',
-        titulo: 'Pie normal',
-        detalle: '$5.500.000 (200 m²) o $7.500.000 (390 m²)',
-        valor: '$550.000',
-        terreno: '200 o 390 m²',
-        pie: '$5.500.000 o $7.500.000',
-    },
-    { id: 'contado', titulo: 'Contado', detalle: '200 m² o 390 m²', valor: '$33M / $41M', terreno: '200 o 390 m²', pie: 'Prefiero contado' },
+    { id: 'minipie-200', grupo: 'Minipie', titulo: 'Minipie 200 m²', detalle: 'Pie $1.500.000', valor: '71 cuotas desde $550.000', terreno: '200 m²', pie: '$1.500.000' },
+    { id: 'minipie-390', grupo: 'Minipie', titulo: 'Minipie 390 m²', detalle: 'Pie $3.500.000', valor: '81 cuotas desde $550.000', terreno: '390 m²', pie: '$3.500.000' },
+    { id: 'normal-200', grupo: 'Pie normal', titulo: 'Pie normal 200 m²', detalle: 'Pie $5.500.000', valor: '56 cuotas desde $550.000', terreno: '200 m²', pie: '$5.500.000' },
+    { id: 'normal-390', grupo: 'Pie normal', titulo: 'Pie normal 390 m²', detalle: 'Pie $7.500.000', valor: '68 cuotas desde $550.000', terreno: '390 m²', pie: '$7.500.000' },
+    { id: 'contado-200', grupo: 'Contado', titulo: 'Contado 200 m²', detalle: '$33.000.000', valor: 'Pago al contado', terreno: '200 m²', pie: 'Prefiero contado' },
+    { id: 'contado-390', grupo: 'Contado', titulo: 'Contado 390 m²', detalle: '$41.000.000', valor: 'Pago al contado', terreno: '390 m²', pie: 'Prefiero contado' },
 ] as const
 type OpcionPlan = (typeof OPCIONES_PLAN)[number]
 
@@ -76,6 +77,19 @@ const OTRA = 'Otra'
 const WHATSAPP_URL = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(
     'Hola, vengo de la página de verano de Lomas del Mar y quiero mi plan de pago.'
 )}`
+
+/* Correo de la barra de abajo (Nicolás, 10-12-2026). */
+const CORREO = 'bienesraices@aliminspa.cl'
+const CORREO_URL = `mailto:${CORREO}?subject=${encodeURIComponent('Promoción Minipie de Lomas del Mar')}`
+
+/* «Agendar visita al terreno» lleva a la agenda de Lomas del Mar, con el mapa de lotes. */
+const AGENDA_URL = '/agendar-visita'
+
+/* Mapa satelital de Google con el pin de Lomas del Mar (mismo lugar que la
+   landing de Meta), algo más alejado para que se vea la costa. */
+const MAPA_EMBED =
+    'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d20000!2d-71.6181184!3d-33.4617574!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x966215007f8800b9%3A0x952d8553bda618e5!2sLomas%20Del%20Mar%20-%20Alimin!5e1!3m2!1ses!2scl!4v1719000000000'
+const MAPA_URL = 'https://www.google.com/maps/search/?api=1&query=-33.4617574%2C-71.6181184'
 
 type TrackingWindow = {
     fbq?: (action: string, event: string, data: Record<string, string>, opts: { eventID: string }) => void
@@ -215,16 +229,23 @@ export default function LomasDelMarVeranoClient() {
         }
     }, [])
 
-    /* La barra fija del celular se esconde mientras el formulario está a la
-       vista: ahí repetiría el mismo botón que la persona ya tiene enfrente. */
-    const [formVisible, setFormVisible] = useState(false)
+    /* Galería de «Así se ve hoy»: cada foto se abre en grande. */
+    const [fotoAbierta, setFotoAbierta] = useState<number | null>(null)
     useEffect(() => {
-        const tarjeta = formRef.current
-        if (!tarjeta) return
-        const io = new IntersectionObserver(([e]) => setFormVisible(e.isIntersecting), { threshold: 0.15 })
-        io.observe(tarjeta)
-        return () => io.disconnect()
-    }, [])
+        if (fotoAbierta === null) return
+        const tecla = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setFotoAbierta(null)
+            if (e.key === 'ArrowRight') setFotoAbierta((i) => (i === null ? i : (i + 1) % FOTOS_HOY.length))
+            if (e.key === 'ArrowLeft') setFotoAbierta((i) => (i === null ? i : (i - 1 + FOTOS_HOY.length) % FOTOS_HOY.length))
+        }
+        const antes = document.body.style.overflow
+        document.body.style.overflow = 'hidden'
+        window.addEventListener('keydown', tecla)
+        return () => {
+            document.body.style.overflow = antes
+            window.removeEventListener('keydown', tecla)
+        }
+    }, [fotoAbierta])
 
     /* React no escribe el atributo `muted` en el HTML del servidor, y sin él el
        navegador no deja que el video parta solo. Se silencia y se da play acá,
@@ -336,30 +357,15 @@ export default function LomasDelMarVeranoClient() {
     useEffect(() => {
         if (document.documentElement.dataset.terreno !== '390') return
         setPlanId('minipie-390')
-        setOpcion(OPCIONES_PLAN[1])
+        setOpcion(OPCIONES_PLAN.find((o) => o.id === 'minipie-390') ?? null)
     }, [])
     const [tablaAbierta, setTablaAbierta] = useState(false)
     const plan = PLANES_VERANO.find((p) => p.id === planId)!
 
     const elegirOpcion = (o: OpcionPlan) => {
         setOpcion(o)
-        if (o.id === 'minipie-200' || o.id === 'minipie-390') setPlanId(o.id)
-    }
-
-    /* «Agendar visita al terreno» baja al formulario del asesor. Mientras baja
-       cargan fotos y videos que cambian el alto de la página, y el scroll suave
-       puede quedar corto: se revisa dos veces y se corrige si hace falta. */
-    const irAlAsesor = () => {
-        const llegar = () => {
-            const el = document.getElementById('cotiza-asesor')
-            if (!el) return
-            const margen = parseFloat(getComputedStyle(el).scrollMarginTop) || 0
-            const arriba = el.getBoundingClientRect().top - margen
-            if (Math.abs(arriba) > 24) window.scrollTo({ top: window.scrollY + arriba, behavior: 'smooth' })
-        }
-        llegar()
-        setTimeout(llegar, 900)
-        setTimeout(llegar, 1800)
+        const delPlan = PLANES_VERANO.find((p) => p.id === o.id)
+        if (delPlan) setPlanId(delPlan.id)
     }
 
     /* Al pasar al paso 2 la tarjeta crece: si su borde de arriba quedó bajo la
@@ -478,8 +484,8 @@ export default function LomasDelMarVeranoClient() {
     return (
         <div className={styles.pagina}>
             <MetaTrackPageView eventName="ViewContent" customData={{ content_name: ETIQUETA_LEAD, content_category: 'Real Estate' }} />
-            {/* Nota 23: en el celular Ali va a la izquierda, chico, sin tapar la barra fija. */}
-            <style>{`@media (max-width:768px){#whatsapp-float{left:0;right:auto;align-items:flex-start}}`}</style>
+            {/* Ali va a la derecha, chico y por encima de la barra fija (Nicolás,
+                10-12-2026: a la izquierda el chat se abría cortado). */}
 
             {/* Cintillo de verano con la promo. Su botón no saca de la página: baja al formulario. */}
             <div className={styles.cintillo}>
@@ -495,18 +501,8 @@ export default function LomasDelMarVeranoClient() {
                 </div>
             </div>
 
-            {/* 1. Barra mínima: logo y WhatsApp. Sin menú ni enlaces que saquen de la página. */}
-            <header className={styles.barra}>
-                <div className={`${styles.contenedor} ${styles.barraInner}`}>
-                    <div className={styles.barraMarca}>
-                        <img src="/images/logo-alimin-imagotipo.webp" alt="Alimin" width={120} height={40} />
-                        <span className={styles.barraProyecto}>Lomas del Mar</span>
-                    </div>
-                    <a className={styles.btnWhatsapp} href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                        <MessageCircle size={18} aria-hidden /> WhatsApp
-                    </a>
-                </div>
-            </header>
+            {/* Sin barra de logo y WhatsApp arriba (Nicolás, 10-12-2026): el logo va
+                dentro del hero y WhatsApp y correo en la barra de abajo. */}
 
             <main>
                 {/* 2–12. Hero con el formulario en dos pasos */}
@@ -530,6 +526,7 @@ export default function LomasDelMarVeranoClient() {
                             <source src="/videos/verano/portada-movil.mp4" type="video/mp4" />
                         </video>
                             <div className={styles.heroVeloMovil} aria-hidden />
+                            <img className={styles.heroLogo} src="/images/logo-alimin-imagotipo.webp" alt="Alimin" width={120} height={40} />
                             <span className={styles.heroEtiqueta}>Lomas del Mar · El Tabo</span>
                             {/* 3. H1 idéntico al titular del anuncio; con ?terreno=390 cambia el pie. */}
                             <h1 className={styles.h1}>
@@ -544,13 +541,9 @@ export default function LomasDelMarVeranoClient() {
                                 <button type="button" className={styles.btnPrincipal} onClick={irAlPaso1}>
                                     Arma tu plan de pago
                                 </button>
-                                <button
-                                    type="button"
-                                    className={styles.btnSecundario}
-                                    onClick={irAlAsesor}
-                                >
+                                <a className={styles.btnSecundario} href={AGENDA_URL}>
                                     Agendar visita al terreno
-                                </button>
+                                </a>
                             </div>
                         </div>
 
@@ -568,24 +561,25 @@ export default function LomasDelMarVeranoClient() {
                                     {/* 6. Paso 1 sin datos personales. */}
                                     <fieldset className={styles.pregunta}>
                                         <legend>¿Qué plan te interesa?</legend>
-                                        <div className={styles.listaPlanes}>
+                                        <div className={styles.gridPlanes}>
+                                            <span className={styles.gridPlanesCabecera} aria-hidden>200 m²</span>
+                                            <span className={styles.gridPlanesCabecera} aria-hidden>390 m²</span>
                                             {OPCIONES_PLAN.map((o) => (
                                                 <button
                                                     key={o.id}
                                                     type="button"
-                                                    className={styles.filaPlan}
+                                                    className={styles.celdaPlan}
+                                                    data-contado={o.grupo === 'Contado' || undefined}
                                                     aria-pressed={opcion?.id === o.id}
+                                                    aria-label={`${o.titulo}: ${o.detalle}, ${o.valor}`}
                                                     onClick={() => elegirOpcion(o)}
                                                 >
-                                                    <span className={styles.filaPlanTexto}>
-                                                        <strong>{o.titulo}</strong>
-                                                        <small>{o.detalle}</small>
-                                                    </span>
-                                                    <span className={styles.filaPlanValor}>{o.valor}</span>
+                                                    <small>{o.grupo}</small>
+                                                    <strong>{o.detalle}</strong>
+                                                    <span>{o.valor}</span>
                                                 </button>
                                             ))}
                                         </div>
-                                        <p className={styles.filaPlanNota}>A la derecha, la cuota del año 1 (en contado, el precio).</p>
                                     </fieldset>
                                     {/* 8. Lleva al paso 2 en la misma tarjeta, sin recargar. */}
                                     <button type="button" className={styles.btnPrincipal} disabled={!opcion} onClick={irAlPaso2}>
@@ -597,7 +591,7 @@ export default function LomasDelMarVeranoClient() {
                                 <form onSubmit={enviar} noValidate>
                                     <div className={styles.resumenPaso1}>
                                         <span>
-                                            {opcion?.titulo} · {opcion?.id === 'contado' ? 'Contado' : `Pie ${pie}`}
+                                            {opcion?.titulo} · {opcion?.grupo === 'Contado' ? opcion.detalle : `Pie ${pie}`}
                                         </span>
                                         <button type="button" className={styles.volver} onClick={() => setPaso(1)}>
                                             Cambiar
@@ -670,7 +664,7 @@ export default function LomasDelMarVeranoClient() {
                     <div className={styles.contenedor}>
                         <div className={styles.realidadCabecera}>
                             <h2 className={styles.titulo} id="t-hoy">Así se ve hoy</h2>
-                            <p className={styles.bajadaSeccion}>Video y fotos reales de Lomas del Mar.</p>
+                            <p className={styles.bajadaSeccion}>Video y fotos reales de Lomas del Mar, un proyecto en construcción.</p>
                         </div>
                         <div className={styles.realidadGrid}>
                             <div className={styles.realidadVideo}>
@@ -684,14 +678,17 @@ export default function LomasDelMarVeranoClient() {
                                 </video>
                             </div>
                             <div className={styles.realidadFotos}>
-                                {FOTOS_HOY.map((foto) => (
+                                {FOTOS_HOY.map((foto, i) => (
                                     <figure key={foto.src} className={styles.realidadFoto}>
-                                        <Image src={foto.src} alt={foto.alt} width={foto.w} height={foto.h} sizes="(max-width: 768px) 72vw, 240px" />
-                                        <figcaption>{foto.frase}</figcaption>
+                                        <button type="button" className={styles.realidadFotoBoton} onClick={() => setFotoAbierta(i)} aria-label={`Ver en grande: ${foto.alt}`}>
+                                            <Image src={foto.src} alt={foto.alt} width={foto.w} height={foto.h} sizes="(max-width: 768px) 72vw, 240px" />
+                                            <span className={styles.realidadFrase}>{foto.frase}</span>
+                                        </button>
                                     </figure>
                                 ))}
                             </div>
                         </div>
+                        <Confianza />
                     </div>
                 </section>
 
@@ -929,7 +926,21 @@ export default function LomasDelMarVeranoClient() {
                                 <li><Waves size={20} aria-hidden /> Cerca de Isla Negra, El Quisco y Cartagena</li>
                             </ul>
                         </div>
-                        <MapaEstatico />
+                        <div className={styles.mapaSatelital}>
+                            <iframe
+                                src={MAPA_EMBED}
+                                loading="lazy"
+                                referrerPolicy="no-referrer-when-downgrade"
+                                title="Mapa satelital de Lomas del Mar, El Tabo"
+                                allowFullScreen
+                            />
+                            <span className={styles.mapaChip}>
+                                <Car size={16} aria-hidden /> 10 min en auto a la playa
+                            </span>
+                            <a className={styles.mapaAbrir} href={MAPA_URL} target="_blank" rel="noopener noreferrer">
+                                <MapPin size={16} aria-hidden /> Abrir en Google Maps
+                            </a>
+                        </div>
                     </div>
                 </section>
             </main>
@@ -947,57 +958,71 @@ export default function LomasDelMarVeranoClient() {
                 </div>
             </footer>
 
-            {/* 23. Barra fija abajo en el celular, lleva al paso 1. */}
-            <div className={styles.barraFija} data-oculta={formVisible || undefined} aria-hidden={formVisible || undefined}>
-                <button type="button" className={styles.btnPrincipal} onClick={irAlPaso1}>
+            {/* 23. Barra fija abajo: plan de pago, WhatsApp y correo (Nicolás, 10-12-2026). */}
+            <nav className={styles.barraFija} aria-label="Contacto">
+                <button type="button" className={styles.barraFijaPlan} onClick={irAlPaso1}>
                     Ver mi plan de pago →
                 </button>
-            </div>
+                <a className={`${styles.barraFijaIcono} ${styles.barraFijaWhatsapp}`} href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp">
+                    <MessageCircle size={22} aria-hidden />
+                    <span>WhatsApp</span>
+                </a>
+                <a className={`${styles.barraFijaIcono} ${styles.barraFijaCorreo}`} href={CORREO_URL} aria-label={`Escríbenos al correo ${CORREO}`}>
+                    <Mail size={22} aria-hidden />
+                    <span>Correo</span>
+                </a>
+            </nav>
+
+            {fotoAbierta !== null && (
+                <div className={styles.visor} role="dialog" aria-modal="true" aria-label="Fotos de Lomas del Mar" onClick={() => setFotoAbierta(null)}>
+                    <div className={styles.visorCaja} onClick={(e) => e.stopPropagation()}>
+                        <button type="button" className={styles.visorCerrar} onClick={() => setFotoAbierta(null)} aria-label="Cerrar">
+                            <X size={22} aria-hidden />
+                        </button>
+                        <div className={styles.visorFoto}>
+                            <Image
+                                src={FOTOS_HOY[fotoAbierta].src}
+                                alt={FOTOS_HOY[fotoAbierta].alt}
+                                width={FOTOS_HOY[fotoAbierta].w}
+                                height={FOTOS_HOY[fotoAbierta].h}
+                                sizes="(max-width: 768px) 100vw, 720px"
+                            />
+                            <button type="button" className={`${styles.visorFlecha} ${styles.visorAnterior}`} aria-label="Foto anterior" onClick={() => setFotoAbierta((fotoAbierta - 1 + FOTOS_HOY.length) % FOTOS_HOY.length)}>
+                                <ChevronLeft size={24} aria-hidden />
+                            </button>
+                            <button type="button" className={`${styles.visorFlecha} ${styles.visorSiguiente}`} aria-label="Foto siguiente" onClick={() => setFotoAbierta((fotoAbierta + 1) % FOTOS_HOY.length)}>
+                                <ChevronRight size={24} aria-hidden />
+                            </button>
+                        </div>
+                        <p className={styles.visorFrase}>
+                            {FOTOS_HOY[fotoAbierta].frase} <span>{fotoAbierta + 1} de {FOTOS_HOY.length}</span>
+                        </p>
+                        <Confianza compacta />
+                    </div>
+                </div>
+            )}
 
             <AliFloatingCharacter utmPorDefecto={UTM_VERANO} />
         </div>
     )
 }
 
-/* Mapa esquemático de la costa: una imagen, no un mapa interactivo (nota 21). */
-function MapaEstatico() {
+/* Seguridad para quien duda de un proyecto en verde (Nicolás, 10-12-2026):
+   Lomas del Mar está en construcción y es nuestro tercer proyecto; el primero,
+   Libertad y Alegría, ya está terminado. Corto, sin promesas nuevas. */
+function Confianza({ compacta = false }: { compacta?: boolean }) {
     return (
-        <svg className={styles.mapa} viewBox="0 0 640 400" role="img" aria-label="Mapa: Lomas del Mar está a 10 minutos en auto de la playa de El Tabo">
-            <rect width="640" height="400" fill="#eef4e8" />
-            {/* Mar */}
-            <path d="M0 0 H190 C170 60 205 110 180 170 C160 220 200 270 175 330 C165 360 175 385 170 400 H0 Z" fill="#cfe6f2" />
-            <path d="M190 0 C170 60 205 110 180 170 C160 220 200 270 175 330 C165 360 175 385 170 400" fill="none" stroke="#f3e3b5" strokeWidth="10" />
-            <text x="70" y="210" fill="#5b8fa8" fontFamily="Montserrat, sans-serif" fontSize="15" fontWeight="700" letterSpacing="3">
-                OCÉANO
-            </text>
-            <text x="70" y="230" fill="#5b8fa8" fontFamily="Montserrat, sans-serif" fontSize="15" fontWeight="700" letterSpacing="3">
-                PACÍFICO
-            </text>
-            {/* Ruta costera */}
-            <path d="M215 20 C235 90 220 150 230 200 C240 260 215 320 225 390" fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" />
-            <path d="M215 20 C235 90 220 150 230 200 C240 260 215 320 225 390" fill="none" stroke="#c9d4c0" strokeWidth="2" strokeLinecap="round" />
-            {/* Camino al proyecto */}
-            <path d="M230 200 C290 205 340 175 410 170" fill="none" stroke="#4ba646" strokeWidth="5" strokeLinecap="round" strokeDasharray="2 10" />
-            {/* Pueblos */}
-            <circle cx="222" cy="75" r="5" fill="#25333e" />
-            <text x="236" y="80" fill="#25333e" fontFamily="Roboto, sans-serif" fontSize="14">Isla Negra</text>
-            <circle cx="230" cy="200" r="7" fill="#25333e" />
-            <text x="244" y="226" fill="#25333e" fontFamily="Montserrat, sans-serif" fontSize="16" fontWeight="700">El Tabo</text>
-            <circle cx="222" cy="330" r="5" fill="#25333e" />
-            <text x="236" y="335" fill="#25333e" fontFamily="Roboto, sans-serif" fontSize="14">Cartagena</text>
-            {/* Playa */}
-            <circle cx="186" cy="196" r="9" fill="#f5a524" />
-            <text x="96" y="176" fill="#9a5b12" fontFamily="Roboto, sans-serif" fontSize="13" fontWeight="700">Playa El Tabo</text>
-            {/* Proyecto */}
-            <circle cx="420" cy="168" r="36" fill="rgba(118,216,69,.22)" />
-            <path d="M420 140 c-14 0 -24 10 -24 23 c0 18 24 39 24 39 s24 -21 24 -39 c0 -13 -10 -23 -24 -23 z" fill="#4ba646" />
-            <circle cx="420" cy="163" r="8" fill="#fff" />
-            <text x="460" y="160" fill="#1f2933" fontFamily="Montserrat, sans-serif" fontSize="17" fontWeight="800">Lomas del Mar</text>
-            {/* Tiempo */}
-            <rect x="282" y="228" width="168" height="38" rx="19" fill="#fff" stroke="#4ba646" strokeWidth="1.5" />
-            <text x="366" y="252" textAnchor="middle" fill="#2d7a3a" fontFamily="Montserrat, sans-serif" fontSize="14" fontWeight="700">
-                10 min en auto
-            </text>
-        </svg>
+        <aside className={`${styles.confianza} ${compacta ? styles.confianzaCompacta : ''}`}>
+            <span className={styles.confianzaIcono} aria-hidden>
+                <HardHat size={compacta ? 20 : 24} strokeWidth={1.9} />
+            </span>
+            <p>
+                <strong>Proyecto en construcción, por etapas.</strong> Lomas del Mar es nuestro tercer proyecto en El Tabo: el primero, Libertad
+                y Alegría, ya está terminado y entregado.{' '}
+                <a href="/proyectos/libertad-y-alegria" target="_blank" rel="noopener noreferrer">
+                    Míralo aquí →
+                </a>
+            </p>
+        </aside>
     )
 }

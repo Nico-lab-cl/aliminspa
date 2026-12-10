@@ -5,18 +5,17 @@
  * debajo del bloque de la CMF.
  *
  * Toma el plan elegido en «Tu plan, en pesos» (con «Cambiar» se vuelve ahí),
- * pide nombre, celular, correo y comuna, y deja elegir un día y hora de visita
- * entre los horarios libres de la agenda del equipo (/api/availability), o
- * «Prefiero coordinarlo con el asesor».
+ * y pide nombre, celular, correo y comuna. Se envía como lead (/api/leads),
+ * igual que el formulario de la portada.
  *
- * Se envía como lead (/api/leads), igual que el formulario de la portada: la
- * visita elegida va en la etiqueta del lead y el asesor la confirma por
- * WhatsApp. No reserva el bloque en el calendario.
+ * Sin calendario (Nicolás, 10-12-2026): el formulario se hacía muy largo en
+ * el celular. Quien quiere visitar va a la agenda de Lomas del Mar
+ * (/agendar-visita), que reserva el bloque de verdad.
  */
 
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarDays } from 'lucide-react'
 import ConsentimientoFormulario, { useConsentimiento } from '@/components/consent/ConsentimientoFormulario'
 import { getUtmParams, newEventId, trackGoogleAdsLead } from '@/lib/track'
 import { REGIONES } from '@/app/venta-de-terrenos-litoral-central/regiones'
@@ -26,7 +25,6 @@ import styles from './Verano.module.css'
 const ETIQUETA = 'Lomas del Mar - Verano - Cotiza con asesor'
 const UTM_VERANO = { utm_source: 'meta', utm_medium: 'paid_social', utm_campaign: 'lomasdelmar_verano' }
 const OTRA = 'Otra comuna'
-const COORDINAR = 'coordinar'
 
 const COMUNAS_RM = [...(REGIONES.find((r) => r.region.startsWith('Región Metropolitana'))?.comunas ?? [])].sort((a, b) =>
     a.localeCompare(b, 'es')
@@ -34,30 +32,6 @@ const COMUNAS_RM = [...(REGIONES.find((r) => r.region.startsWith('Región Metrop
 
 const PASOS = ['Dejas tus datos', 'Un asesor te cotiza por WhatsApp', 'Visitas el terreno']
 
-const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
-const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
-const CABECERA_SEMANA = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
-
-/** Celdas del mes (semana de lunes a domingo); null = hueco antes del día 1. */
-function celdasMes(y: number, m: number): (string | null)[] {
-    const primero = new Date(Date.UTC(y, m - 1, 1)).getUTCDay() // 0 = domingo
-    const huecos = (primero + 6) % 7
-    const total = new Date(Date.UTC(y, m, 0)).getUTCDate()
-    const celdas: (string | null)[] = Array(huecos).fill(null)
-    for (let d = 1; d <= total; d++) celdas.push(`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`)
-    return celdas
-}
-
-/** "2026-12-12" -> "Sáb 12" */
-function diaCorto(iso: string): string {
-    const [y, m, d] = iso.split('-').map(Number)
-    return `${DIAS_CORTOS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d}`
-}
-
-interface Dia {
-    date: string
-    slots: string[]
-}
 
 type CampoAsesor = 'nombre' | 'celular' | 'email' | 'comuna' | 'comunaOtra'
 
@@ -91,48 +65,14 @@ export default function CotizaAsesor({ plan, onElegirPlan }: { plan: PlanVerano;
     const [datos, setDatos] = useState({ nombre: '', celular: '', email: '', comuna: '', comunaOtra: '' })
     const [errores, setErrores] = useState<Partial<Record<CampoAsesor, string | null>>>({})
     const [estado, setEstado] = useState<'idle' | 'enviando' | 'error'>('idle')
+    /* Contado por tamaño (Nicolás, 10-12-2026): si se elige, manda sobre el plan con crédito. */
+    const [contado, setContado] = useState<200 | 390 | null>(null)
+    const valorContado = contado === 390 ? 41_000_000 : 33_000_000
+    const etiquetaPlan = contado ? `Contado ${contado} m²` : plan.etiqueta
 
-    const [dias, setDias] = useState<Dia[] | null>(null)
-    const [agendaFallo, setAgendaFallo] = useState(false)
-    const [fecha, setFecha] = useState('')
-    const [hora, setHora] = useState('')
-    const [mes, setMes] = useState(() => {
-        const hoy = new Date()
-        return { y: hoy.getFullYear(), m: hoy.getMonth() + 1 }
-    })
-
-    // El mes completo en un calendario compacto: se piden 60 días para poder
-    // pasar también al mes siguiente.
-    useEffect(() => {
-        fetch('/api/availability?days=60')
-            .then((r) => (r.ok ? r.json() : Promise.reject()))
-            .then((data: { days: Dia[] }) => {
-                const conCupo = data.days.filter((d) => d.slots.length > 0)
-                setDias(conCupo)
-                if (conCupo[0]) {
-                    setFecha(conCupo[0].date)
-                    const [y, m] = conCupo[0].date.split('-').map(Number)
-                    setMes({ y, m })
-                }
-            })
-            .catch(() => setAgendaFallo(true))
-    }, [])
-
-    const conCupo = new Set((dias ?? []).map((d) => d.date))
-    const ultimoDia = dias?.length ? dias[dias.length - 1].date : ''
-    const claveMes = `${mes.y}-${String(mes.m).padStart(2, '0')}`
-    const hoyIso = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santiago' })
-    const puedeAtras = claveMes > hoyIso.slice(0, 7)
-    const puedeAdelante = !!ultimoDia && claveMes < ultimoDia.slice(0, 7)
-    const moverMes = (paso: number) =>
-        setMes(({ y, m }) => {
-            const n = m + paso
-            return n < 1 ? { y: y - 1, m: 12 } : n > 12 ? { y: y + 1, m: 1 } : { y, m: n }
-        })
 
     const comunaEsOtra = datos.comuna === OTRA
     const camposValidar: CampoAsesor[] = ['nombre', 'celular', 'email', 'comuna', ...(comunaEsOtra ? (['comunaOtra'] as const) : [])]
-    const diaElegido = dias?.find((d) => d.date === fecha)
 
     const cambiar = (c: CampoAsesor) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const valor = e.target.value
@@ -140,8 +80,6 @@ export default function CotizaAsesor({ plan, onElegirPlan }: { plan: PlanVerano;
         if (errores[c]) setErrores((er) => ({ ...er, [c]: validar(c, valor) }))
     }
     const alSalir = (c: CampoAsesor) => () => setErrores((er) => ({ ...er, [c]: validar(c, datos[c]) }))
-
-    const visita = hora === COORDINAR ? 'Coordinar con el asesor' : fecha && hora ? `${diaCorto(fecha)} ${hora}` : 'Sin elegir'
 
     const enviar = async (e: FormEvent) => {
         e.preventDefault()
@@ -157,8 +95,8 @@ export default function CotizaAsesor({ plan, onElegirPlan }: { plan: PlanVerano;
         try {
             const eventId = newEventId()
             const ciudad = comunaEsOtra ? datos.comunaOtra.trim() : `${datos.comuna} (Región Metropolitana)`
-            // El asesor ve el plan y la visita preferida en la etiqueta del lead.
-            const proyecto = `${ETIQUETA} - ${plan.etiqueta} - Visita: ${visita}`
+            // El asesor ve el plan elegido en la etiqueta del lead.
+            const proyecto = `${ETIQUETA} - ${etiquetaPlan}`
             const payload = {
                 nombre: datos.nombre.trim(),
                 email: datos.email.trim(),
@@ -196,7 +134,7 @@ export default function CotizaAsesor({ plan, onElegirPlan }: { plan: PlanVerano;
                     source: 'Sitio Web',
                 }).catch((err: unknown) => console.error('CRM Identify Error:', err))
             }
-            router.push('/gracias')
+            router.push(contado ? '/gracias?plan=contado' : '/gracias')
         } catch (err) {
             console.error(err)
             setEstado('error')
@@ -245,15 +183,31 @@ export default function CotizaAsesor({ plan, onElegirPlan }: { plan: PlanVerano;
                             key={p.id}
                             type="button"
                             className={styles.pestana}
-                            aria-pressed={plan.id === p.id}
-                            onClick={() => onElegirPlan(p.id)}
+                            aria-pressed={!contado && plan.id === p.id}
+                            onClick={() => {
+                                setContado(null)
+                                onElegirPlan(p.id)
+                            }}
                         >
                             {p.etiqueta}
                         </button>
                     ))}
+                    {([200, 390] as const).map((m2) => (
+                        <button key={m2} type="button" className={styles.pestana} aria-pressed={contado === m2} onClick={() => setContado(m2)}>
+                            Contado {m2} m²
+                        </button>
+                    ))}
                 </div>
                 <p className={styles.asesorPlanResumen}>
-                    Pie <strong>{clp(plan.pie)}</strong> · cuota año 1 <strong>{clp(plan.cuotaInicial)}</strong> · {plan.cuotas} cuotas
+                    {contado ? (
+                        <>
+                            Valor contado <strong>{clp(valorContado)}</strong> · terreno de {contado} m²
+                        </>
+                    ) : (
+                        <>
+                            Pie <strong>{clp(plan.pie)}</strong> · cuota año 1 <strong>{clp(plan.cuotaInicial)}</strong> · {plan.cuotas} cuotas
+                        </>
+                    )}
                 </p>
             </fieldset>
 
@@ -297,79 +251,13 @@ export default function CotizaAsesor({ plan, onElegirPlan }: { plan: PlanVerano;
                 )}
             </div>
 
-            <fieldset className={styles.asesorVisita}>
-                <legend>
-                    <CalendarDays size={22} strokeWidth={1.75} aria-hidden />
-                    ¿Cuándo te gustaría visitar el terreno?
-                </legend>
-                <p className={styles.asesorVisitaNota}>Horarios libres hoy en la agenda del equipo. El asesor te confirma la visita por WhatsApp.</p>
-
-                {dias === null && !agendaFallo && <p className={styles.asesorVisitaNota}>Buscando horarios…</p>}
-
-                {dias && dias.length > 0 && (
-                    <>
-                        <div className={styles.calendario}>
-                            <div className={styles.calendarioMes}>
-                                <button type="button" onClick={() => moverMes(-1)} disabled={!puedeAtras} aria-label="Mes anterior">
-                                    <ChevronLeft size={18} aria-hidden />
-                                </button>
-                                <strong>
-                                    {MESES[mes.m - 1]} {mes.y}
-                                </strong>
-                                <button type="button" onClick={() => moverMes(1)} disabled={!puedeAdelante} aria-label="Mes siguiente">
-                                    <ChevronRight size={18} aria-hidden />
-                                </button>
-                            </div>
-                            <div className={styles.calendarioGrilla} role="group" aria-label={`Días de ${MESES[mes.m - 1]}`}>
-                                {CABECERA_SEMANA.map((d, i) => (
-                                    <span key={i} className={styles.calendarioSemana} aria-hidden>
-                                        {d}
-                                    </span>
-                                ))}
-                                {celdasMes(mes.y, mes.m).map((iso, i) =>
-                                    iso ? (
-                                        <button
-                                            key={iso}
-                                            type="button"
-                                            className={styles.calendarioDia}
-                                            disabled={!conCupo.has(iso)}
-                                            data-hoy={iso === hoyIso || undefined}
-                                            aria-pressed={fecha === iso && hora !== COORDINAR}
-                                            aria-label={`${diaCorto(iso)}${conCupo.has(iso) ? '' : ', sin horarios'}`}
-                                            onClick={() => {
-                                                setFecha(iso)
-                                                setHora('')
-                                            }}
-                                        >
-                                            {Number(iso.slice(8))}
-                                        </button>
-                                    ) : (
-                                        <span key={`h${i}`} />
-                                    )
-                                )}
-                            </div>
-                        </div>
-                        {diaElegido && (
-                            <div className={styles.asesorHoras} role="group" aria-label="Hora de la visita">
-                                {diaElegido.slots.map((h) => (
-                                    <button key={h} type="button" className={styles.asesorChip} aria-pressed={hora === h} onClick={() => setHora(h)}>
-                                        {h}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
-                    </>
-                )}
-
-                <button
-                    type="button"
-                    className={`${styles.asesorChip} ${styles.asesorCoordinar}`}
-                    aria-pressed={hora === COORDINAR}
-                    onClick={() => setHora(hora === COORDINAR ? '' : COORDINAR)}
-                >
-                    Prefiero coordinarlo con el asesor
-                </button>
-            </fieldset>
+            <a className={styles.asesorAgenda} href="/agendar-visita">
+                <CalendarDays size={22} strokeWidth={1.75} aria-hidden />
+                <span>
+                    <strong>¿Quieres conocer el terreno?</strong> Agenda tu visita a Lomas del Mar
+                </span>
+                <span aria-hidden>→</span>
+            </a>
 
             <ConsentimientoFormulario
                 consentimiento={consentimiento}
@@ -391,7 +279,7 @@ export default function CotizaAsesor({ plan, onElegirPlan }: { plan: PlanVerano;
 
             <div className={styles.asesorPie}>
                 <img src="/images/asesores/marcela-avatar.webp" alt="" width={48} height={48} loading="lazy" />
-                <p>Un asesor te escribe por WhatsApp en minutos, de 9 a 21 h, con tu cotización y para confirmar tu visita. Sin compromiso.</p>
+                <p>Un asesor te escribe por WhatsApp en minutos, de 9 a 21 h, con tu cotización. Sin compromiso.</p>
             </div>
         </form>
     )
