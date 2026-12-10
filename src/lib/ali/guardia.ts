@@ -30,11 +30,12 @@ const REGLAS: Regla[] = [
         motivo: 'El rol propio se dice siempre en futuro: "se van a entregar con rol propio".',
     },
     {
-        // Oferta de verano: el Minipie es "hasta agotar los cupos" (Nicolás,
-        // 10-12-2026: cupos limitados sí), sin fecha de término, y la cuota
-        // sube una vez al año. Los PDFs de Patricio traen estas frases.
-        patron: /por tiempo limitado|[uú]ltimos d[ií]as de la promo|cuotas? fijas?/gi,
-        motivo: 'El Minipie no tiene fecha de término (está disponible hasta agotar los cupos) y la cuota no es fija: se ajusta una vez al año según la tabla del contrato.',
+        // Oferta de verano: "por tiempo limitado" sí se puede decir (Patricio
+        // 10-12-2026, aprobado por Nicolás ese día; revierte la regla de la
+        // mañana). Lo que sigue prohibido es anunciar una fecha o un plazo que
+        // no existe, y "cuota fija": la cuota sube una vez al año.
+        patron: /[uú]ltimos d[ií]as de la promo|la promo(ci[oó]n)? (termina|vence|se acaba)|cuotas? fijas?/gi,
+        motivo: 'El Minipie no tiene una fecha de término anunciada (sí es por tiempo limitado y con cupos limitados, pero sin fecha ni cuenta regresiva) y la cuota no es fija: se ajusta una vez al año según la tabla del contrato.',
     },
     {
         // Alimin sí revisa la situación de deudas (Nicolás, 10-12-2026: "saquemos eso del dicom").
