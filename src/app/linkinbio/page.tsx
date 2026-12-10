@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Globe, Map, Sunset, Trees, Calendar, MessageCircle, ShieldCheck, Users, PiggyBank } from 'lucide-react';
+import { Globe, Map, Sunset, Trees, Calendar, MessageCircle, ShieldCheck, Users, PiggyBank, Gift } from 'lucide-react';
 import styles from './page.module.css';
 
 export const metadata = {
@@ -47,6 +47,13 @@ type BioLink = {
 
 export default function LinkInBio() {
   const links: BioLink[] = [
+    // Promoción Navidad Minipie primero y destacada (Nicolás, 10-12-2026).
+    {
+      title: 'Promo Navidad Minipie: pie desde $1.500.000',
+      url: '/verano/lomas-del-mar',
+      icon: <Gift size={20} />,
+      featured: true,
+    },
     {
       title: 'Página Web Oficial',
       url: '/',
