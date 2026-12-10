@@ -65,7 +65,7 @@
 
 .video {
     width: 100%;
-    height: 360px;
+    height: 400px;
     object-fit: cover;
     display: block;
 }
@@ -121,67 +121,16 @@
     color: rgba(255, 255, 255, 0.7);
 }
 
-.quoteCard {
-    border: var(--borde-tarjeta);
-    background: #fff;
-    border-radius: 22px;
-    padding: 32px;
-    box-shadow: 0 4px 20px rgba(50, 83, 102, 0.07);
-    min-height: 360px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+
+.desliza {
+    display: none;
 }
 
-.quoteMark {
-    font-family: var(--font-heading);
-    font-size: 3rem;
-    line-height: 1;
-    color: var(--verde-lima);
-    font-weight: 800;
-}
 
-.quoteText {
-    font-family: var(--font);
-    font-size: 1.05rem;
-    line-height: 1.6;
-    color: var(--text-heading-light);
-    margin: 8px 0 24px;
-}
 
-.quoteFooter {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
 
-.quoteAvatar {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #4ba646, #76d845);
-    color: #fff;
-    font-family: var(--font-heading);
-    font-weight: 700;
-    font-size: 0.9rem;
-    flex: none;
-}
 
-.quoteName {
-    font-family: var(--font-heading);
-    font-weight: 700;
-    font-size: 0.95rem;
-    color: var(--text-heading-light);
-}
 
-.quoteMeta {
-    font-family: var(--font);
-    font-size: 0.78rem;
-    color: var(--text-secondary-light);
-}
 
 .reviewsGrid {
     padding-bottom: 64px;
@@ -193,11 +142,16 @@
     gap: 20px;
 }
 
-/* Copia para el loop del cintillo móvil y comentario de Sebastián dentro del
-   cintillo: en PC no se muestran (ahí Sebastián va en la tarjeta grande). */
-.reviewDup,
-.soloMovil {
+/* Copia para el loop del cintillo móvil: en PC no se muestra. */
+.reviewDup {
     display: none;
+}
+
+/* PC: los cinco comentarios en una fila. */
+@media (min-width: 1100px) {
+    .reviewsTrack {
+        grid-template-columns: repeat(5, 1fr);
+    }
 }
 
 /* Celular: comentarios en cintillo bajo el video, corriendo de izquierda a derecha. */
@@ -207,21 +161,53 @@
         flex-direction: column;
     }
 
-    .featuredGrid {
-        display: contents;
-    }
-
     .header {
         order: 0;
     }
 
-    .videoCard {
+    .featuredGrid {
         order: 1;
-        margin-bottom: 18px;
+        display: flex;
+        gap: 12px;
+        margin: 0 -1rem;
+        padding: 0 1rem 6px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding: 0 1rem;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+
+    .featuredGrid::-webkit-scrollbar {
+        display: none;
+    }
+
+    .videoCard {
+        flex: 0 0 78%;
+        min-height: 0;
+        aspect-ratio: 4 / 5;
+        scroll-snap-align: start;
+    }
+
+    .video {
+        height: 100%;
+    }
+
+    .desliza {
+        display: block;
+        order: 2;
+        margin: 8px 0 18px;
+        text-align: center;
+        font-family: var(--font-heading);
+        font-weight: 600;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        color: #64748b;
     }
 
     .reviewsGrid {
-        order: 2;
+        order: 3;
         margin: 0 -1rem 24px;
         padding: 4px 0 8px;
         overflow: hidden;
@@ -229,17 +215,8 @@
         mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
     }
 
-    /* Su comentario ya corre en el cintillo. */
-    .quoteCard {
-        display: none;
-    }
-
     .reviewsGrid {
         margin-bottom: 48px;
-    }
-
-    .soloMovil {
-        display: block;
     }
 
     .reviewsTrack {
@@ -453,11 +430,6 @@
     }
 }
 
-@media (max-width: 900px) {
-    .featuredGrid {
-        grid-template-columns: 1fr;
-    }
-}
 
 @media (max-width: 768px) {
     .section {
@@ -466,9 +438,6 @@
 }
 
 
-.quoteCard:hover {
-    border-color: var(--borde-tarjeta-hover);
-}
 
 .reviewCard:hover {
     border-color: var(--borde-tarjeta-hover);
