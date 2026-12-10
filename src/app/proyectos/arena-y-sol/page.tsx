@@ -27,7 +27,7 @@ export const metadata: Metadata = {
                 url: '/images/arena_y_sol/hero-desktop-new.webp',
                 width: 1600,
                 height: 900,
-                alt: 'Vista aérea del loteo Arena y Sol en El Tabo',
+                alt: 'Vista aérea de Arena y Sol en El Tabo',
             },
         ],
     },
