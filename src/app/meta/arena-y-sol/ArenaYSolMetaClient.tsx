@@ -1,5 +1,6 @@
 'use client'
 
+import { CintilloNavidad } from '@/components/navidad/Navidad'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import { getUtmParams, newEventId, trackGoogleAdsLead } from '@/lib/track'
@@ -781,6 +782,8 @@ html{scroll-behavior:smooth}
 
             {/* ── Header fijo: marquesina + nav verde + progreso de scroll ── */}
             <header ref={headerRef} style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 998 }}>
+                {/* Promoción Navidad Minipie en todas las páginas (Nicolás, 10-12-2026). */}
+                <CintilloNavidad marcar={false} />
                 <div
                     style={{
                         background: navSolido ? '#0a1520' : 'transparent',

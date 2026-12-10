@@ -1,3 +1,4 @@
+import { CintilloNavidad } from '@/components/navidad/Navidad'
 import type { Metadata } from 'next'
 import { SITE } from '@/lib/constants'
 import MetaTrackPageView from '@/components/analytics/MetaTrackPageView'
@@ -63,6 +64,8 @@ export default function CotizarPage() {
 
     return (
         <main className={styles.pagina}>
+            {/* Promoción Navidad Minipie en todas las páginas (Nicolás, 10-12-2026). */}
+            <CintilloNavidad marcar={false} className={styles.cintilloPromo} />
             <MetaTrackPageView
                 eventName="ViewContent"
                 customData={{ content_name: 'Cotizar - Landing Redes', content_category: 'Real Estate' }}

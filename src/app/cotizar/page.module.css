@@ -328,3 +328,16 @@ select.input option {
         padding: 20px 18px;
     }
 }
+
+/* Cintillo de la Promoción Navidad Minipie, fijo arriba de la página. */
+.cintilloPromo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 3;
+}
+
+.pagina {
+    padding-top: 64px;
+}

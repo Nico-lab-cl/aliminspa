@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import { getUtmParams, newEventId, trackGoogleAdsLead } from '@/lib/track'
 import AliFloatingCharacter from '@/components/layout/AliFloatingCharacter'
-import { BTN_NAVIDAD, GuirnaldaLuces, HorizonteNavidad } from '@/components/navidad/Navidad'
+import { BTN_NAVIDAD, GuirnaldaLuces, HorizonteNavidad, CintilloNavidad } from '@/components/navidad/Navidad'
 import { FAQ_ARENA_Y_SOL } from './faq'
 import ConsentimientoFormulario, { useConsentimiento } from '@/components/consent/ConsentimientoFormulario'
 import SeccionCalculadora from '@/components/credito/SeccionCalculadora'
@@ -763,6 +763,8 @@ html{scroll-behavior:smooth}
 
             {/* ── Header fijo: marquesina + nav verde + progreso de scroll ── */}
             <header ref={headerRef} style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 998 }}>
+                {/* Promoción Navidad Minipie en todas las páginas (Nicolás, 10-12-2026). */}
+                <CintilloNavidad marcar={false} />
                 <div
                     style={{
                         background: navSolido ? '#0a1520' : 'transparent',

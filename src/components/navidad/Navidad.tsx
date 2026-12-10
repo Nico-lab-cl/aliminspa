@@ -57,14 +57,16 @@ export function GuirnaldaLuces() {
 
 /** Cintillo sobre el menú: Promoción Navidad Minipie, lleva a la landing
     (Nicolás, 10-12-2026). data-nosnippet: los buscadores no lo usan en el resumen. */
-export function CintilloNavidad() {
+/* marcar=false en las landings con encabezado propio: así no se aplica el ajuste
+   global de alto del menú (--navbar-height y #hero), que es solo para el Navbar. */
+export function CintilloNavidad({ marcar = true, className = '' }: { marcar?: boolean; className?: string } = {}) {
     if (!NAVIDAD_ACTIVA) return null
     return (
         <Link
             href="/verano/lomas-del-mar"
-            className={`${s.cintillo} crm-track-click`}
+            className={`${s.cintillo} crm-track-click ${className}`}
             data-nosnippet=""
-            data-navidad-cintillo=""
+            data-navidad-cintillo={marcar ? '' : undefined}
             data-crm-name="Promoción Minipie - Cintillo Navidad"
             data-crm-category="Promoción"
         >

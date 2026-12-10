@@ -551,13 +551,13 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
 
     /* ── Banner promo + contador ── */
     @keyframes promoDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
-    #promo-banner{position:fixed;top:0;left:0;right:0;z-index:300;height:var(--mp-banner-h);background:linear-gradient(135deg,#2d7a3a 0%,#4ba646 45%,#76d845 100%);border-bottom:1px solid rgba(255,255,255,.22);box-shadow:0 4px 22px rgba(0,0,0,.42)}
+    #promo-banner{position:fixed;top:0;left:0;right:0;z-index:300;height:var(--mp-banner-h);background:linear-gradient(90deg,#a3161c,#cf2a2e 50%,#a3161c);border-bottom:1px solid rgba(255,255,255,.22);box-shadow:0 4px 22px rgba(0,0,0,.42)}
     .promo-inner{max-width:1220px;margin:0 auto;height:100%;padding:0 20px;display:flex;align-items:center;justify-content:center;gap:20px}
     .promo-copy{display:flex;align-items:center;gap:9px;min-width:0}
-    .promo-dot{width:8px;height:8px;border-radius:50%;background:#fff;flex-shrink:0;animation:promoDot 1.2s ease-in-out infinite}
+    .promo-dot{width:8px;height:8px;border-radius:50%;background:#ffd766;flex-shrink:0;animation:promoDot 1.2s ease-in-out infinite}
     .promo-title{font:800 13px 'Montserrat',sans-serif;color:#fff;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
     .promo-sub{font:400 12px 'Roboto',sans-serif;color:rgba(255,255,255,.82);white-space:nowrap}
-    .promo-cta{background:#fff;color:#2d7a3a;border:none;padding:9px 18px;border-radius:100px;font:700 12px 'Montserrat',sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25);flex-shrink:0}
+    .promo-cta{text-decoration:none;background:#ffd766;color:#a3161c;border:none;padding:9px 18px;border-radius:100px;font:700 12px 'Montserrat',sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25);flex-shrink:0}
     /* Los anclas (#terrenos, #registro…) no deben quedar bajo el banner fijo */
     #minipie-landing section[id]{scroll-margin-top:calc(var(--mp-banner-h) + 8px)}
 
@@ -1035,11 +1035,11 @@ export default function LomasDelMarClient({ variante }: { variante?: VarianteLan
         <div className="promo-inner">
           <div className="promo-copy">
             <span className="promo-dot"></span>
-            <span className="promo-title">Financiamiento directo Alimin</span>
-            <span className="promo-sub">Sin banco · Sin aval · Sin importar tu DICOM</span>
+            <span className="promo-title">Promoción Navidad Minipie: pie desde $1.500.000</span>
+            <span className="promo-sub">Tu terreno en Lomas del Mar · Cupos limitados</span>
           </div>
 
-          <button onClick={toForm} className="promo-cta">COTIZAR MI TERRENO →</button>
+          <a href="/verano/lomas-del-mar" className="promo-cta crm-track-click" data-crm-name="Promoción Minipie - Barra superior Lomas" data-crm-category="Promoción">VER PROMOCIÓN →</a>
         </div>
       </div>
 

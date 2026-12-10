@@ -1,5 +1,6 @@
 'use client'
 
+import { CintilloNavidad } from '@/components/navidad/Navidad'
 import { useState, useEffect, CSSProperties } from 'react'
 import MetaTrackPageView from '@/components/analytics/MetaTrackPageView'
 import { getUtmParams, newEventId, trackGoogleAdsLead } from '@/lib/track'
@@ -271,6 +272,8 @@ export default function VentaTerrenosClient({ variante }: { variante?: VarianteL
 
             {/* ===================== HEADER ===================== */}
             <header style={s("position:sticky;top:0;z-index:60;background:linear-gradient(135deg,#3a9e48 0%,#4ba646 42%,#62c247 100%);box-shadow:0 4px 18px rgba(0,0,0,.25)")}>
+                {/* Promoción Navidad Minipie en todas las páginas (Nicolás, 10-12-2026). */}
+                <CintilloNavidad marcar={false} />
                 <div style={s("max-width:1280px;margin:0 auto;padding:0 22px;height:64px;display:flex;align-items:center;gap:24px")}>
                     <a href="#inicio" style={s("display:flex;align-items:center;gap:10px;text-decoration:none")}>
                         <img src={ASSET + '/logo-alimin-icon.png'} alt="Alimin Inmobiliaria" style={s("height:40px;width:auto;display:block")} />

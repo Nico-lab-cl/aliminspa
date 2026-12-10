@@ -41,6 +41,7 @@ export default function Navbar() {
     if (enLandingAds) {
         return (
             <header className={styles.header}>
+                <CintilloNavidad />
                 <nav className={styles.nav} aria-label="Navegación principal">
                     <a href="#inicio" className={styles.logo} aria-label={SITE.shortName}>
                         <Image
