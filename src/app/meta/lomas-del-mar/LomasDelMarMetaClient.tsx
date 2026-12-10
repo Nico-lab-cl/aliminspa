@@ -1461,7 +1461,7 @@ export default function LomasDelMarMetaClient() {
         
         <div style={{"position":"absolute","inset":"0","background":"linear-gradient(to top,rgba(10,18,28,.92) 0%,rgba(10,18,28,.3) 45%,transparent 100%)"}}></div>
         
-        <div style={{"position":"absolute","top":"14px","left":"14px","background":"rgba(118,216,69,.9)","backdropFilter":"blur(8px)","borderRadius":"100px","padding":"5px 12px","font":"700 11px 'Montserrat',sans-serif","color":"#fff"}}>📍 5 min</div>
+        <div style={{"position":"absolute","top":"14px","left":"14px","background":"rgba(118,216,69,.9)","backdropFilter":"blur(8px)","borderRadius":"100px","padding":"5px 12px","font":"700 11px 'Montserrat',sans-serif","color":"#fff"}}>📍 10 min</div>
         
         <div style={{"position":"absolute","bottom":"0","left":"0","right":"0","padding":"24px 20px"}}>
           <div style={{"font":"700 10px 'Montserrat',sans-serif","color":"rgba(255,255,255,.55)","textTransform":"uppercase","letterSpacing":".1em","marginBottom":"5px"}}>Playa</div>

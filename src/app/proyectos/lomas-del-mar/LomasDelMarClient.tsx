@@ -48,7 +48,7 @@ type TrackingWindow = {
 // Lugares cercanos: misma foto, textos y alt que antes; al tocar la tarjeta gira
 // y muestra qué encontrará el cliente (igual que en la página de inicio).
 const LUGARES = [
-  { img: '/assets/minipie/pasted-1782761706285-0.webp', alt: 'Playa El Tabo', min: '5 min', cat: 'Playa', titulo: 'El Tabo',
+  { img: '/assets/minipie/pasted-1782761706285-0.webp', alt: 'Playa El Tabo', min: '10 min', cat: 'Playa', titulo: 'El Tabo',
     desc: 'Playa icónica del litoral con arena extensa y aguas del Pacífico',
     info: ['Playa extensa de arena y costanera para caminar', 'Supermercados, comercio y restaurantes', 'Consultorio, bancos y bencineras', 'Centro del pueblo y feria'] },
   { img: '/assets/minipie/pasted-1782761902415-0.webp', alt: 'Quebrada de Córdova', min: '8 min', cat: 'Naturaleza', titulo: 'Quebrada de Córdova',
