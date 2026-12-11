@@ -14,20 +14,38 @@
 interface Regla {
     patron: RegExp
     motivo: string
+    /**
+     * Libertad y Alegría sí está entregado (Patricio, 11-12-2026): ahí la
+     * entrega inmediata, la recepción final y los roles se dicen en presente.
+     * Estas reglas no se aplican al mensaje que habla de ese proyecto.
+     */
+    exceptoLibertad?: boolean
 }
+
+/** El párrafo (mensaje) que contiene esa posición del texto. */
+function parrafoDe(texto: string, pos: number): string {
+    const desde = texto.lastIndexOf('\n\n', pos) + 1
+    const hasta = texto.indexOf('\n\n', pos)
+    return texto.slice(desde, hasta === -1 ? texto.length : hasta)
+}
+
+const LIBERTAD = /libertad y alegr[ií]a/i
 
 const REGLAS: Regla[] = [
     {
         patron: /entrega inmediata|inmediata entrega|listos? para (construir|edificar)|construir (de inmediato|altiro|ya mismo)/gi,
-        motivo: 'Ningún proyecto es de entrega inmediata ni está listo para construir: Arena y Sol se entrega en 2027 aproximadamente y Lomas del Mar por etapas desde fines de 2027.',
+        motivo: 'Lomas del Mar y Arena y Sol no son de entrega inmediata ni están listos para construir: Arena y Sol se entrega en 2027 aproximadamente y Lomas del Mar por etapas desde fines de 2027. El único entregado es Libertad y Alegría, y eso va en su propio mensaje.',
+        exceptoLibertad: true,
     },
     {
         patron: /(tiene|tienen|con|cuenta con|cuentan con|ya está|ya están|obtuvo|obtuvieron)( la)? recepci[oó]n (final|municipal)/gi,
-        motivo: 'Ningún proyecto tiene recepción final todavía: la escritura se va a firmar cuando la tenga.',
+        motivo: 'Lomas del Mar y Arena y Sol no tienen recepción final todavía: la escritura se va a firmar cuando la tengan.',
+        exceptoLibertad: true,
     },
     {
         patron: /(ya )?(tiene|tienen|con) (su |sus )?rol(es)? propios?( (inscritos?|asignados?))?|rol propio (inscrito|asignado)|✅\s*rol propio/gi,
-        motivo: 'El rol propio se dice siempre en futuro: "se van a entregar con rol propio".',
+        motivo: 'En Lomas del Mar y Arena y Sol el rol propio se dice siempre en futuro: "se van a entregar con rol propio".',
+        exceptoLibertad: true,
     },
     {
         // Oferta de verano: "por tiempo limitado" sí se puede decir (Patricio
@@ -75,6 +93,7 @@ export function afirmacionesProhibidas(texto: string): string[] {
         for (const m of texto.matchAll(r.patron)) {
             const antes = texto.slice(Math.max(0, (m.index ?? 0) - 40), m.index ?? 0)
             if (BIEN_ANTES.test(antes)) continue
+            if (r.exceptoLibertad && LIBERTAD.test(parrafoDe(texto, m.index ?? 0))) continue
             motivos.add(`"${m[0].trim()}": ${r.motivo}`)
         }
     }

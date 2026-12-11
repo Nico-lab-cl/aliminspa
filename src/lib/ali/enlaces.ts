@@ -47,6 +47,7 @@ export function separarEnlaces(texto: string): { texto: string; botones: BotonEn
         for (const b of mapas) {
             if (/lomas|-33.46/i.test(b.url)) b.titulo = 'Mapa Lomas del Mar'
             else if (/arena|-33.43/i.test(b.url)) b.titulo = 'Mapa Arena y Sol'
+            else if (/libertad|-33.45/i.test(b.url)) b.titulo = 'Mapa Libertad'
         }
     }
     return { texto: limpio, botones }
