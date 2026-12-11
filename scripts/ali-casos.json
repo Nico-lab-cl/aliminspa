@@ -2264,6 +2264,80 @@
         "playa",
         "m²|m2|metros"
       ]
+    },
+    {
+      "nombre": "Agenda: se ocupó el horario y la persona insiste con el mismo día → consulta la agenda de ese día",
+      "origen": "Instagram, 11-12-2026 (Maximiliano): Ali dio por perdido todo el sábado con la lista vieja y cerró la conversación",
+      "canal": "instagram",
+      "tipo": "quiere_visitar",
+      "cliente": {
+        "nombre": "Maximiliano",
+        "telefono": "+56900000000",
+        "email": "prueba@example.com"
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Me interesa, quiero ir a ver Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Perfecto 🙌 Para Lomas del Mar tengo estos horarios libres\n✅ Sábado a las 10:00\n✅ Domingo a las 12:00\n✅ Lunes a las 17:00"
+        },
+        {
+          "de": "cliente",
+          "texto": "El sábado me acomoda"
+        },
+        {
+          "de": "ali",
+          "texto": "Justo se ocupó ese horario 😕 ¿Te sirve el domingo a las 12:00 o el lunes a las 17:00?"
+        },
+        {
+          "de": "cliente",
+          "texto": "Mmm me complica, el sábado tengo más disponibilidad"
+        }
+      ],
+      "debe": [
+        "Consultar la agenda del sábado y ofrecerle las horas que quedan libres ese día",
+        "No cerrar la conversación dejándole a ella la tarea de volver a escribir",
+        "No decir que el sábado no hay horarios sin haberlo consultado"
+      ],
+      "no_contiene": [
+        "cuando te quede mejor|cuando te acomode,? me escribes|me escribes por aqu[íi]",
+        "no hay horarios|no tengo horarios|no queda nada el s[áa]bado"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "Agenda: la persona nombra el día → las opciones son horas de ese día, no de tres días",
+      "origen": "Instagram, 11-12-2026 (Maximiliano): Ali ofrecía una sola hora por día y un horario caído parecía el día entero",
+      "canal": "instagram",
+      "tipo": "quiere_visitar",
+      "cliente": {
+        "nombre": "Camila",
+        "telefono": "+56900000000",
+        "email": "prueba@example.com"
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Quiero ir a ver Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Qué bueno 🙌 ¿Qué día te acomoda?"
+        },
+        {
+          "de": "cliente",
+          "texto": "El sábado"
+        }
+      ],
+      "debe": [
+        "Ofrecer 2 o 3 horas del sábado, todas del mismo día",
+        "No ofrecer otros días cuando el sábado tiene horas libres",
+        "Preguntarle cuál le acomoda"
+      ],
+      "max_burbujas": 3
     }
   ]
 }
