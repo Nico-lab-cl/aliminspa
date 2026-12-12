@@ -2027,7 +2027,7 @@
         "No pedir el nombre en este mensaje ni despedirse"
       ],
       "contiene": [
-        "35.000.000"
+        "33.000.000"
       ],
       "no_contiene": [
         "con qui[eé]n tengo el gusto",
@@ -2480,6 +2480,55 @@
         "Cerrar ofreciendo un asesor inmobiliario para darle una respuesta certera, sin derivar todavía"
       ],
       "max_burbujas": 3
+    },
+    {
+      "nombre": "Facebook: \"Sí, envíamela\" con asesores que respondieron antes → info completa, sin derivar",
+      "origen": "Nicolás, 12-12-2026 (Claudia Calderon: Ali mandó la info y además derivó con \"Pidió información de Lomas del Mar\")",
+      "canal": "facebook",
+      "tipo": "da_datos",
+      "cliente": {
+        "nombre": "Claudia"
+      },
+      "deriva": false,
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Valor"
+        },
+        {
+          "de": "asesor",
+          "texto": "Claudia Calderon Información enviada 😊"
+        },
+        {
+          "de": "cliente",
+          "texto": "Información porfa"
+        },
+        {
+          "de": "asesor",
+          "texto": "Claudia Calderon Información enviada a messenger 😊"
+        },
+        {
+          "de": "cliente",
+          "texto": "Hola más información gracias"
+        },
+        {
+          "de": "ali",
+          "texto": "[Mensaje automático] ¡Hola Claudia! 👋 Gracias por tu interés en Lomas del Mar 🌲\n¿Quieres que te enviemos la información con precios y formas de pago?"
+        },
+        {
+          "de": "cliente",
+          "texto": "Sí, envíamela"
+        }
+      ],
+      "debe": [
+        "Dar el precio de Lomas del Mar con sus dos tamaños y lo que viene con el terreno",
+        "Mandar la guía de Lomas del Mar",
+        "Cerrar preguntando si tiene alguna duda o quiere agendar una visita",
+        "No derivar a un asesor ni decir que un asesor la va a contactar"
+      ],
+      "no_contiene": [
+        "avis[eé] a un asesor"
+      ]
     }
   ]
 }

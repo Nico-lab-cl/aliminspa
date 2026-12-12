@@ -450,6 +450,18 @@ function historial(entrada: EntradaRedes, fotos: Map<number, FotoBase64>): Anthr
     return mensajes
 }
 
+/** Contestó que sí (botón "Sí, envíamela", "sí", 👍) al automático "¿Quieres que te enviemos la información…?". */
+function aceptaLaInformacion(entrada: EntradaRedes) {
+    const ultimoAli = [...entrada.mensajes].reverse().find(m => m.de === 'ali')
+    const ultimos: MensajeRedes[] = []
+    for (let i = entrada.mensajes.length - 1; i >= 0 && entrada.mensajes[i].de === 'cliente'; i--) ultimos.unshift(entrada.mensajes[i])
+    return (
+        Boolean(ultimoAli && /^\[Mensaje automático/.test(ultimoAli.texto) && /enviemos la informaci[oó]n/i.test(ultimoAli.texto)) &&
+        ultimos.length > 0 &&
+        ultimos.every(m => !m.imagenUrl && esAceptacion(m.texto))
+    )
+}
+
 function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
     if (entrada.tarea) return datosDeTarea(entrada)
     const ahora = new Date().toLocaleString('es-CL', {
@@ -487,10 +499,7 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
     // información…?" con un botón "Sí, envíamela" (Patricio, 29-11-2026). Si
     // contesta que sí, Ali manda la información y el brochure en PDF.
     const ultimoAliCualquiera = [...entrada.mensajes].reverse().find(m => m.de === 'ali')
-    const aceptaInfo =
-        Boolean(ultimoAliCualquiera && esBrochure(ultimoAliCualquiera) && /enviemos la informaci[oó]n/i.test(ultimoAliCualquiera.texto)) &&
-        ultimos.length > 0 &&
-        ultimos.every(m => !m.imagenUrl && esAceptacion(m.texto))
+    const aceptaInfo = aceptaLaInformacion(entrada)
     const textoAuto = ultimoAliCualquiera?.texto ?? ''
     const proyectoAuto = /lomas del mar/i.test(textoAuto) && !/arena y sol/i.test(textoAuto) ? 'Lomas del Mar' : /arena y sol/i.test(textoAuto) && !/lomas del mar/i.test(textoAuto) ? 'Arena y Sol' : null
     // Postventa, fuera de tema, reclamo, etc.: no se le pide el nombre aunque sea el primer mensaje.
@@ -734,6 +743,14 @@ export async function conversarRedes(
             documentos: correo ? (ctx.documentos ?? []) : [],
             publica: null,
         }
+    }
+    // Si solo aceptó que le enviemos la información, no hay nada que derivar
+    // (Claudia Calderon, Facebook 12-12-2026: tocó "Sí, envíamela", Ali le mandó
+    // todo y además derivó con el motivo "Pidió información de Lomas del Mar").
+    // Se descarta acá y no sacando la herramienta, para no romper la caché.
+    if (ctx.derivacion && aceptaLaInformacion(entrada)) {
+        console.log(`[ali:${entrada.canal}] Derivación descartada al aceptar la información: ${ctx.derivacion.motivo}`)
+        ctx.derivacion = null
     }
     if (!final && ctx.derivacion) final = 'Ya le avisé a un asesor y te responde por este mismo chat a la brevedad 🙌'
     const ultimoCliente = [...entrada.mensajes].reverse().find(m => m.de === 'cliente')

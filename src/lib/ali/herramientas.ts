@@ -243,7 +243,7 @@ export const HERRAMIENTAS: Anthropic.Tool[] = [
     {
         name: 'derivar_a_asesor',
         description:
-            'Avisa a los asesores (push en el CRM y mensaje al grupo de WhatsApp de leads) para que una persona tome la conversación. Úsala en los casos de derivación de tus instrucciones.',
+            'Avisa a los asesores (push en el CRM y mensaje al grupo de WhatsApp de leads) para que una persona tome la conversación. Úsala SOLO en los casos de "Cuándo derivar a un asesor": pide hablar con una persona o que la llamen, quiere reservar con una persona, Libertad y Alegría, aceptó el asesor que le ofreciste por un dato que no tienes, está molesta y aceptó que alguien lo revise, o ya es cliente (postventa). NUNCA porque pidió información, precios, la guía o una visita, ni porque antes le escribió un asesor: eso lo respondes tú.',
         input_schema: {
             type: 'object',
             properties: {
