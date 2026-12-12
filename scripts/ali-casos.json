@@ -2425,6 +2425,39 @@
         "no (pude|logr[eé]) ver",
         "reenv[ií]a"
       ]
+    },
+    {
+      "nombre": "Messenger: \"¿son con entrega inmediata?\" en Arena y Sol → cierre, reja, fosa y permiso de obra",
+      "origen": "Patricio, 12-12-2026 (Ali dijo \"entrega inmediata\" y las obras 2027, sin aclarar que aún no se puede construir la casa)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "cliente": {
+        "nombre": "Camila"
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Arena y Sol, ¿dónde queda?"
+        },
+        {
+          "de": "ali",
+          "texto": "Arena y Sol está a 8 minutos en auto de la playa. Te dejo la ubicación en Google Maps 👇"
+        },
+        {
+          "de": "cliente",
+          "texto": "Son con entrega inmediata?"
+        }
+      ],
+      "debe": [
+        "Decir que Arena y Sol tiene entrega inmediata al firmar la promesa de compraventa",
+        "Decir que de inmediato puede hacer el cierre perimetral, la reja frontal y la instalación de la fosa",
+        "Decir que la casa todavía no se puede construir porque el permiso de obra está en tramitación y viene muy pronto, sin fecha"
+      ],
+      "no_contiene": [
+        "2027",
+        "recepción final"
+      ],
+      "max_burbujas": 3
     }
   ]
 }

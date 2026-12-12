@@ -48,7 +48,7 @@ const REGLAS: Regla[] = [
     },
     {
         patron: /listos? para (construir|edificar)|construir (de inmediato|altiro|ya mismo)/gi,
-        motivo: 'Lomas del Mar y Arena y Sol no están listos para construir: en Arena y Sol falta el permiso de edificación (viene pronto, sin fecha) y Lomas del Mar se entrega por etapas. El único listo para construir es Libertad y Alegría, y eso va en su propio mensaje.',
+        motivo: 'Lomas del Mar y Arena y Sol no están listos para construir: en Arena y Sol falta el permiso de obra (está en tramitación, muy pronto, sin fecha; mientras tanto puede hacer cierre perimetral, reja frontal y fosa) y Lomas del Mar se entrega por etapas. El único listo para construir es Libertad y Alegría, y eso va en su propio mensaje.',
         exceptoLibertad: true,
     },
     {
