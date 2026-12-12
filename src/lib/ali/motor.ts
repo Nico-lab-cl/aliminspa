@@ -38,7 +38,13 @@ const MODELO = 'claude-haiku-5-5'
 const ESPERA_RAFAGA_MS = 1500
 /** Vueltas máximas de herramientas por respuesta, para que un error nunca quede girando. */
 const MAX_VUELTAS = 6
-/** Fotos más recientes que se le muestran al modelo; las anteriores van como texto. */
+/**
+ * Tope de salida por llamada. Un chat de Ali ronda 150–400 tokens y un correo
+ * completo unos 700; 4096 solo servía para que una respuesta descontrolada
+ * saliera cara (12-12-2026).
+ */
+const MAX_TOKENS = 1500
+/** Fotos sin responder que se le muestran al modelo; las demás van como texto. */
 const MAX_FOTOS = 2
 
 const TIPOS_DE_IMAGEN = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp'])
@@ -253,7 +259,7 @@ function resumenCorto(contexto: ContextoAli) {
         .slice(0, 500)
 }
 
-/** Fecha, hora y datos del cliente: van fuera del bloque cacheado. */
+/** Fecha, hora y datos del cliente: van al final del último mensaje, después del caché. */
 function datosDelMomento(contexto: ContextoAli, intencion: Intencion | null) {
     const ultimoDeAli = [...contexto.mensajes].reverse().find(m => m.de === 'ali')?.texto ?? null
     const ahora = new Date().toLocaleString('es-CL', {
@@ -283,9 +289,15 @@ function datosDelMomento(contexto: ContextoAli, intencion: Intencion | null) {
         .join('\n')
 }
 
-/** Arma el historial en el formato de la API, con las fotos más recientes. */
+/**
+ * Arma el historial en el formato de la API. Solo las fotos que todavía no
+ * se responden van como imagen (12-12-2026): las ya respondidas costaban
+ * 1.000–1.500 tokens cada una en cada turno y Ali ya dijo lo que vio en ellas.
+ */
 async function historial(contexto: ContextoAli, sesion: ChatSession | null) {
+    const ultimaRespuesta = contexto.mensajes.map(m => m.de).findLastIndex(de => de !== 'cliente')
     const fotos = contexto.mensajes
+        .slice(ultimaRespuesta + 1)
         .filter(m => m.de === 'cliente' && m.adjunto?.tipo === 'image' && TIPOS_DE_IMAGEN.has(m.adjunto.mimeType))
         .slice(-MAX_FOTOS)
         .map(m => m.id)
@@ -373,16 +385,18 @@ export async function conversar(
     const herramientasActivas = HERRAMIENTAS.filter(h => !apagadas.includes(h.name))
     const extra = config ? bloqueRemoto(config, nombres) : null
 
+    // Lo aprobado en el CRM web (extra) ya no lleva punto de caché propio:
+    // queda cacheado junto con el historial (ver correrModelo).
     const system: Anthropic.TextBlockParam[] = [
         { type: 'text', text: INSTRUCCIONES_ALI, cache_control: { type: 'ephemeral' } },
-        ...(extra ? [{ type: 'text' as const, text: extra, cache_control: { type: 'ephemeral' as const } }] : []),
+        ...(extra ? [{ type: 'text' as const, text: extra }] : []),
         // Si la persona ya llegó a la visita y el Cierre está encendido.
         ...cierre.bloques,
-        { type: 'text', text: datosDelMomento(contexto, intencion) },
     ]
 
     const final = await correrModelo({
         system,
+        momento: datosDelMomento(contexto, intencion),
         mensajes,
         tools: herramientasActivas,
         herramientas,
@@ -435,6 +449,12 @@ export async function conversarWebPrueba(
  */
 export async function correrModelo(p: {
     system: Anthropic.TextBlockParam[]
+    /**
+     * Fecha, hora, memoria del CRM y guía del mensaje: cambia en cada turno.
+     * Va al final del último mensaje, después del punto de caché, para que la
+     * conversación anterior se lea del caché (12-12-2026).
+     */
+    momento: string
     mensajes: Anthropic.MessageParam[]
     tools: Anthropic.Tool[]
     herramientas: ContextoHerramientas
@@ -478,13 +498,14 @@ export async function correrModelo(p: {
     // Oficina IA: el personaje se pone a trabajar (sin datos del cliente).
     const agenteOficina = p.agente === 'cierre' ? 'cierre' : 'ali'
     if (!p.prueba) oficinaTrabaja(agenteOficina, p.canal)
+    const base = agregarMomento(mensajes, p.momento)
     for (let vuelta = 0; vuelta < MAX_VUELTAS; vuelta++) {
         const respuesta = await anthropic().messages.create({
             model: MODELO,
-            max_tokens: 4096,
+            max_tokens: MAX_TOKENS,
             system,
             tools: p.tools,
-            messages: mensajes,
+            messages: conPuntoDeCache(mensajes, base),
         })
 
         const uso = respuesta.usage
@@ -499,7 +520,7 @@ export async function correrModelo(p: {
             cache_creation_input_tokens: uso.cache_creation_input_tokens,
         })
         console.log(
-            `[ali${p.prueba ? ':prueba' : ''}${p.canal === 'web' ? '' : `:${p.canal}`}${p.agente === 'cierre' ? ':cierre' : ''}] vuelta ${vuelta + 1}: ${respuesta.stop_reason} · entrada ${uso.input_tokens} (caché ${uso.cache_read_input_tokens ?? 0}) · salida ${uso.output_tokens}${p.etiquetaConfig ? ` · config ${p.etiquetaConfig}` : ''}`
+            `[ali${p.prueba ? ':prueba' : ''}${p.canal === 'web' ? '' : `:${p.canal}`}${p.agente === 'cierre' ? ':cierre' : ''}] vuelta ${vuelta + 1}: ${respuesta.stop_reason} · entrada ${uso.input_tokens} (caché leído ${uso.cache_read_input_tokens ?? 0}, escrito ${uso.cache_creation_input_tokens ?? 0}) · salida ${uso.output_tokens}${p.etiquetaConfig ? ` · config ${p.etiquetaConfig}` : ''}`
         )
 
         if (respuesta.stop_reason !== 'tool_use') {
@@ -580,6 +601,55 @@ export async function correrModelo(p: {
     }
 
     throw new Error('Ali superó el máximo de vueltas de herramientas')
+}
+
+/**
+ * Pone los datos del momento al final del último turno del cliente (o del
+ * aviso interno de una tarea) y devuelve dónde quedó el punto de caché: el
+ * bloque justo antes de ellos. Así el prefijo cacheado (herramientas, ficha y
+ * conversación hasta ese bloque) es el mismo en el próximo mensaje, cuando la
+ * hora y la memoria ya cambiaron.
+ */
+function agregarMomento(mensajes: Anthropic.MessageParam[], momento: string) {
+    const bloque: Anthropic.TextBlockParam = {
+        type: 'text',
+        text: `[Datos del momento, del sistema: no los escribió el cliente y no los menciones como un mensaje suyo]\n${momento}`,
+    }
+    const ultimo = mensajes[mensajes.length - 1]
+    if (!ultimo || ultimo.role !== 'user') {
+        mensajes.push({ role: 'user', content: [bloque] })
+        return { mensaje: mensajes.length - 1, bloque: -1 }
+    }
+    const contenido: Anthropic.ContentBlockParam[] =
+        typeof ultimo.content === 'string' ? [{ type: 'text', text: ultimo.content }] : [...ultimo.content]
+    ultimo.content = [...contenido, bloque]
+    return { mensaje: mensajes.length - 1, bloque: contenido.length - 1 }
+}
+
+/**
+ * Los mensajes para la API con un solo punto de caché en la conversación
+ * (la API acepta 4 y la ficha, lo de redes y el Cierre ya usan hasta 3):
+ * - primera vuelta: el bloque antes de los datos del momento, que el próximo
+ *   mensaje del cliente vuelve a encontrar en el caché;
+ * - vueltas de herramientas o reescrituras: el final del último mensaje, y la
+ *   API encuentra lo cacheado en la primera vuelta mirando hacia atrás.
+ * No toca el historial guardado: copia solo el bloque marcado.
+ */
+function conPuntoDeCache(mensajes: Anthropic.MessageParam[], base: { mensaje: number; bloque: number }) {
+    const ultimo = mensajes.length - 1
+    const i = ultimo === base.mensaje ? base.mensaje : ultimo
+    const j = ultimo === base.mensaje ? base.bloque : -2
+    if (j === -1) return mensajes
+    const m = mensajes[i]
+    const contenido: Anthropic.ContentBlockParam[] =
+        typeof m.content === 'string' ? [{ type: 'text', text: m.content }] : [...m.content]
+    const k = j === -2 ? contenido.length - 1 : j
+    const marcable = contenido[k]
+    if (!marcable || marcable.type === 'thinking' || marcable.type === 'redacted_thinking') return mensajes
+    contenido[k] = { ...marcable, cache_control: { type: 'ephemeral' } } as Anthropic.ContentBlockParam
+    const copia = [...mensajes]
+    copia[i] = { ...m, content: contenido } as Anthropic.MessageParam
+    return copia
 }
 
 /**
