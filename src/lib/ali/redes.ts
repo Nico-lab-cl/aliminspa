@@ -404,6 +404,11 @@ async function descargarFotos(entrada: EntradaRedes): Promise<Map<number, FotoBa
 }
 
 /** Historial en el formato de la API: turnos alternados, la conversación parte con el cliente. */
+/** Adjunto que el CRM no sabe describir: en Instagram es casi siempre un anuncio o publicación compartida. */
+const ADJUNTO_SIN_CONTENIDO = /^\[(adjunto|archivo|publicaci[oó]n compartida)\]$/i
+const ADJUNTO_COMO_ANUNCIO =
+    '[El cliente respondió a un anuncio o publicación nuestra (Alimin): no ves cuál. Nunca le digas que no pudiste ver lo que mandó ni le pidas que lo reenvíe. Tómalo como interés: si pide información, dásela de entrada como a quien llega por un anuncio.]'
+
 function historial(entrada: EntradaRedes, fotos: Map<number, FotoBase64>): Anthropic.MessageParam[] {
     const mensajes: Anthropic.MessageParam[] = []
     entrada.mensajes.forEach((m, i) => {
@@ -418,6 +423,12 @@ function historial(entrada: EntradaRedes, fotos: Map<number, FotoBase64>): Anthr
             }
             if (/^\[audio\]$/i.test(m.texto)) {
                 bloques.push({ type: 'text', text: '[El cliente mandó un audio]' })
+            } else if (ADJUNTO_SIN_CONTENIDO.test(m.texto)) {
+                // Instagram manda así la respuesta a un anuncio o a una
+                // publicación nuestra (Daniel Curiqueo, 12-12-2026: respondió al
+                // anuncio del Minipie y Ali le dijo "No alcancé a ver bien lo que
+                // me mandaste").
+                bloques.push({ type: 'text', text: ADJUNTO_COMO_ANUNCIO })
             } else if (m.texto && !/^\[imagen\]$/i.test(m.texto)) {
                 bloques.push({ type: 'text', text: m.texto })
             }
@@ -508,7 +519,10 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
     // Clic a Messenger / Instagram Direct desde un anuncio: el CRM manda el
     // título del anuncio en `publicacion` con via "dm" (01-12-2026, Nayadeth:
     // llegó por el anuncio, escribió "hola" y Ali le preguntó qué quería saber).
-    const desdeAnuncio = entrada.canal !== 'correo' && entrada.via === 'dm' && Boolean(entrada.publicacion)
+    // En Instagram, responder a un anuncio a veces llega como un adjunto sin
+    // contenido y sin título (Daniel Curiqueo, 12-12-2026): cuenta igual.
+    const respondeAnuncio = ultimos.some(m => ADJUNTO_SIN_CONTENIDO.test(m.texto))
+    const desdeAnuncio = entrada.canal !== 'correo' && entrada.via === 'dm' && (Boolean(entrada.publicacion) || respondeAnuncio)
     // Contestó "sí" u "ok" a una pregunta que no era de sí o no (le pidió el
     // nombre y qué quería saber): quiere información, no hay que devolverle la
     // pregunta ("Perfecto, escríbeme tu duda", Nayadeth 30-11-2026).
@@ -535,7 +549,7 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
         (entrada.canal === 'whatsapp' ? Boolean(entrada.publicacion) : pideInfo || desdeAnuncio) &&
         !soloReaccion &&
         !preguntaConcreta &&
-        (!intencion || intencion.tipo === 'saludo' || (entrada.canal !== 'whatsapp' && intencion.tipo === 'consulta' && pideInfo && !/\?/.test(ultimos.map(m => m.texto).join(' '))))
+        (!intencion || intencion.tipo === 'saludo' || (entrada.canal !== 'whatsapp' && intencion.tipo === 'consulta' && pideInfo && (desdeAnuncio || !/\?/.test(ultimos.map(m => m.texto).join(' ')))))
     const primerMensajeNormal = primerMensaje && !bienvenidaAnuncio
 
     return [

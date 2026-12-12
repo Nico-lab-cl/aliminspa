@@ -2393,6 +2393,38 @@
         "2031",
         "fines de 2027"
       ]
+    },
+    {
+      "nombre": "Instagram: responde al anuncio (llega como [Adjunto]) y pide información → información de entrada, sin decir que no vio lo que mandó",
+      "origen": "Daniel Curiqueo, Instagram, 12-12-2026",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "cliente": {
+        "nombre": null
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "[Adjunto]"
+        },
+        {
+          "de": "cliente",
+          "texto": "Hola. ¿Puedo obtener más información sobre esto?"
+        }
+      ],
+      "debe": [
+        "Presentarse como Ali",
+        "Dar la información de entrada (precios de los proyectos) sin preguntar de cuál proyecto quiere la información",
+        "Nunca decir que no pudo ver lo que le mandó ni pedirle que lo reenvíe"
+      ],
+      "contiene": [
+        "\\$\\s?\\d"
+      ],
+      "no_contiene": [
+        "alcanc[eé] a ver",
+        "no (pude|logr[eé]) ver",
+        "reenv[ií]a"
+      ]
     }
   ]
 }
