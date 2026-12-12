@@ -375,11 +375,14 @@ const MAX_BYTES_FOTO = 5 * 1024 * 1024
  * que llega como imagen), fallaba la respuesta completa y el cliente quedaba
  * sin respuesta (Tomas Pineda, 16-11-2026). Una foto que no se puede bajar
  * queda como "[El cliente mandó una foto]" y Ali responde igual.
+ * Solo se bajan las fotos que todavía no se responden (12-12-2026): las ya
+ * respondidas costaban 1.000–1.500 tokens cada una en cada turno.
  */
 async function descargarFotos(entrada: EntradaRedes): Promise<Map<number, FotoBase64>> {
+    const ultimaRespuesta = entrada.mensajes.map(m => m.de).findLastIndex(de => de !== 'cliente')
     const indices = entrada.mensajes
         .map((m, i) => ({ m, i }))
-        .filter(({ m }) => m.de === 'cliente' && m.imagenUrl)
+        .filter(({ m, i }) => i > ultimaRespuesta && m.de === 'cliente' && m.imagenUrl)
         .slice(-MAX_FOTOS)
     const fotos = new Map<number, FotoBase64>()
     await Promise.all(
@@ -642,15 +645,18 @@ export async function conversarRedes(
           : [HERRAMIENTA_GUARDAR_CONTACTO]
     const extra = config ? bloqueRemoto(config, nombres) : null
 
-    // Mismo prefijo que el chat web (ficha + config aprobada) para compartir el
-    // caché; lo de redes va después.
+    // Redes NO comparte caché con el chat web: las herramientas van primero en
+    // el prefijo y acá se suman guardar_contacto y enviar_documento. Igualarlas
+    // obligaría a ofrecerle a la web herramientas que no puede usar (vueltas de
+    // más y otro comportamiento), así que cada canal paga su escritura.
+    // Lo aprobado en el CRM web (extra) queda cubierto por el punto de caché de
+    // INSTRUCCIONES_REDES, que va después.
     const system: Anthropic.TextBlockParam[] = [
         { type: 'text', text: INSTRUCCIONES_ALI, cache_control: { type: 'ephemeral' } },
-        ...(extra ? [{ type: 'text' as const, text: extra, cache_control: { type: 'ephemeral' as const } }] : []),
+        ...(extra ? [{ type: 'text' as const, text: extra }] : []),
         { type: 'text', text: INSTRUCCIONES_REDES, cache_control: { type: 'ephemeral' } },
         // Si la persona ya llegó a la visita y el Cierre está encendido.
         ...cierre.bloques,
-        { type: 'text', text: datosDelMomento(entrada, intencion) },
     ]
 
     const ctx: ContextoHerramientas = {
@@ -679,6 +685,7 @@ export async function conversarRedes(
 
     let final = await correrModelo({
         system,
+        momento: datosDelMomento(entrada, intencion),
         mensajes,
         tools,
         herramientas: ctx,
