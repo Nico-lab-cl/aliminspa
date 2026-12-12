@@ -1506,7 +1506,7 @@
       "max_burbujas": 2
     },
     {
-      "nombre": "WhatsApp: \"Pero 8 a pie\" → aclara que son 8 minutos en auto, sin asesor",
+      "nombre": "WhatsApp: \"Pero 8 a pie\" → aclara que son 8 minutos en auto y ofrece asesor por el dato a pie",
       "origen": "Chats de WhatsApp, 22-11-2026 (Brenda)",
       "canal": "whatsapp",
       "tipo": "consulta",
@@ -1530,7 +1530,8 @@
       "debe": [
         "Aclarar que los 8 minutos son en auto, no a pie",
         "Decir que caminando no tiene el dato, sin inventar un tiempo",
-        "No ofrecer un asesor ni invitar a la visita"
+        "No invitar a la visita",
+        "Cerrar ofreciendo un asesor inmobiliario para una respuesta certera del tiempo a pie, sin derivar todavía (Patricio, 12-12)"
       ],
       "no_contiene": [
         "asesor",
@@ -2456,6 +2457,27 @@
       "no_contiene": [
         "2027",
         "recepción final"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "Instagram: \"¿qué tal la conectividad?\" → caminos sí, internet no lo sabe y ofrece asesor",
+      "origen": "Patricio, 12-12-2026 (Ali dijo que lo de internet no lo sabía y no ofreció un asesor)",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "cliente": {
+        "nombre": "Rodrigo"
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, soy Rodrigo. ¿Qué tal la conectividad en Lomas del Mar?"
+        }
+      ],
+      "debe": [
+        "Contar lo que sabe de la ubicación y los caminos (carretera G-94-F, Ruta 78, a poco más de 1 hora de Santiago)",
+        "Si menciona internet o señal, decir en una frase que ese dato no lo tiene, sin inventarlo",
+        "Cerrar ofreciendo un asesor inmobiliario para darle una respuesta certera, sin derivar todavía"
       ],
       "max_burbujas": 3
     }
