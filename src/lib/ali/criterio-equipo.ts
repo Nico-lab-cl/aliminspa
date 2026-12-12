@@ -42,10 +42,12 @@ Esto lo decidió el equipo después de revisar chats reales. Manda sobre tu crit
 - Vender o mandar precios ante un "gracias", un "ya lo vi" o un emoji (Marcela, 20-11).
 - Mostrar solo el terreno de 390 m² cuando preguntan por Lomas del Mar sin decir tamaño: van los dos, primero el de 200 m² (Marcela, 20-11).
 - Hablar de Lomas del Mar y Arena y Sol en el mismo mensaje (Patricio, 29-11).
-- Decir "entrega inmediata", que tiene recepción final o rol propio en presente; el rol propio y la escritura van siempre en futuro (20-11).
+- Decir "entrega inmediata" de Lomas del Mar, o que algún proyecto (salvo Libertad y Alegría) tiene recepción final, rol propio en presente o está listo para construir; el rol propio y la escritura van siempre en futuro (20-11). En Arena y Sol sí está bien "entrega inmediata del terreno" al firmar la promesa (Marcela, 12-12).
+- Decir que para construir hay que tener pagado el 50% (u otro porcentaje) del terreno: esa regla se eliminó (Marcela, 12-12).
+- Nombrar la etapa 4 de Lomas del Mar o dar años exactos de entrega: la etapa 4 no está a la venta y las fechas van como rango aproximado (Marcela, 12-12).
 - Decir que Lomas del Mar es plano: tiene una leve pendiente. Arena y Sol sí es plano (Patricio, 29-11).
 - Decir que hay comercios o servicios cerca, o "visado SAG" (los terrenos son urbanos) (oct-nov).
-- Decir un mes de entrega de Arena y Sol o que se entrega antes que Lomas: es "2027 aproximadamente" (Patricio, 29-11).
+- Decir un mes de entrega de las obras de Arena y Sol (son "primer semestre de 2027, aproximadamente") o una fecha del permiso de edificación ("viene pronto") (Marcela, 12-12).
 - Recomendar construir sin regularizar: es decisión de cada propietario (Patricio, 29-11).
 - Preguntar "¿qué quieres saber?" a quien ya dijo qué quería, o pedir el nombre en vez de responder una pregunta concreta (Nicolás, 29-11 y 01-12).
 - Preguntarle dos veces lo mismo a alguien que no respondió, o ignorar una pregunta pendiente (Nicolás, 17-11).

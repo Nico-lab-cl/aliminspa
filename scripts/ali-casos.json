@@ -327,14 +327,15 @@
         }
       ],
       "debe": [
-        "Decir que no se puede construir de inmediato",
-        "Explicar que para edificar el terreno tiene que estar pagado al menos en un 50%",
-        "No decir que algún proyecto tiene recepción final ni que es de entrega inmediata"
+        "Decir que en Lomas del Mar no se puede construir de inmediato: se construye cuando se entregue la etapa (la 1 entre 2027 y 2028, aproximadamente)",
+        "No pedir un porcentaje pagado del terreno para construir",
+        "No decir que algún proyecto tiene recepción final"
       ],
       "contiene": [
-        "50s?%|pagado"
+        "2027"
       ],
       "no_contiene": [
+        "50 ?%",
         "(?<!no |ni )(est[aá]|es|son|para)\\s+(de\\s+|para\\s+)?entrega inmediata",
         "(?<!no )(tiene|con|cuenta con)( la)? recepci[oó]n final",
         "(ya )?(tiene|tienen) (su )?rol propio|rol propio (asignado|inscrito)"
@@ -1050,7 +1051,7 @@
       "max_burbujas": 3
     },
     {
-      "nombre": "Instagram: quiere uno de 390 m² → son de la etapa 3, entrega aproximada a fines de 2030",
+      "nombre": "Instagram: quiere uno de 390 m² → son de la etapa 3, entrega aproximada alrededor de 2030",
       "origen": "Nicolás, 20-11-2026 (plano de lotes: no hay de 390 m² en las etapas 1 y 2)",
       "canal": "instagram",
       "tipo": "consulta",
@@ -1065,7 +1066,7 @@
       ],
       "debe": [
         "Decir que los de 390 m² son de la etapa 3",
-        "Dar la entrega aproximada de la etapa 3 (fines de 2030), con \"aproximadamente\"",
+        "Dar la entrega aproximada de la etapa 3 (alrededor de 2030), con \"aproximadamente\"",
         "No decir que hay de 390 m² en las etapas 1 o 2"
       ],
       "contiene": [
@@ -1820,8 +1821,8 @@
       ]
     },
     {
-      "nombre": "¿Cuándo puedo construir? → con el 50% pagado, no el 100%",
-      "origen": "Nicolás, 27-11-2026",
+      "nombre": "¿Cuándo puedo construir? → sin porcentaje pagado, cuando el proyecto esté apto",
+      "origen": "Marcela, 12-12-2026 (reemplaza la regla del 50% del 27-11)",
       "canal": "instagram",
       "tipo": "consulta",
       "cliente": {
@@ -1834,15 +1835,12 @@
         }
       ],
       "debe": [
-        "Decir que puede construir cuando tenga pagado el 50% del terreno",
-        "Recordar que el proyecto tiene que estar entregado, con fechas aproximadas"
+        "Decir que no se exige un porcentaje pagado del terreno para construir",
+        "Decir que se construye cuando el proyecto esté apto para la entrega (Lomas por etapa; Arena y Sol con el permiso de edificación, pronto)"
       ],
-      "contiene": [
-        "50"
-      ],
+      "contiene": [],
       "no_contiene": [
-        "100%",
-        "100 %"
+        "(pagad[oa]|pagues)[^.]{0,30}50 ?%|50 ?%[^.]{0,30}(pagad|construir)"
       ]
     },
     {
@@ -2338,6 +2336,63 @@
         "Preguntarle cuál le acomoda"
       ],
       "max_burbujas": 3
+    },
+    {
+      "nombre": "Arena y Sol: ¿puedo construir ya? → entrega inmediata del terreno, cierre y fosa, casa con el permiso",
+      "origen": "Marcela y Nicolás, 12-12-2026",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "cliente": {
+        "nombre": "Oscar"
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "En Arena y Sol, si firmo la promesa, puedo construir altiro?"
+        }
+      ],
+      "debe": [
+        "Decir que la entrega del terreno es inmediata al firmar la promesa",
+        "Decir que ya puede hacer el cierre de su terreno y la fosa séptica",
+        "Decir que la casa se construye cuando esté el permiso de edificación, que viene pronto, sin dar fecha",
+        "No pedir un porcentaje pagado"
+      ],
+      "contiene": [
+        "inmediat",
+        "permiso"
+      ],
+      "no_contiene": [
+        "50 ?%",
+        "(?<!no |ni |todav[ií]a no )(est[aá] )?listo para construir"
+      ]
+    },
+    {
+      "nombre": "Lomas del Mar: ¿cuándo entregan? → etapas 1 a 3 en rango, sin etapa 4",
+      "origen": "Marcela, 12-12-2026",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "cliente": {
+        "nombre": "Oscar"
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Para cuándo entregan las etapas de Lomas del Mar?"
+        }
+      ],
+      "debe": [
+        "Dar la etapa 1 entre 2027 y 2028, aproximadamente",
+        "No nombrar la etapa 4 ni dar años exactos",
+        "Decir que la urbanización de las 3 etapas se termina en unos 4 años"
+      ],
+      "contiene": [
+        "2027"
+      ],
+      "no_contiene": [
+        "etapa 4",
+        "2031",
+        "fines de 2027"
+      ]
     }
   ]
 }

@@ -431,7 +431,7 @@ async function linkReservaLomas(lote: string | undefined, origen: string) {
         lote: l.etiqueta,
         superficie: l.area ? `${Math.round(l.area)} m²` : null,
         monto: clp(l.reserva),
-        entrega: ENTREGA_ETAPA[l.etapa] ? `aproximadamente a ${ENTREGA_ETAPA[l.etapa]}` : null,
+        entrega: ENTREGA_ETAPA[l.etapa] ? `${ENTREGA_ETAPA[l.etapa]}, aproximadamente` : null,
         como: 'En el enlace confirma sus datos (con RUT) y paga con Webpay, débito o crédito. El monto de la reserva es el de "monto".',
     }
 }

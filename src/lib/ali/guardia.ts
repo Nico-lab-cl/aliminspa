@@ -20,6 +20,12 @@ interface Regla {
      * Estas reglas no se aplican al mensaje que habla de ese proyecto.
      */
     exceptoLibertad?: boolean
+    /**
+     * En Arena y Sol la entrega del terreno es inmediata, al firmar la promesa
+     * (Marcela y Nicolás, 12-12-2026). Se acepta si el texto habla de Arena y
+     * Sol y el mensaje no nombra Lomas del Mar.
+     */
+    exceptoArena?: boolean
 }
 
 /** El párrafo (mensaje) que contiene esa posición del texto. */
@@ -30,12 +36,24 @@ function parrafoDe(texto: string, pos: number): string {
 }
 
 const LIBERTAD = /libertad y alegr[ií]a/i
+const ARENA = /arena y sol/i
+const LOMAS = /lomas del mar/i
 
 const REGLAS: Regla[] = [
     {
-        patron: /entrega inmediata|inmediata entrega|listos? para (construir|edificar)|construir (de inmediato|altiro|ya mismo)/gi,
-        motivo: 'Lomas del Mar y Arena y Sol no son de entrega inmediata ni están listos para construir: Arena y Sol se entrega en 2027 aproximadamente y Lomas del Mar por etapas desde fines de 2027. El único entregado es Libertad y Alegría, y eso va en su propio mensaje.',
+        patron: /entrega inmediata|inmediata entrega/gi,
+        motivo: 'Lomas del Mar no es de entrega inmediata: se entrega por etapas, la etapa 1 entre 2027 y 2028 aproximadamente. La entrega inmediata del terreno es solo de Arena y Sol (al firmar la promesa) y de Libertad y Alegría, cada uno en su propio mensaje.',
         exceptoLibertad: true,
+        exceptoArena: true,
+    },
+    {
+        patron: /listos? para (construir|edificar)|construir (de inmediato|altiro|ya mismo)/gi,
+        motivo: 'Lomas del Mar y Arena y Sol no están listos para construir: en Arena y Sol falta el permiso de edificación (viene pronto, sin fecha) y Lomas del Mar se entrega por etapas. El único listo para construir es Libertad y Alegría, y eso va en su propio mensaje.',
+        exceptoLibertad: true,
+    },
+    {
+        patron: /(construir|edificar)[^.!?\n]{0,60}\b50 ?%|\b50 ?%[^.!?\n]{0,40}(construir|edificar)/gi,
+        motivo: 'Para construir ya no se exige tener pagado el 50% ni otro porcentaje del terreno (Marcela, 12-12-2026): se construye cuando el proyecto está apto para la entrega.',
     },
     {
         patron: /(tiene|tienen|con|cuenta con|cuentan con|ya está|ya están|obtuvo|obtuvieron)( la)? recepci[oó]n (final|municipal)/gi,
@@ -94,6 +112,7 @@ export function afirmacionesProhibidas(texto: string): string[] {
             const antes = texto.slice(Math.max(0, (m.index ?? 0) - 40), m.index ?? 0)
             if (BIEN_ANTES.test(antes)) continue
             if (r.exceptoLibertad && LIBERTAD.test(parrafoDe(texto, m.index ?? 0))) continue
+            if (r.exceptoArena && ARENA.test(texto) && !LOMAS.test(parrafoDe(texto, m.index ?? 0))) continue
             motivos.add(`"${m[0].trim()}": ${r.motivo}`)
         }
     }

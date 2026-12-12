@@ -77,10 +77,11 @@ export async function lotesLibresLomas(): Promise<LoteLomas[]> {
 }
 
 export const ENTREGA_ETAPA: Record<number, string> = {
-    1: 'fines de 2027',
-    2: 'fines de 2028 o verano de 2029',
-    3: 'fines de 2030',
-    4: 'fines de 2031',
+    // Marcela, 12-12-2026: en verde no se dan años exactos, solo rangos. La
+    // etapa 4 todavía no está a la venta.
+    1: 'entre 2027 y 2028',
+    2: 'entre 2028 y 2029',
+    3: 'alrededor de 2030',
 }
 
 /**
@@ -109,7 +110,7 @@ export function resolverLoteLomas(
         return {
             ok: false,
             preguntaEtapa: true,
-            error: `El lote ${pedido.numero} está libre en ${candidatos.map(c => `la etapa ${c.etapa} (entrega aproximada a ${ENTREGA_ETAPA[c.etapa] || 'confirmar'})`).join(' y en ')}. Pregúntale de qué etapa lo quiere, en una frase, y después vuelve a llamar con la etapa.`,
+            error: `El lote ${pedido.numero} está libre en ${candidatos.map(c => `la etapa ${c.etapa} (entrega aproximada ${ENTREGA_ETAPA[c.etapa] || 'por confirmar'})`).join(' y en ')}. Pregúntale de qué etapa lo quiere, en una frase, y después vuelve a llamar con la etapa.`,
         }
     }
     return { ok: true, lote: candidatos[0] }
