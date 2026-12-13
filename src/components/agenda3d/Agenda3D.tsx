@@ -725,7 +725,9 @@ export default function Agenda3D({
                                     {movil ? 'Los rojos ya están vendidos' : 'Se marca al pasar por encima'}
                                 </span>
                             </div>
-                            <button className={styles.hintBtn} onClick={() => setStep('fecha')}>
+                            {/* En celular el panel solo se dibuja con la ficha abierta:
+                                sin abrirla, el botón cambiaba de paso y no aparecía nada. */}
+                            <button className={styles.hintBtn} onClick={() => { setStep('fecha'); setFichaAbierta(true) }}>
                                 Agendar sin elegir lote
                             </button>
                         </div>
