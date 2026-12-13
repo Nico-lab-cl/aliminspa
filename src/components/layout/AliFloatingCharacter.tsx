@@ -279,10 +279,12 @@ export default function AliFloatingCharacter({
               )}
             </div>
 
-            {/* Option 3: Agendar Visita */}
-            <Link href="/reunion" className={styles.agendaLink} onClick={handleCloseModalYNavegar}>
-              📅 Agendar Visita a los Terrenos
-            </Link>
+            {/* Option 3: Agendar Visita (no en /reunion: ya está ahí) */}
+            {pathname !== '/reunion' && (
+              <Link href="/reunion" className={styles.agendaLink} onClick={handleCloseModalYNavegar}>
+                📅 Agendar Visita a los Terrenos
+              </Link>
+            )}
               </>
             )}
 

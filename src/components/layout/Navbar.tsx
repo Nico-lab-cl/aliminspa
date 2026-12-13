@@ -18,6 +18,9 @@ export default function Navbar() {
     const enLandingAds = pathname?.startsWith('/google/') ?? false
     // El mapa de lotes ocupa toda la pantalla: ahí no van cintillo ni luces.
     const enMapa = pathname?.startsWith('/agendar-visita') ?? false
+    // En /reunion ya se está eligiendo dónde agendar: un "Agendar" que lleva a
+    // la misma página distrae en vez de ayudar.
+    const enReunion = pathname === '/reunion'
 
     useEffect(() => {
         if (isMobileOpen) {
@@ -100,15 +103,17 @@ export default function Navbar() {
                         </li>
                     ))}
                     <li className={styles.mobileCta}>
-                        <Link
-                            href="/reunion"
-                            className={`${styles.ctaButtonOutline} crm-track-click`}
-                            data-crm-name="Agendar - Menu Superior"
-                            data-crm-category="Navegacion"
-                            onClick={() => setIsMobileOpen(false)}
-                        >
-                            Agendar
-                        </Link>
+                        {!enReunion && (
+                            <Link
+                                href="/reunion"
+                                className={`${styles.ctaButtonOutline} crm-track-click`}
+                                data-crm-name="Agendar - Menu Superior"
+                                data-crm-category="Navegacion"
+                                onClick={() => setIsMobileOpen(false)}
+                            >
+                                Agendar
+                            </Link>
+                        )}
                         <Link
                             href="/#formulario"
                             className={`${styles.ctaButton} crm-track-click`}
@@ -122,14 +127,16 @@ export default function Navbar() {
                 </ul>
 
                 <div className={styles.actions}>
-                    <Link
-                        href="/reunion"
-                        className={`${styles.ctaButtonOutline} crm-track-click`}
-                        data-crm-name="Agendar - Menu Superior"
-                        data-crm-category="Navegacion"
-                    >
-                        Agendar
-                    </Link>
+                    {!enReunion && (
+                        <Link
+                            href="/reunion"
+                            className={`${styles.ctaButtonOutline} crm-track-click`}
+                            data-crm-name="Agendar - Menu Superior"
+                            data-crm-category="Navegacion"
+                        >
+                            Agendar
+                        </Link>
+                    )}
                     <Link
                         href="/#formulario"
                         className={`${styles.ctaButton} crm-track-click`}
