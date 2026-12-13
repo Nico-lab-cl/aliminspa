@@ -2529,6 +2529,65 @@
       "no_contiene": [
         "avis[eé] a un asesor"
       ]
+    },
+    {
+      "nombre": "Instagram: \"¿cuánto de ancho y largo?\" → 10 × 20 m aprox., sin ofrecer asesor",
+      "origen": "Patricio, 12-12-2026 (Gaby Querales: Ali dijo que las medidas no las tenía)",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "cliente": {
+        "nombre": "Gaby"
+      },
+      "deriva": false,
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, info de Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Los 200 m² son el tamaño de cada terreno. En el plano hay lotes de 200 m² y de 390 m², y los vendidos están marcados."
+        },
+        {
+          "de": "cliente",
+          "texto": "Cuanto de ancho y largo aproximadamente es el sitio"
+        }
+      ],
+      "debe": [
+        "Dar las medidas aproximadas: unos 10 metros de frente por 20 de fondo el de 200 m² (y, si habla de los dos, 15 por 26 el de 390 m²)",
+        "No decir que no tiene las medidas ni ofrecer un asesor por esto"
+      ],
+      "contiene": [
+        "10"
+      ],
+      "no_contiene": [
+        "no las tengo",
+        "asesor inmobiliario"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "Messenger: \"¿qué playa queda cerca?\" → la playa de El Tabo",
+      "origen": "Patricio, 12-12-2026",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "cliente": {
+        "nombre": "Paula"
+      },
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, ¿qué playa queda cerca de Arena y Sol?"
+        }
+      ],
+      "debe": [
+        "Decir que es la playa de El Tabo",
+        "Dar la distancia en auto (8 minutos)"
+      ],
+      "contiene": [
+        "playa de El Tabo"
+      ],
+      "max_burbujas": 3
     }
   ]
 }
