@@ -578,6 +578,9 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
                 : `Publicación comentada: "${entrada.publicacion}"`
             : null,
         `Datos que ya tienes del cliente: nombre ${nombre || '(no lo sabes)'}, teléfono ${telefono ? 'sí' : 'no'}, correo ${email ? 'sí' : 'no'}.`,
+        nombre
+            ? 'Ese nombre viene de la ficha del CRM. Si en esta conversación la persona se presentó con otro nombre, usa siempre el que ella te dijo (14-12-2026: a Jaime le dijo "James" porque su correo ya estaba en otra ficha).'
+            : null,
         faltan.length ? `Te falta: ${faltan.join(', ')}.` : 'Ya tienes todos sus datos: no se los vuelvas a pedir.',
         !nombre && yaPidioNombre
             ? 'Ya le preguntaste su nombre en esta conversación y no te lo dio: NO se lo vuelvas a preguntar ("¿con quién tengo el gusto?" ni de otra forma). Sigue atendiendo sin nombre.'
