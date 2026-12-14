@@ -532,7 +532,7 @@ async function horariosDisponibles(entrada: { desde?: string; dias?: number }) {
     return {
         dias: days.map(d => ({ fecha: d.date, dia: diaConNombre(d.date), horas: d.slots })),
         nota: days.length
-            ? 'Solo estos bloques están libres. Ofrece 2 opciones, no la lista completa (3 solo si la persona pide más). Nombra cada día tal como viene en "dia" (no calcules tú el día de la semana). Si la persona ya dijo qué día le acomoda, las 2 opciones van de ESE día; no le ofrezcas una sola hora por día, porque si esa hora se ocupa parece que el día entero no está.'
+            ? 'Solo estos bloques están libres. Ofrece 2 opciones en total (no 2 por día), no la lista completa (3 solo si la persona pide más). Nombra cada día tal como viene en "dia" (no calcules tú el día de la semana). Si la persona ya dijo qué día le acomoda, las 2 opciones van de ESE día; no le ofrezcas una sola hora por día, porque si esa hora se ocupa parece que el día entero no está.'
             : 'No hay bloques libres en ese rango. Prueba con días posteriores.',
     }
 }

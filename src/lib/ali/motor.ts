@@ -465,6 +465,12 @@ export async function correrModelo(p: {
     etiquetaConfig: string | null
     /** Página de prueba (/probar-ali): no reporta uso al CRM web ni avisa a la Oficina IA. */
     prueba?: boolean
+    /**
+     * Aceptó que le enviemos la información ("Sí, envíamela"): la respuesta
+     * tiene que traer el precio. 2 de cada 5 veces Haiku mandaba solo la guía
+     * (banco y Dagoberto en Instagram, 13-12-2026).
+     */
+    exigePrecio?: boolean
 }) {
     const { system, mensajes, herramientas } = p
     const textoDe = (content: Anthropic.ContentBlock[]) =>
@@ -533,7 +539,14 @@ export async function correrModelo(p: {
             const forma = correcciones < 2 ? problemasDeFormato(texto, p.canal) : []
             const jerga = correcciones < 2 ? modismos(texto) : []
             const precio = correcciones < 2
-                ? [...precioIncompleto(texto, yaDijoLoQueViene, p.canal), ...reservaIncompleta(texto, yaDioCondiciones), ...pideRut(texto)]
+                ? [
+                      ...(p.exigePrecio && !/\$\s?\d{1,3}(\.\d{3}){2}/.test(texto)
+                          ? ['Aceptó que le enviemos la información y no le diste el precio: van la lista del precio del proyecto (contado, pie, cuotas y total) y la lista de lo que viene con el terreno, además de la guía y la pregunta final']
+                          : []),
+                      ...precioIncompleto(texto, yaDijoLoQueViene, p.canal),
+                      ...reservaIncompleta(texto, yaDioCondiciones),
+                      ...pideRut(texto),
+                  ]
                 : []
             // Anuncia el plano sin haber llamado a enviar_documento: la persona
             // se quedaba esperando un archivo que nunca llegaba (banco del 20-11).

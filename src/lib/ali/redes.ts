@@ -720,6 +720,7 @@ export async function conversarRedes(
         agente: cierre.agente,
         etiquetaConfig: cierre.version ?? config?.version ?? null,
         prueba: opciones.prueba,
+        exigePrecio: !tarea && aceptaLaInformacion(entrada),
     })
     // Ali siempre responde un gracias (Nicolás, 22-11-2026). Si el modelo no
     // escribió nada o escribió el viejo [SIN_RESPUESTA] ante un cierre, sale la
