@@ -14,15 +14,20 @@ export const TIMEZONE = 'America/Santiago'
 /** Horas mínimas de anticipación para poder agendar una visita. */
 export const MIN_LEAD_HOURS = 24
 
-/** Disponibilidad por día de la semana. 0=Domingo, 1=Lunes, ..., 6=Sábado */
+/**
+ * Disponibilidad por día de la semana. 0=Domingo, 1=Lunes, ..., 6=Sábado.
+ * `end` es exclusivo: el último bloque parte una hora antes (9 a 18 -> 09:00 a 17:00,
+ * y la última visita termina a las 18:00). Lunes a domingo de 9:00 a 18:00,
+ * acordado por Patricio en el grupo de asesores, 14-12-2026.
+ */
 export const AVAILABILITY: Record<number, { start: number; end: number }> = {
-    0: { start: 9, end: 19 },  // Domingo
-    1: { start: 16, end: 19 }, // Lunes
-    2: { start: 16, end: 19 }, // Martes
-    3: { start: 16, end: 19 }, // Miércoles
-    4: { start: 16, end: 19 }, // Jueves
-    5: { start: 15, end: 19 }, // Viernes
-    6: { start: 9, end: 19 },  // Sábado
+    0: { start: 9, end: 18 }, // Domingo
+    1: { start: 9, end: 18 }, // Lunes
+    2: { start: 9, end: 18 }, // Martes
+    3: { start: 9, end: 18 }, // Miércoles
+    4: { start: 9, end: 18 }, // Jueves
+    5: { start: 9, end: 18 }, // Viernes
+    6: { start: 9, end: 18 }, // Sábado
 }
 
 /**
