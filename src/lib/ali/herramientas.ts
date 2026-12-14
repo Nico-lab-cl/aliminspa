@@ -182,7 +182,7 @@ export const HERRAMIENTAS: Anthropic.Tool[] = [
     {
         name: 'horarios_disponibles',
         description:
-            'Días y horas libres para una visita presencial, ya cruzados con el calendario del equipo. Devuelve fechas YYYY-MM-DD con sus horas HH:00, en hora de Chile.',
+            'Días y horas libres para una visita presencial, ya cruzados con el calendario del equipo. Devuelve fechas YYYY-MM-DD, el día con su nombre ("sábado 19 de diciembre") y sus horas HH:00, en hora de Chile.',
         input_schema: {
             type: 'object',
             properties: {
@@ -530,11 +530,22 @@ async function horariosDisponibles(entrada: { desde?: string; dias?: number }) {
 
     const { days } = await getAvailability(desde, dias)
     return {
-        dias: days.map(d => ({ fecha: d.date, horas: d.slots })),
+        dias: days.map(d => ({ fecha: d.date, dia: diaConNombre(d.date), horas: d.slots })),
         nota: days.length
-            ? 'Solo estos bloques están libres. Ofrece 2 o 3 opciones, no la lista completa. Si la persona ya dijo qué día le acomoda, las 2 o 3 opciones van de ESE día; no le ofrezcas una sola hora por día, porque si esa hora se ocupa parece que el día entero no está.'
+            ? 'Solo estos bloques están libres. Ofrece 2 opciones, no la lista completa (3 solo si la persona pide más). Nombra cada día tal como viene en "dia" (no calcules tú el día de la semana). Si la persona ya dijo qué día le acomoda, las 2 opciones van de ESE día; no le ofrezcas una sola hora por día, porque si esa hora se ocupa parece que el día entero no está.'
             : 'No hay bloques libres en ese rango. Prueba con días posteriores.',
     }
+}
+
+const DIAS_SEMANA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+
+/** "2026-12-19" → "sábado 19 de diciembre". El modelo se equivocaba al calcular el día (Patricio, 12-12-2026: "sábado 13", que era domingo). */
+export function diaConNombre(fecha: string): string {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha)
+    if (!m) return fecha
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]))
+    return `${DIAS_SEMANA[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}`
 }
 
 /** El resumen para el asesor: texto corto, sin teléfonos ni correos aunque el modelo los ponga. */
@@ -571,7 +582,7 @@ async function agendar(
         const horaTexto = `${String(hora).padStart(2, '0')}:00`
         if (!isSlotBookable(dia, horaTexto)) return { ok: false, error: 'Ese horario no se puede agendar.' }
         ctx.visita = { proyecto: proyecto.nombre, fecha: entrada.fecha, hora: horaTexto, resumen: limpiarResumen(entrada.resumen) }
-        return { ok: true, proyecto: proyecto.nombre, fecha: entrada.fecha, hora: horaTexto, mapa: proyecto.mapaLugar }
+        return { ok: true, proyecto: proyecto.nombre, fecha: entrada.fecha, dia: diaConNombre(entrada.fecha), hora: horaTexto, mapa: proyecto.mapaLugar }
     }
 
     const origen =
@@ -620,6 +631,7 @@ async function agendar(
         ok: true,
         proyecto: proyecto.nombre,
         fecha: entrada.fecha,
+        dia: diaConNombre(entrada.fecha),
         hora: `${String(hora).padStart(2, '0')}:00`,
         mapa: proyecto.mapaLugar,
         ...(reemplazadas.length ? { nota: 'La visita que tenía antes quedó cancelada: esta la reemplaza.' } : {}),
