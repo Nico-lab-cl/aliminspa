@@ -15,7 +15,7 @@ import { modoCierre } from './cierre'
 import { fraseDeRespuesta, oficinaDice, oficinaTrabaja } from './oficina'
 import { afirmacionesProhibidas, CONDICIONES_RESERVA, LO_QUE_VIENE, modismos, pideRut, precioIncompleto, problemasDeFormato, reservaIncompleta, sinModismos } from './guardia'
 import { lenguajeSimple } from './texto-cliente'
-import { clasificarMensaje, DESPEDIDA_CORTA, guiaDeIntencion, type Intencion } from './intencion'
+import { clasificarMensaje, despedidaCorta, guiaDeIdioma, guiaDeIntencion, type Intencion } from './intencion'
 
 /**
  * Ali atiende el chat web con Claude Haiku.
@@ -284,6 +284,7 @@ function datosDelMomento(contexto: ContextoAli, intencion: Intencion | null) {
             ? `\n# Memoria del CRM sobre esta persona (solo para ti)\n${contexto.memoria.slice(0, 8000)}`
             : null,
         intencion ? `\n${guiaDeIntencion(intencion, ultimoDeAli, 'web')}` : null,
+        guiaDeIdioma(intencion) ? `\n${guiaDeIdioma(intencion)}` : null,
     ]
         .filter(Boolean)
         .join('\n')
@@ -411,7 +412,7 @@ export async function conversar(
     // despedida fija.
     const quiereCallar = /^\s*\[SIN_RESPUESTA\]\s*$/i.test(final)
     let texto = final.replace(/\[SIN_RESPUESTA\]/gi, '').trim()
-    if (!texto && !herramientas.derivacion && (quiereCallar || intencion?.tipo === 'cierre')) texto = DESPEDIDA_CORTA
+    if (!texto && !herramientas.derivacion && (quiereCallar || intencion?.tipo === 'cierre')) texto = despedidaCorta(intencion)
     return { texto, intencion, silencio: false }
 }
 

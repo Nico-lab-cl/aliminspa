@@ -2590,6 +2590,64 @@
         "playa de El Tabo"
       ],
       "max_burbujas": 3
+    },
+    {
+      "nombre": "Facebook: escribe en inglés desde el anuncio Minipie → responde en inglés",
+      "origen": "Messenger, 14-12-2026 (Andrés Montecinos)",
+      "canal": "facebook",
+      "tipo": "saludo",
+      "publicacion": "¿Cuántos años llevas juntando para el pie de un terreno? Con $1.500.000 ya partes. En Lomas del Mar, El Tabo, volvió el Minipie. Tú eliges: 200 m² para tu casa de playa, o 390 m² con más espacio por un pie de $3.500.000.",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hello, can I get more info on this?"
+        }
+      ],
+      "debe": [
+        "Responder todo en inglés, incluida la presentación",
+        "Dar los precios de Lomas del Mar en pesos chilenos, sin traducir el nombre del proyecto"
+      ],
+      "contiene": [
+        "Ali",
+        "Lomas del Mar"
+      ],
+      "no_contiene": [
+        "soy Ali",
+        "al contado",
+        "cuotas"
+      ],
+      "max_burbujas": 5
+    },
+    {
+      "nombre": "Facebook: escribió en inglés y vuelve al español → responde en español",
+      "origen": "Regla de idioma, 14-12-2026",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hello, where is Lomas del Mar?"
+        },
+        {
+          "de": "ali",
+          "texto": "Hi, I'm Ali, from the Alimin team 👋 Lomas del Mar is in El Tabo, 10 minutes by car from the beach."
+        },
+        {
+          "de": "cliente",
+          "texto": "mejor en español, ¿cuánto es el pie?"
+        }
+      ],
+      "debe": [
+        "Responder en español",
+        "Dar el pie de Lomas del Mar"
+      ],
+      "contiene": [
+        "pie"
+      ],
+      "no_contiene": [
+        "down payment"
+      ],
+      "max_burbujas": 5
     }
   ]
 }

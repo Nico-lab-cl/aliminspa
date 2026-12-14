@@ -51,6 +51,12 @@ export interface Intencion {
     nombre: string | null
     /** Lo que pregunta o pide, en pocas palabras (para los registros y la guía). */
     resumen: string
+    /**
+     * Idioma en que escribe la persona, en español y minúsculas ("español",
+     * "inglés", "portugués"…). Ali responde en ese idioma (Nicolás, 14-12-2026:
+     * Andrés escribió en inglés por Messenger y Ali le contestó en español).
+     */
+    idioma: string
 }
 
 const DESCRIPCION_TIPOS = `- saludo: solo saluda o escribe "info", "hola", "precio?" sin decir de qué, o algo igual de general. También si pregunta si lo escuchas o si te llegó su audio ("¿me escuchas?").
@@ -82,8 +88,13 @@ const HERRAMIENTA: Anthropic.Tool = {
             },
             nombre: { type: ['string', 'null'], description: 'El nombre de pila que el cliente dio en sus últimos mensajes, o null.' },
             resumen: { type: 'string', description: 'Qué pregunta o pide, en menos de 15 palabras.' },
+            idioma: {
+                type: 'string',
+                description:
+                    'Idioma en que escribe el cliente sus mensajes, en español y minúsculas: "español", "inglés", "portugués", "francés"… Míralo en sus últimos mensajes con texto (no en los de Ali ni en el anuncio). Si solo manda emojis, un sticker o "ok", el de sus mensajes anteriores; si no hay ninguno, "español".',
+            },
         },
-        required: ['tipo', 'cree_que_es_otra_persona', 'nombre', 'resumen'],
+        required: ['tipo', 'cree_que_es_otra_persona', 'nombre', 'resumen', 'idioma'],
     },
 }
 
@@ -149,6 +160,7 @@ export async function clasificarMensaje(p: {
             cree_que_es_otra_persona: Boolean(x.cree_que_es_otra_persona),
             nombre: typeof x.nombre === 'string' && x.nombre.trim() ? x.nombre.trim() : null,
             resumen: String(x.resumen || '').slice(0, 200),
+            idioma: normalizarIdioma(x.idioma),
         }
     } catch (error) {
         console.warn(`[ali:${p.canal}] No pude clasificar el mensaje: ${(error as Error).message}`)
@@ -260,6 +272,38 @@ export function aceptaOfrecimiento(mensajes: { de: string; texto: string; imagen
         [...mensajes].reverse().find(m => m.de === 'ali' && (!/^\[Mensaje automático/.test(m.texto) || /enviemos la informaci[oó]n/i.test(m.texto)))
             ?.texto.replace(/^\[Mensaje automático[^\]]*\]\s*/, '') ?? null
     return esOfrecimiento(ultimoDeAli)
+}
+
+/** "Español", "spanish", "castellano" o vacío → "español"; el resto en minúsculas. */
+export function normalizarIdioma(idioma: unknown): string {
+    const t = String(idioma || '').trim().toLowerCase()
+    if (!t || /espa[nñ]ol|spanish|castellano/.test(t)) return 'español'
+    if (/ingl[eé]s|english/.test(t)) return 'inglés'
+    return t.slice(0, 30)
+}
+
+export function esEspanol(i: Intencion | null) {
+    return !i || i.idioma === 'español'
+}
+
+/**
+ * Si la persona no escribe en español, Ali le responde en su idioma (Nicolás,
+ * 14-12-2026). Va siempre al final de los datos del momento, también en la
+ * bienvenida del anuncio, para que pese más que los ejemplos de la ficha.
+ */
+export function guiaDeIdioma(i: Intencion | null): string | null {
+    if (esEspanol(i)) return null
+    return [
+        `# Idioma: la persona escribe en ${i!.idioma}`,
+        `Responde TODO en ${i!.idioma}, aunque tu ficha, el anuncio y los ejemplos estén en español: la presentación ("Hola, soy Ali, del equipo de Alimin 👋" traducido), los precios, las listas, las preguntas y los textos de los botones. Mismos datos, mismo formato y mismas reglas; solo cambia el idioma.`,
+        'Los nombres de los proyectos y de los lugares no se traducen (Lomas del Mar, Arena y Sol, El Tabo, Minipie). Los montos van igual, en pesos chilenos ($33.000.000); la primera vez que des un precio aclara que son pesos chilenos.',
+        'Si la persona vuelve a escribir en español, vuelves al español.',
+    ].join('\n')
+}
+
+/** Despedida fija en el idioma de la persona (español o inglés; otro idioma, en inglés). */
+export function despedidaCorta(i: Intencion | null) {
+    return esEspanol(i) ? DESPEDIDA_CORTA : "You're welcome 😊 We're here to help, just message me here if you have any questions"
 }
 
 /**

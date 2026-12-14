@@ -13,7 +13,7 @@ import {
 import { correrModelo, partirEnBloques } from './motor'
 import { modoCierre } from './cierre'
 import { ARENA, LOMAS, lenguajeSimple, mezclaProyectos, separarPorProyecto } from './texto-cliente'
-import { aceptaOfrecimiento, clasificarMensaje, DESPEDIDA_CORTA, esAceptacion, guiaDeIntencion, SIN_PEDIR_NOMBRE, type Intencion } from './intencion'
+import { aceptaOfrecimiento, clasificarMensaje, despedidaCorta, esAceptacion, esEspanol, guiaDeIdioma, guiaDeIntencion, SIN_PEDIR_NOMBRE, type Intencion } from './intencion'
 import type { DocumentoParaEnviar } from './documentos'
 
 /**
@@ -616,6 +616,8 @@ function datosDelMomento(entrada: EntradaRedes, intencion: Intencion | null) {
         entrada.memoria ? `\n# Memoria del CRM sobre esta persona (solo para ti)\n${entrada.memoria}` : null,
         // La guía de "saludo" dice "nada de precios todavía": no aplica a la bienvenida del anuncio.
         intencion && !bienvenidaAnuncio && !aceptaInfo && !siAmbiguo ? `\n${guiaDeIntencion(intencion, ultimoDeAli, entrada.canal)}` : null,
+        // Al final y sin condiciones: pesa más que los ejemplos en español de la ficha.
+        guiaDeIdioma(intencion) ? `\n${guiaDeIdioma(intencion)}` : null,
     ]
         .filter(Boolean)
         .join('\n')
@@ -756,12 +758,15 @@ export async function conversarRedes(
         console.log(`[ali:${entrada.canal}] Derivación descartada al aceptar la información: ${ctx.derivacion.motivo}`)
         ctx.derivacion = null
     }
-    if (!final && ctx.derivacion) final = 'Ya le avisé a un asesor y te responde por este mismo chat a la brevedad 🙌'
+    if (!final && ctx.derivacion)
+        final = esEspanol(intencion)
+            ? 'Ya le avisé a un asesor y te responde por este mismo chat a la brevedad 🙌'
+            : "I've let an advisor know, and they'll reply to you right here in this chat shortly 🙌"
     const ultimoCliente = [...entrada.mensajes].reverse().find(m => m.de === 'cliente')
     const esCierre = intencion
         ? intencion.tipo === 'cierre'
         : !acepta && Boolean(ultimoCliente && !ultimoCliente.imagenUrl && esSoloReaccion(ultimoCliente.texto))
-    if (!final && (quiereCallar || esCierre)) final = DESPEDIDA_CORTA
+    if (!final && (quiereCallar || esCierre)) final = despedidaCorta(intencion)
 
     return {
         silencio: false,
