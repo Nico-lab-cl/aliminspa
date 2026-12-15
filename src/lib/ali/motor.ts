@@ -16,6 +16,7 @@ import { fraseDeRespuesta, oficinaDice, oficinaTrabaja } from './oficina'
 import { afirmacionesProhibidas, CONDICIONES_RESERVA, LO_QUE_VIENE, modismos, pideRut, precioIncompleto, problemasDeFormato, reservaIncompleta, sinModismos } from './guardia'
 import { lenguajeSimple } from './texto-cliente'
 import { clasificarMensaje, despedidaCorta, guiaDeIdioma, guiaDeIntencion, type Intencion } from './intencion'
+import { burbujaConOfertaDeAsesor } from './oferta-asesor'
 
 /**
  * Ali atiende el chat web con Claude Haiku.
@@ -207,6 +208,7 @@ async function responder(turno: Turno) {
     }
 
     let texto: string
+    let intencion: Intencion | null = null
     try {
         const r = await conversar(contexto, herramientas, sesion)
         if (r.silencio) {
@@ -214,6 +216,7 @@ async function responder(turno: Turno) {
             return
         }
         texto = r.texto
+        intencion = r.intencion ?? null
     } catch (error) {
         console.error('[ali] Claude no respondió:', error)
         // Sin respuesta del modelo (caída, sin saldo) la persona no puede
@@ -234,6 +237,9 @@ async function responder(turno: Turno) {
     if (!texto) return
 
     const burbujas = enBurbujas(texto)
+    // La burbuja donde ofrece un asesor lleva el botón de WhatsApp del asesor
+    // (oferta-asesor.ts); el CRM elige al asesor y pega el enlace.
+    const conOferta = burbujaConOfertaDeAsesor(burbujas, herramientas.derivacion, intencion)
     for (let i = 0; i < burbujas.length; i++) {
         const espera = tiempoDeEscritura(burbujas[i]) - (i === 0 ? Date.now() - inicio : 0)
         await dormir(espera)
@@ -242,7 +248,8 @@ async function responder(turno: Turno) {
         const guardado = await publicarMensajeAli(
             sesion,
             burbujas[i],
-            esLaUltima ? herramientas.derivacion : null
+            esLaUltima ? herramientas.derivacion : null,
+            i === conOferta
         )
         // Un asesor tomó la conversación mientras Ali escribía: se calla.
         if (!guardado) return

@@ -15,6 +15,7 @@ import { modoCierre } from './cierre'
 import { ARENA, LOMAS, lenguajeSimple, mezclaProyectos, separarPorProyecto } from './texto-cliente'
 import { aceptaOfrecimiento, clasificarMensaje, despedidaCorta, esAceptacion, esEspanol, guiaDeIdioma, guiaDeIntencion, SIN_PEDIR_NOMBRE, type Intencion } from './intencion'
 import type { DocumentoParaEnviar } from './documentos'
+import { burbujaConOfertaDeAsesor } from './oferta-asesor'
 
 /**
  * Mensajes para IG/FB. Una línea con ✅ nunca sale sola (va pegada a su
@@ -125,6 +126,12 @@ export interface RespuestaRedes {
     intencion: Intencion | null
     /** Solo en primer_correo: el asunto que escribió Ali. */
     asunto?: string | null
+    /**
+     * Índice de la burbuja donde Ali ofrece un asesor (o deriva porque pidió
+     * una persona): ahí el CRM pone el botón de WhatsApp del asesor de la
+     * rueda (oferta-asesor.ts, 14-12-2026). Solo Instagram y Facebook.
+     */
+    ofertaAsesor?: number | null
 }
 
 /** Lo que escribe el modelo cuando no corresponde responder. */
@@ -768,10 +775,13 @@ export async function conversarRedes(
         : !acepta && Boolean(ultimoCliente && !ultimoCliente.imagenUrl && esSoloReaccion(ultimoCliente.texto))
     if (!final && (quiereCallar || esCierre)) final = despedidaCorta(intencion)
 
+    const burbujas = final ? (entrada.canal === 'correo' ? [cuerpoDeCorreo(final)] : burbujasRedes(final)) : []
+    const conBotones = entrada.canal === 'instagram' || entrada.canal === 'facebook'
     return {
         silencio: false,
         intencion,
-        burbujas: final ? (entrada.canal === 'correo' ? [cuerpoDeCorreo(final)] : burbujasRedes(final)) : [],
+        burbujas,
+        ofertaAsesor: conBotones ? burbujaConOfertaDeAsesor(burbujas, ctx.derivacion, intencion) : null,
         contacto: ctx.contacto ?? null,
         derivacion: ctx.derivacion,
         visita: ctx.visita ?? null,

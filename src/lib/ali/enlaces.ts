@@ -12,9 +12,14 @@ export interface BotonEnlace {
 
 const URL_RE = /https?:\/\/[^\s<>"]+/g
 
+const NOMBRE_ASESOR: Record<string, string> = { marcela: 'Marcela', orlando: 'Orlando', barbara: 'Bárbara' }
+
 /** Título corto del botón (Meta acepta hasta 20 caracteres). */
 export function tituloDeEnlace(url: string): string {
     const u = url.toLowerCase()
+    // Botón de WhatsApp del asesor (oferta-asesor.ts): aliminspa.cl/wa/marcela?…
+    const wa = u.match(/\/wa\/(marcela|orlando|barbara)\b/)
+    if (wa) return `WhatsApp con ${NOMBRE_ASESOR[wa[1]]}`
     if (/google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/.test(u)) return 'Ver en Google Maps'
     if (/\/agendar-visita/.test(u)) return 'Agendar visita'
     if (/\/pagar\//.test(u)) return 'Pagar reserva'

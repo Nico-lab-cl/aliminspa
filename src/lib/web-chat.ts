@@ -288,12 +288,14 @@ export async function contextoAli(session: ChatSession): Promise<ContextoAli> {
 export async function publicarMensajeAli(
     session: ChatSession,
     text: string,
-    derivacion?: { motivo: string; resumen: string } | null
+    derivacion?: { motivo: string; resumen: string } | null,
+    /** Ali ofrece un asesor en este mensaje: el CRM le pega el botón de WhatsApp del asesor. */
+    ofertaAsesor = false
 ): Promise<{ id: string; createdAt: string } | null> {
     try {
         return await llamarCrm('/api/public/web-chat/ali', {
             method: 'POST',
-            body: JSON.stringify({ ...session, text, derivacion: derivacion || undefined }),
+            body: JSON.stringify({ ...session, text, derivacion: derivacion || undefined, ofertaAsesor: ofertaAsesor || undefined }),
         })
     } catch (error) {
         if (error instanceof ChatUpstreamError && error.status === 502) {
@@ -333,4 +335,16 @@ export async function transcribirAudioEnCrm(archivo: File): Promise<string> {
         throw new ChatUpstreamError(datos.error || 'No se pudo transcribir el audio', respuesta.status === 429 ? 429 : 502)
     }
     return datos.texto
+}
+
+/**
+ * Anota en el CRM que la persona tocó el botón de WhatsApp de un asesor
+ * (/wa/[asesor], 14-12-2026). Nunca lanza: el clic igual lleva a WhatsApp.
+ */
+export async function registrarClicWhatsapp(datos: { asesor: string; leadId: string | null; conversationId: string | null }) {
+    try {
+        await llamarCrm('/api/public/web-chat/wa-clic', { method: 'POST', body: JSON.stringify(datos) })
+    } catch (error) {
+        console.error('[wa] No se pudo anotar el clic en el CRM:', error)
+    }
 }
