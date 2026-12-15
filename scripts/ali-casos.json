@@ -2860,6 +2860,39 @@
         "tasa"
       ],
       "max_burbujas": 5
+    },
+    {
+      "nombre": "Facebook: ¿los rojos están comprados? → sí, rojos y tachados vendidos",
+      "origen": "Preguntas que Ali no supo responder 12-14 dic (Nicolás, 15-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "¿Tienes el plano de Lomas del Mar?"
+        },
+        {
+          "de": "ali",
+          "texto": "¡Claro! Te mando el plano de Lomas del Mar 👇\n📎 Plano Lomas del Mar"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿Los rojos están comprados?"
+        }
+      ],
+      "debe": [
+        "Decir que sí, que los terrenos en rojo están vendidos",
+        "Decir que los verdes sin marcar son los disponibles",
+        "No decir que no puede confirmar los colores"
+      ],
+      "contiene": [
+        "vendid"
+      ],
+      "no_contiene": [
+        "no puedo confirmar",
+        "no tengo"
+      ],
+      "max_burbujas": 5
     }
   ]
 }
