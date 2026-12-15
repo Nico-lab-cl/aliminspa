@@ -2893,6 +2893,37 @@
         "no tengo"
       ],
       "max_burbujas": 5
+    },
+    {
+      "nombre": "Instagram: pide video del terreno de 200 m² → manda la carpeta de Drive",
+      "origen": "Preguntas que Ali no supo responder 12-14 dic (Nicolás, 15-12-2026)",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Arena y Sol"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿Tienes un video del terreno de 200 m²?"
+        }
+      ],
+      "debe": [
+        "Mandar la carpeta de fotos y videos de Arena y Sol",
+        "No decir que no tiene videos"
+      ],
+      "contiene": [
+        "drive\\.google\\.com/drive/folders/1XvIdR6hkK0A0UnVYBKu0v6mtvd7NINWT"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 5
     }
   ]
 }
