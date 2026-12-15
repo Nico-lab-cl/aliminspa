@@ -102,7 +102,8 @@ export async function createCalendarEvent(params: {
                     timeZone: 'America/Santiago',
                 },
                 attendees: [
-                    { email, displayName: nombre }, // The visitor
+                    // The visitor. Una visita reagendada desde el CRM puede venir sin correo.
+                    ...(email ? [{ email, displayName: nombre }] : []),
                     { email: process.env.GOOGLE_CALENDAR_ID || 'bienesraices@aliminspa.cl' }, // The business
                 ],
                 conferenceData: {
@@ -196,23 +197,13 @@ export async function getBusyIntervals(
  * tenga a la persona como invitada. Google le avisa la cancelación por correo.
  * Nunca lanza: si falla, el bloque queda ocupado y el asesor lo libera a mano.
  */
-export async function cancelCalendarEvent(email: string, inicio: Date): Promise<number> {
+export async function cancelCalendarEvent(email: string, inicio: Date, nombre?: string | null): Promise<number> {
     const calendar = getCalendarClient()
     const calendarId = process.env.GOOGLE_CALENDAR_ID || 'primary'
     if (!calendar) return 0
 
     try {
-        const res = await calendar.events.list({
-            calendarId,
-            timeMin: new Date(inicio.getTime() - 60 * 1000).toISOString(),
-            timeMax: new Date(inicio.getTime() + 60 * 60 * 1000).toISOString(),
-            singleEvents: true,
-            maxResults: 20,
-        })
-        const correo = email.trim().toLowerCase()
-        const suyos = (res.data.items || []).filter(ev =>
-            (ev.attendees || []).some(a => (a.email || '').toLowerCase() === correo)
-        )
+        const suyos = await eventosDeLaVisita(calendar, calendarId, email, inicio, nombre)
         for (const ev of suyos) {
             if (ev.id) await calendar.events.delete({ calendarId, eventId: ev.id, sendUpdates: 'all' })
         }
@@ -220,5 +211,101 @@ export async function cancelCalendarEvent(email: string, inicio: Date): Promise<
     } catch (error: any) {
         console.error('Error borrando la visita del Google Calendar:', { message: error.message, status: error.code })
         return 0
+    }
+}
+
+type ClienteCalendario = NonNullable<ReturnType<typeof getCalendarClient>>
+
+/**
+ * Eventos del calendario del equipo que son la visita de esta persona a esa
+ * hora. Se reconoce por el correo de la persona invitada; si la reserva no
+ * tiene correo (visita registrada a mano desde el CRM), por el nombre en el
+ * título "Visita … — Nombre".
+ */
+async function eventosDeLaVisita(
+    calendar: ClienteCalendario,
+    calendarId: string,
+    email: string,
+    inicio: Date,
+    nombre?: string | null
+) {
+    const res = await calendar.events.list({
+        calendarId,
+        timeMin: new Date(inicio.getTime() - 60 * 1000).toISOString(),
+        timeMax: new Date(inicio.getTime() + 60 * 60 * 1000).toISOString(),
+        singleEvents: true,
+        maxResults: 20,
+    })
+    const correo = (email || '').trim().toLowerCase()
+    const titulo = (nombre || '').trim().toLowerCase()
+    return (res.data.items || []).filter(ev => {
+        if (correo) return (ev.attendees || []).some(a => (a.email || '').toLowerCase() === correo)
+        return Boolean(titulo) && (ev.summary || '').toLowerCase().endsWith(`— ${titulo}`)
+    })
+}
+
+/**
+ * Mueve la visita de esta persona a otro día y hora (reagendada por el asesor
+ * desde el CRM, 15-12-2026). Edita el evento existente para que a la persona
+ * le llegue "invitación actualizada" y no una cancelación más una invitación
+ * nueva. Si no encuentra el evento, crea uno.
+ * Nunca lanza: devuelve false si no pudo dejar el calendario al día.
+ */
+export async function moveCalendarEvent(params: {
+    nombre: string
+    email: string
+    celular: string
+    proyecto: string
+    lote?: string | null
+    modalidad?: string | null
+    inicioAnterior: Date | null
+    /** Nuevo instante, en ISO. */
+    fecha: string
+    /** Día en Chile "YYYY-MM-DD". */
+    fechaLocal: string
+    hora: string
+}): Promise<boolean> {
+    const calendar = getCalendarClient()
+    const calendarId = process.env.GOOGLE_CALENDAR_ID || 'primary'
+    if (!calendar) return false
+
+    const h = Number(params.hora.split(':')[0])
+    const inicio = `${params.fechaLocal}T${String(h).padStart(2, '0')}:00:00`
+    const fin = `${params.fechaLocal}T${String(h + 1).padStart(2, '0')}:00:00`
+
+    try {
+        const eventos = params.inicioAnterior
+            ? await eventosDeLaVisita(calendar, calendarId, params.email, params.inicioAnterior, params.nombre)
+            : []
+        if (eventos[0]?.id) {
+            await calendar.events.patch({
+                calendarId,
+                eventId: eventos[0].id,
+                sendUpdates: 'all',
+                requestBody: {
+                    start: { dateTime: inicio, timeZone: 'America/Santiago' },
+                    end: { dateTime: fin, timeZone: 'America/Santiago' },
+                },
+            })
+            // Si había duplicados de la misma visita, que no sigan ocupando la hora vieja.
+            for (const ev of eventos.slice(1)) {
+                if (ev.id) await calendar.events.delete({ calendarId, eventId: ev.id, sendUpdates: 'none' })
+            }
+            return true
+        }
+        const creado = await createCalendarEvent({
+            nombre: params.nombre,
+            email: params.email,
+            celular: params.celular,
+            proyecto: params.proyecto,
+            fecha: params.fecha,
+            hora: params.hora,
+            lote: params.lote,
+            modalidad: params.modalidad,
+        })
+        return Boolean(creado.eventId)
+    } catch (error: any) {
+        console.error('Error moviendo la visita en Google Calendar:', { message: error.message, status: error.code })
+        return false
     }
 }
