@@ -2648,6 +2648,218 @@
         "down payment"
       ],
       "max_burbujas": 5
+    },
+    {
+      "nombre": "Facebook: ¿de cuál playa? → playa Chépica",
+      "origen": "Preguntas que Ali no supo responder 12-14 dic (Patricio, 15-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿De cuál playa? ¿Chépica, Tabito?"
+        }
+      ],
+      "debe": [
+        "Decir que es playa Chépica, la playa principal de El Tabo",
+        "Dar la distancia en auto de Lomas del Mar (10 minutos)",
+        "No ofrecer un asesor por este dato"
+      ],
+      "contiene": [
+        "Chépica"
+      ],
+      "no_contiene": [
+        "no tengo",
+        "no lo tengo"
+      ],
+      "max_burbujas": 5
+    },
+    {
+      "nombre": "Instagram: ¿en qué conservador están inscritos? → San Antonio",
+      "origen": "Preguntas que Ali no supo responder 12-14 dic (Patricio, 15-12-2026)",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿En qué conservador están inscritos?"
+        }
+      ],
+      "debe": [
+        "Decir que corresponde al Conservador de Bienes Raíces de San Antonio",
+        "No decir que no tiene el dato"
+      ],
+      "contiene": [
+        "San Antonio"
+      ],
+      "no_contiene": [
+        "no lo tengo confirmado"
+      ],
+      "max_burbujas": 5
+    },
+    {
+      "nombre": "Facebook: ¿tienen el CIP? → sí, se envía después de la visita",
+      "origen": "Preguntas que Ali no supo responder 12-14 dic (Patricio, 15-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿Tienen el CIP? Entregado por la municipalidad"
+        }
+      ],
+      "debe": [
+        "Decir que sí tienen el CIP",
+        "Decir que la documentación se envía por correo después de la visita"
+      ],
+      "contiene": [],
+      "no_contiene": [
+        "no lo tengo confirmado"
+      ],
+      "max_burbujas": 5
+    },
+    {
+      "nombre": "Instagram: ¿dónde están las oficinas? → Pérez Valenzuela 1660",
+      "origen": "Preguntas que Ali no supo responder 12-14 dic (Patricio, 15-12-2026)",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿Dónde están las oficinas?"
+        }
+      ],
+      "debe": [
+        "Dar la oficina de desarrollo arquitectónico en Pérez Valenzuela 1660, Providencia",
+        "Explicar que a los clientes se los atiende con visita agendada en los proyectos"
+      ],
+      "contiene": [
+        "Pérez Valenzuela"
+      ],
+      "no_contiene": [],
+      "max_burbujas": 5
+    },
+    {
+      "nombre": "Instagram: ¿tienen sala de ventas? → en construcción, visita agendada",
+      "origen": "Preguntas que Ali no supo responder 12-14 dic (Patricio, 15-12-2026)",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿Tienen sala de ventas?"
+        }
+      ],
+      "debe": [
+        "Decir que la sala de ventas está en construcción",
+        "Decir que por ahora se recibe con visita agendada en los proyectos"
+      ],
+      "contiene": [
+        "construcción"
+      ],
+      "no_contiene": [],
+      "max_burbujas": 5
+    },
+    {
+      "nombre": "Instagram: ¿y si no sale la recepción municipal? → cláusula penal",
+      "origen": "Preguntas que Ali no supo responder 12-14 dic (Patricio, 15-12-2026)",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿Hay contrato en caso de que el proyecto no obtenga la recepción municipal?"
+        }
+      ],
+      "debe": [
+        "Decir que la promesa tiene una cláusula penal",
+        "Decir que si la inmobiliaria no cumple se devuelven los montos pagados"
+      ],
+      "contiene": [
+        "cláusula"
+      ],
+      "no_contiene": [],
+      "max_burbujas": 5
+    },
+    {
+      "nombre": "Instagram: ¿qué dice la promesa de las cuotas? → día 5, plazo al 10",
+      "origen": "Preguntas que Ali no supo responder 12-14 dic (Patricio, 15-12-2026)",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "Las cuotas de ese documento, ¿qué dice legalmente?"
+        }
+      ],
+      "debe": [
+        "Decir que se pagan el día 5 de cada mes con plazo hasta el día 10 sin recargo",
+        "Mencionar el portal de pagos",
+        "No hablar de la tasa del crédito"
+      ],
+      "contiene": [
+        "10"
+      ],
+      "no_contiene": [
+        "tasa"
+      ],
+      "max_burbujas": 5
     }
   ]
 }
