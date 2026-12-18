@@ -2,25 +2,22 @@
  * Disponibilidad real de la agenda.
  *
  * `booking-rules.ts` responde "¿este bloque cabe en el horario de atención y
- * respeta la brecha de 24 horas?". Este módulo agrega la pregunta que faltaba:
- * "¿el asesor tiene libre esa hora?", cruzando los bloques contra el Google
- * Calendar del equipo.
- *
- * Cualquier evento del calendario ocupa la hora. Es la regla que pidió el
- * negocio: si está en la agenda del equipo, no se ofrece.
+ * respeta la brecha de 24 horas?". Este módulo agrega "¿queda algún asesor
+ * libre a esa hora?" (ver asesores-visita.ts): cada asesor tiene su hora, y lo
+ * anotado a mano en el Google Calendar del equipo ocupa la hora para todos.
  */
 
-import { getBusyIntervals } from './google-calendar'
+import { asesoresLibres, leerOcupacion } from './asesores-visita'
 import {
     CalendarDate,
+    SLOT_MINUTES,
     formatCalendarDate,
     getBookableSlots,
     toChileInstant,
     toCalendarDateInChile,
 } from './booking-rules'
 
-/** Duración de un bloque de visita. El calendario ofrece horas en punto. */
-export const SLOT_MINUTES = 60
+export { SLOT_MINUTES }
 
 export interface DayAvailability {
     /** "YYYY-MM-DD" */
@@ -33,8 +30,8 @@ export interface AvailabilityResult {
     days: DayAvailability[]
     /**
      * false cuando no se pudo leer el calendario. Los bloques siguen siendo
-     * válidos según las reglas de horario, pero no están contrastados contra
-     * la ocupación real: el front lo avisa en vez de fingir certeza.
+     * válidos según las reglas de horario y las reservas por asesor, pero no
+     * están contrastados contra lo anotado a mano: el front lo avisa.
      */
     liveCalendar: boolean
 }
@@ -48,8 +45,7 @@ export function addDays(d: CalendarDate, n: number): CalendarDate {
 /**
  * Bloques agendables por día para una ventana que arranca en `from`.
  *
- * Una sola consulta a Google cubre toda la ventana: pedir día por día sería
- * una llamada por celda del calendario.
+ * Una sola lectura del calendario y de las reservas cubre toda la ventana.
  */
 export async function getAvailability(
     from: CalendarDate,
@@ -70,55 +66,26 @@ export async function getAvailability(
         return { days: [], liveCalendar: true }
     }
 
-    const windowStart = toChileInstant(from, 0)
-    const windowEnd = toChileInstant(addDays(from, dayCount), 0)
-    const busy = await getBusyIntervals(windowStart, windowEnd)
-
-    if (!busy) {
-        return { days: candidates, liveCalendar: false }
-    }
+    const occ = await leerOcupacion(toChileInstant(from, 0), toChileInstant(addDays(from, dayCount), 0))
 
     const days = candidates
         .map(({ date, slots }) => ({
             date,
-            slots: slots.filter(slot => !isBusy(date, slot, busy)),
+            slots: slots.filter(slot => {
+                const { start, end } = bloque(date, slot)
+                return asesoresLibres(occ, start, end).length > 0
+            }),
         }))
         .filter(d => d.slots.length > 0)
 
-    return { days, liveCalendar: true }
+    return { days, liveCalendar: occ.liveCalendar }
 }
 
-/** ¿El bloque de una hora que empieza en `slot` choca con algo del calendario? */
-function isBusy(
-    date: string,
-    slot: string,
-    busy: Array<{ start: number; end: number }>
-): boolean {
+/** Inicio y fin (ms) del bloque de una hora que empieza en `slot`. */
+export function bloque(date: string, slot: string): { start: number; end: number } {
     const [year, month, day] = date.split('-').map(Number)
-    const hour = Number(slot.split(':')[0])
-    const start = toChileInstant({ year, month, day }, hour).getTime()
-    const end = start + SLOT_MINUTES * 60 * 1000
-    return busy.some(b => b.start < end && b.end > start)
-}
-
-/**
- * Chequeo puntual de un bloque, para revalidar en el momento de agendar.
- *
- * Entre que el cliente abrió el calendario y apretó "confirmar" pueden pasar
- * minutos: sin esta segunda vuelta se agendan visitas encima de otras.
- */
-export async function isSlotFree(
-    d: CalendarDate,
-    hora: string,
-    now: Date = new Date()
-): Promise<boolean> {
-    const start = toChileInstant(d, Number(hora.split(':')[0]))
-    const end = new Date(start.getTime() + SLOT_MINUTES * 60 * 1000)
-    const busy = await getBusyIntervals(start, end)
-    // Sin respuesta de Google no bloqueamos el agendamiento: el asesor
-    // reagenda si hubo choque, pero no perdemos el lead por una caída.
-    if (!busy) return true
-    return !busy.some(b => b.start < end.getTime() && b.end > start.getTime())
+    const start = toChileInstant({ year, month, day }, Number(slot.split(':')[0])).getTime()
+    return { start, end: start + SLOT_MINUTES * 60 * 1000 }
 }
 
 /** Primer día con bloques realmente libres, mirando `dayCount` días hacia adelante. */

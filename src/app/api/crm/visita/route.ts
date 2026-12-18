@@ -9,8 +9,8 @@ export const dynamic = 'force-dynamic'
  * Agenda de visitas para el CRM de los asesores (15-12-2026). Solo con
  * x-ia-secret = IA_SECRET: el CRM llama desde su servidor, nunca el celular.
  *
- * GET  ?desde=YYYY-MM-DD&dias=14&bookingId=…  → { dias, liveCalendar }
- * POST { accion: "reprogramar", bookingId?, nombre, email?, celular?, proyecto, lote?, fecha, hora }
+ * GET  ?desde=YYYY-MM-DD&dias=14&bookingId=…&asesorId=…  → { dias, liveCalendar }
+ * POST { accion: "reprogramar", bookingId?, nombre, email?, celular?, proyecto, lote?, fecha, hora, asesorId? }
  * POST { accion: "cancelar", bookingId }
  */
 export async function GET(request: NextRequest) {
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     if (!desde) return NextResponse.json({ error: 'Parámetro "desde" inválido' }, { status: 400 })
     const dias = Math.min(Math.max(Math.trunc(Number(p.get('dias')) || 14), 1), 42)
     try {
-        return NextResponse.json(await disponibilidadAsesor(desde, dias, p.get('bookingId')))
+        return NextResponse.json(await disponibilidadAsesor(desde, dias, p.get('bookingId'), p.get('asesorId')))
     } catch (error) {
         console.error('[crm/visita] Error leyendo la agenda:', error)
         return NextResponse.json({ error: 'No se pudo leer la agenda' }, { status: 500 })

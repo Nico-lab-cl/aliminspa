@@ -11,8 +11,9 @@ import {
     esDiaSinVisitas,
     weekdayOf,
     minLeadLabel,
+    toChileInstant,
 } from '@/lib/booking-rules'
-import { isSlotFree } from '@/lib/availability'
+import { NOMBRE_ASESOR, duenoDelLead, tomarHora } from '@/lib/asesores-visita'
 import { aceptoMarketing, columnasConsentimiento, ipDe } from '@/lib/consent-server'
 
 /**
@@ -87,12 +88,6 @@ export async function agendarVisita(
         return { ok: false, status: 400, error }
     }
 
-    // El calendario del front pudo quedar abierto varios minutos: se
-    // vuelve a preguntar si el bloque sigue libre antes de tomarlo.
-    if (!(await isSlotFree(calendarDate, horaNormalizada))) {
-        return { ok: false, status: 409, error: 'Justo tomaron ese horario. Elige otro bloque en el calendario.' }
-    }
-
     // Save booking to database
     const bookingData = {
         nombre,
@@ -105,19 +100,39 @@ export async function agendarVisita(
         modalidad: typeof modalidad === 'string' && modalidad.trim() ? modalidad.trim() : null,
         status: 'confirmed',
     }
+    const conConsentimiento = { ...bookingData, ...columnasConsentimiento(opciones.consentimiento || {}, request) }
+
+    // Agenda por asesor (18-12-2026): si ya es lead de alguien y está libre,
+    // la visita es suya; si no, la rueda de visitas (ver asesores-visita.ts).
+    // El calendario del front pudo quedar abierto varios minutos: dentro del
+    // bloqueo se vuelve a revisar que quede alguien libre a esa hora.
+    const duenoId = await duenoDelLead(email, celular)
+    const inicio = toChileInstant(calendarDate, Number(horaNormalizada.split(':')[0]))
 
     // Las columnas de consentimiento (Ley 21.719, octubre 2026) se agregan
     // con ALTER TABLE a mano: si el deploy llega antes, se guarda la visita
-    // igual sin ellas en vez de perderla.
-    let booking
-    try {
-        booking = await prisma.booking.create({
-            data: { ...bookingData, ...columnasConsentimiento(opciones.consentimiento || {}, request) },
+    // igual sin ellas en vez de perderla. Se intenta fuera de la transacción
+    // de la agenda porque, dentro de una, un error de SQL la deja abortada.
+    let usarConsentimiento = true
+    const tomar = () =>
+        tomarHora({
+            inicio,
+            duenoId,
+            guardar: tx => tx.booking.create({ data: usarConsentimiento ? conConsentimiento : bookingData }),
         })
+    let toma
+    try {
+        toma = await tomar()
     } catch (e) {
         console.error('Fallo el insert con consentimiento, reintentando sin esas columnas:', e)
-        booking = await prisma.booking.create({ data: bookingData })
+        usarConsentimiento = false
+        toma = await tomar()
     }
+    if (!toma) {
+        return { ok: false, status: 409, error: 'Justo tomaron ese horario. Elige otro bloque en el calendario.' }
+    }
+    const booking = toma.resultado
+    if (toma.asesor) console.log(`[agenda] Visita ${booking.id} -> ${NOMBRE_ASESOR[toma.asesor]} (${toma.motivo})`)
 
     // Create Google Calendar event with Google Meet
     const calendarResult = await createCalendarEvent({
@@ -129,6 +144,8 @@ export async function agendarVisita(
         hora,
         lote: booking.lote,
         modalidad: booking.modalidad,
+        bookingId: booking.id,
+        asesorNombre: toma.asesor ? NOMBRE_ASESOR[toma.asesor] : null,
     })
 
     // Send Meta event for tracking, solo con cookies de marketing aceptadas

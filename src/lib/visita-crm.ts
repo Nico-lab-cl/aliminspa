@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma'
-import { getBusyIntervals, cancelCalendarEvent, moveCalendarEvent, createCalendarEvent } from '@/lib/google-calendar'
-import { addDays, SLOT_MINUTES, isSlotFree } from '@/lib/availability'
+import { cancelCalendarEvent, moveCalendarEvent, createCalendarEvent } from '@/lib/google-calendar'
+import { addDays, SLOT_MINUTES } from '@/lib/availability'
+import { ASESORES_VISITA, NOMBRE_ASESOR, asesorDeReserva, asesoresLibres, leerOcupacion, tomarHora } from '@/lib/asesores-visita'
 import {
     CalendarDate,
     esDiaSinVisitas,
@@ -24,6 +25,10 @@ import {
  * reconociendo, la sincronización no la pisa y Ali no la ve como una visita
  * nueva. El evento de Google Calendar se edita, y Google le manda a la persona
  * la invitación actualizada.
+ *
+ * Agenda por asesor (18-12-2026): la visita no cambia de manos al moverla. El
+ * calendario muestra libres solo las horas en que su asesor (bookings.asesor,
+ * o el dueño del lead si la reserva es antigua) está libre.
  */
 
 /** Minutos mínimos entre ahora y el inicio de la visita para el asesor. */
@@ -38,18 +43,22 @@ export interface DiaAsesor {
     bloques: Array<{ hora: string; estado: EstadoBloque }>
 }
 
+const asesorValido = (id: unknown) => (typeof id === 'string' && ASESORES_VISITA.includes(id) ? id : null)
+
 export async function disponibilidadAsesor(
     desde: CalendarDate,
     dias: number,
     bookingId?: string | null,
+    asesorId?: string | null,
     ahora: Date = new Date()
 ): Promise<{ dias: DiaAsesor[]; liveCalendar: boolean }> {
     const actual = bookingId
         ? await prisma.booking.findUnique({ where: { id: bookingId }, select: { fecha: true, status: true } })
         : null
     const inicioActual = actual?.status === 'confirmed' ? actual.fecha.getTime() : null
+    const asesor = (await asesorDeReserva(bookingId)) || asesorValido(asesorId)
 
-    const busy = await getBusyIntervals(toChileInstant(desde, 0), toChileInstant(addDays(desde, dias), 0))
+    const occ = await leerOcupacion(toChileInstant(desde, 0), toChileInstant(addDays(desde, dias), 0))
     const limite = ahora.getTime() + MARGEN_MIN * 60 * 1000
 
     const resultado: DiaAsesor[] = []
@@ -61,15 +70,16 @@ export async function disponibilidadAsesor(
             : getSlotsForDay(weekdayOf(dia)).map(hora => {
                   const inicio = toChileInstant(dia, Number(hora.split(':')[0])).getTime()
                   const fin = inicio + SLOT_MINUTES * 60 * 1000
+                  const libres = asesoresLibres(occ, inicio, fin, bookingId)
                   let estado: EstadoBloque = 'libre'
                   if (inicioActual !== null && inicioActual === inicio) estado = 'actual'
                   else if (inicio < limite) estado = 'pasado'
-                  else if (busy?.some(b => b.start < fin && b.end > inicio)) estado = 'ocupado'
+                  else if (asesor ? !libres.includes(asesor) : libres.length === 0) estado = 'ocupado'
                   return { hora, estado }
               })
         resultado.push({ fecha: formatCalendarDate(dia), cerrado, bloques })
     }
-    return { dias: resultado, liveCalendar: Boolean(busy) }
+    return { dias: resultado, liveCalendar: occ.liveCalendar }
 }
 
 export interface DatosReprogramar {
@@ -82,6 +92,8 @@ export interface DatosReprogramar {
     /** "YYYY-MM-DD", día en Chile. */
     fecha: string
     hora: string
+    /** Asesor del lead en el CRM: el de la visita si la reserva no lo tiene guardado. */
+    asesorId?: string | null
 }
 
 export type Resultado =
@@ -95,7 +107,6 @@ async function validarBloque(dia: CalendarDate | null, hora: string): Promise<st
     if (!getSlotsForDay(weekdayOf(dia)).includes(hora)) return 'Esa hora está fuera del horario de visitas (9:00 a 17:00).'
     const inicio = toChileInstant(dia, Number(hora.split(':')[0]))
     if (inicio.getTime() < Date.now() + MARGEN_MIN * 60 * 1000) return 'Esa hora ya pasó o es demasiado pronto.'
-    if (!(await isSlotFree(dia, hora))) return 'Esa hora ya está ocupada en la agenda. Elige otra.'
     return null
 }
 
@@ -121,9 +132,24 @@ export async function reprogramarVisita(d: DatosReprogramar): Promise<Resultado>
 
     const fechaLocal = formatCalendarDate(dia!)
     const instante = toChileInstant(dia!, Number(hora.split(':')[0]))
+    const ocupada = (asesor: string | null) =>
+        ({
+            ok: false as const,
+            status: 409,
+            error: asesor
+                ? `${NOMBRE_ASESOR[asesor]} ya tiene una visita a esa hora. Elige otra.`
+                : 'Esa hora ya está ocupada en la agenda. Elige otra.',
+        })
 
     if (vigente) {
-        await prisma.booking.update({ where: { id: vigente.id }, data: { fecha: instante, hora } })
+        const asesor = (await asesorDeReserva(vigente.id)) || asesorValido(d.asesorId)
+        const toma = await tomarHora({
+            inicio: instante,
+            excluirBookingId: vigente.id,
+            soloAsesor: asesor,
+            guardar: tx => tx.booking.update({ where: { id: vigente.id }, data: { fecha: instante, hora } }),
+        })
+        if (!toma) return ocupada(asesor)
         const calendario = await moveCalendarEvent({
             nombre: vigente.nombre,
             email: vigente.email,
@@ -140,20 +166,29 @@ export async function reprogramarVisita(d: DatosReprogramar): Promise<Resultado>
     }
 
     // La visita no estaba en el sitio (la registró el asesor a mano) o la
-    // reserva ya se había cancelado: se crea una para que bloquee la hora.
-    const nueva = await prisma.booking.create({
-        data: {
-            nombre,
-            email,
-            celular,
-            proyecto: d.proyecto,
-            fecha: instante,
-            hora,
-            lote: d.lote?.trim() || null,
-            modalidad: 'Visita en terreno, El Tabo',
-            status: 'confirmed',
-        },
+    // reserva ya se había cancelado: se crea una para que bloquee la hora, a
+    // nombre del asesor del lead.
+    const asesor = asesorValido(d.asesorId)
+    const toma = await tomarHora({
+        inicio: instante,
+        soloAsesor: asesor,
+        guardar: tx =>
+            tx.booking.create({
+                data: {
+                    nombre,
+                    email,
+                    celular,
+                    proyecto: d.proyecto,
+                    fecha: instante,
+                    hora,
+                    lote: d.lote?.trim() || null,
+                    modalidad: 'Visita en terreno, El Tabo',
+                    status: 'confirmed',
+                },
+            }),
     })
+    if (!toma) return ocupada(asesor)
+    const nueva = toma.resultado
     const evento = await createCalendarEvent({
         nombre,
         email,
@@ -163,6 +198,8 @@ export async function reprogramarVisita(d: DatosReprogramar): Promise<Resultado>
         hora,
         lote: nueva.lote,
         modalidad: nueva.modalidad,
+        bookingId: nueva.id,
+        asesorNombre: toma.asesor ? NOMBRE_ASESOR[toma.asesor] : null,
     })
     return { ok: true, bookingId: nueva.id, fecha: fechaLocal, hora, calendario: Boolean(evento.eventId), creada: true }
 }

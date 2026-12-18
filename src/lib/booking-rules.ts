@@ -11,6 +11,9 @@
 
 export const TIMEZONE = 'America/Santiago'
 
+/** Duración de un bloque de visita. El calendario ofrece horas en punto. */
+export const SLOT_MINUTES = 60
+
 /** Horas mínimas de anticipación para poder agendar una visita. */
 export const MIN_LEAD_HOURS = 24
 

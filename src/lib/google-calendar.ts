@@ -52,6 +52,10 @@ export async function createCalendarEvent(params: {
     hora: string  // "16:00" format
     lote?: string | null
     modalidad?: string | null
+    /** Id de la reserva: así la agenda reconoce el evento como visita (asesores-visita.ts). */
+    bookingId?: string | null
+    /** Asesor a cargo, para que el equipo lo vea en el calendario. */
+    asesorNombre?: string | null
 }): Promise<{ meetLink: string | null; eventId: string | null }> {
     const calendar = getCalendarClient()
     const calendarId = process.env.GOOGLE_CALENDAR_ID || 'primary'
@@ -60,7 +64,7 @@ export async function createCalendarEvent(params: {
         return { meetLink: null, eventId: null }
     }
 
-    const { nombre, email, celular, proyecto, fecha, hora, lote, modalidad } = params
+    const { nombre, email, celular, proyecto, fecha, hora, lote, modalidad, bookingId, asesorNombre } = params
 
     // Build start/end times in Chile timezone
     const [h] = hora.split(':').map(Number)
@@ -77,11 +81,14 @@ export async function createCalendarEvent(params: {
             conferenceDataVersion: 1, // Required to create Google Meet
             sendUpdates: 'all', // Send email invitations to attendees
             requestBody: {
-                summary: `Visita ${proyecto}${lote ? ` · ${lote}` : ''} — ${nombre}`,
+                // El nombre de la persona va al final: eventosDeLaVisita lo busca ahí.
+                summary: `Visita ${proyecto}${lote ? ` · ${lote}` : ''}${asesorNombre ? ` (${asesorNombre})` : ''} — ${nombre}`,
+                ...(bookingId ? { extendedProperties: { private: { bookingId } } } : {}),
                 description: [
                     `🏡 Visita agendada al proyecto ${proyecto}`,
                     ...(lote ? [`📐 Lote elegido en el mapa 3D: ${lote}`] : []),
                     ...(modalidad ? [`🚗 Modalidad: ${modalidad}`] : []),
+                    ...(asesorNombre ? [`🧑‍💼 Asesor a cargo: ${asesorNombre}`] : []),
                     ``,
                     `📋 Datos del visitante:`,
                     `• Nombre: ${nombre}`,
