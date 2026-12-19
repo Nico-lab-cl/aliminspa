@@ -158,6 +158,7 @@ export async function reprogramarVisita(d: DatosReprogramar): Promise<Resultado>
             lote: vigente.lote,
             modalidad: vigente.modalidad,
             inicioAnterior: vigente.fecha,
+            bookingId: vigente.id,
             fecha: instante.toISOString(),
             fechaLocal,
             hora,
@@ -210,6 +211,6 @@ export async function cancelarVisitaCrm(bookingId: string): Promise<{ ok: boolea
     if (!b) return { ok: false, calendario: false, error: 'La reserva no existe en el sitio.' }
     if (b.status !== 'confirmed') return { ok: true, calendario: true }
     await prisma.booking.update({ where: { id: b.id }, data: { status: 'cancelled' } })
-    const borrados = await cancelCalendarEvent(b.email, b.fecha, b.nombre)
+    const borrados = await cancelCalendarEvent(b.email, b.fecha, b.nombre, b.id)
     return { ok: true, calendario: borrados > 0 }
 }

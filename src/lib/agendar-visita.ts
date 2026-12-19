@@ -118,6 +118,7 @@ export async function agendarVisita(
         tomarHora({
             inicio,
             duenoId,
+            email,
             guardar: tx => tx.booking.create({ data: usarConsentimiento ? conConsentimiento : bookingData }),
         })
     let toma
@@ -209,6 +210,6 @@ export async function cancelarVisitasPendientes(email: string, excepto?: string)
     })
     if (!pendientes.length) return []
     await prisma.booking.updateMany({ where: { id: { in: pendientes.map(b => b.id) } }, data: { status: 'cancelled' } })
-    for (const b of pendientes) await cancelCalendarEvent(correo, b.fecha)
+    for (const b of pendientes) await cancelCalendarEvent(correo, b.fecha, null, b.id)
     return pendientes
 }

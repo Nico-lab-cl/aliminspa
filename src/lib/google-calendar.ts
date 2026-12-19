@@ -204,13 +204,13 @@ export async function getBusyIntervals(
  * tenga a la persona como invitada. Google le avisa la cancelación por correo.
  * Nunca lanza: si falla, el bloque queda ocupado y el asesor lo libera a mano.
  */
-export async function cancelCalendarEvent(email: string, inicio: Date, nombre?: string | null): Promise<number> {
+export async function cancelCalendarEvent(email: string, inicio: Date, nombre?: string | null, bookingId?: string | null): Promise<number> {
     const calendar = getCalendarClient()
     const calendarId = process.env.GOOGLE_CALENDAR_ID || 'primary'
     if (!calendar) return 0
 
     try {
-        const suyos = await eventosDeLaVisita(calendar, calendarId, email, inicio, nombre)
+        const suyos = await eventosDeLaVisita(calendar, calendarId, email, inicio, nombre, bookingId)
         for (const ev of suyos) {
             if (ev.id) await calendar.events.delete({ calendarId, eventId: ev.id, sendUpdates: 'all' })
         }
@@ -228,13 +228,19 @@ type ClienteCalendario = NonNullable<ReturnType<typeof getCalendarClient>>
  * hora. Se reconoce por el correo de la persona invitada; si la reserva no
  * tiene correo (visita registrada a mano desde el CRM), por el nombre en el
  * título "Visita … — Nombre".
+ *
+ * Con `bookingId`, un evento que guarda el id de otra reserva no es de esta
+ * visita: Jenifer (18-12-2026) reagendó a la misma hora y, al cancelar la
+ * reserva vieja, se borró también el evento de la nueva (mismo correo, misma
+ * hora) y Google le avisó que la visita se había cancelado.
  */
 async function eventosDeLaVisita(
     calendar: ClienteCalendario,
     calendarId: string,
     email: string,
     inicio: Date,
-    nombre?: string | null
+    nombre?: string | null,
+    bookingId?: string | null
 ) {
     const res = await calendar.events.list({
         calendarId,
@@ -246,6 +252,8 @@ async function eventosDeLaVisita(
     const correo = (email || '').trim().toLowerCase()
     const titulo = (nombre || '').trim().toLowerCase()
     return (res.data.items || []).filter(ev => {
+        const idEvento = ev.extendedProperties?.private?.bookingId
+        if (bookingId && idEvento) return idEvento === bookingId
         if (correo) return (ev.attendees || []).some(a => (a.email || '').toLowerCase() === correo)
         return Boolean(titulo) && (ev.summary || '').toLowerCase().endsWith(`— ${titulo}`)
     })
@@ -266,6 +274,8 @@ export async function moveCalendarEvent(params: {
     lote?: string | null
     modalidad?: string | null
     inicioAnterior: Date | null
+    /** Reserva que se mueve: así no se toma el evento de otra reserva de la misma persona. */
+    bookingId?: string | null
     /** Nuevo instante, en ISO. */
     fecha: string
     /** Día en Chile "YYYY-MM-DD". */
@@ -282,7 +292,7 @@ export async function moveCalendarEvent(params: {
 
     try {
         const eventos = params.inicioAnterior
-            ? await eventosDeLaVisita(calendar, calendarId, params.email, params.inicioAnterior, params.nombre)
+            ? await eventosDeLaVisita(calendar, calendarId, params.email, params.inicioAnterior, params.nombre, params.bookingId)
             : []
         if (eventos[0]?.id) {
             await calendar.events.patch({

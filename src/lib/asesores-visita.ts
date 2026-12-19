@@ -12,6 +12,8 @@
  *
  * A quién le toca la visita:
  *   1. Si la persona ya es lead de un asesor y ese asesor está libre, a él.
+ *      Si el CRM no lo sabe todavía, cuenta el asesor de su última reserva:
+ *      quien reagienda sigue con el mismo asesor.
  *   2. Si no, la rueda de visitas entre los libres: 45% Marcela, 45% Orlando,
  *      10% Bárbara.
  *   3. Si Marcela y Orlando están ocupados a esa hora, a Bárbara (sobrecupo).
@@ -300,6 +302,17 @@ async function conteoRueda(tx: Tx): Promise<Record<string, number>> {
     return Object.fromEntries(filas.map(f => [f.asesor, Number(f.n)]))
 }
 
+/** Asesor de la última reserva de esta persona (últimos 60 días, cancelada o no). */
+async function asesorAnterior(tx: Tx, correo: string): Promise<string | null> {
+    const filas = await tx.$queryRaw<{ asesor: string }[]>`
+        SELECT asesor FROM bookings
+         WHERE lower(trim(email)) = ${correo} AND asesor IS NOT NULL
+           AND created_at > now() - interval '60 days'
+         ORDER BY created_at DESC LIMIT 1`
+    const a = filas[0]?.asesor
+    return a && ASESORES_VISITA.includes(a) ? a : null
+}
+
 /**
  * Toma la hora con la agenda bloqueada: dos personas que agendan a la misma
  * hora al mismo tiempo nunca le caen al mismo asesor. Los eventos a mano del
@@ -318,6 +331,14 @@ export async function tomarHora<T extends { id: string }>(params: {
     excluirBookingId?: string | null
     /** Al reprogramar: solo sirve este asesor (la visita no cambia de manos). */
     soloAsesor?: string | null
+    /**
+     * Correo de quien agenda. Sus propias visitas pendientes no ocupan a su
+     * asesor (al reagendar se cancelan justo después) y, si el CRM no dio
+     * dueño, la visita va al asesor de su última reserva. Sin esto, Jenifer
+     * (18-12-2026) reagendó a la misma hora, Marcela figuró ocupada por la
+     * reserva que se iba a cancelar y la rueda le pasó la visita a Orlando.
+     */
+    email?: string | null
     guardar: (tx: Tx) => Promise<T>
 }): Promise<{ resultado: T; asesor: string | null; motivo: MotivoAsesor | null } | null> {
     const start = params.inicio.getTime()
@@ -330,14 +351,21 @@ export async function tomarHora<T extends { id: string }>(params: {
         async tx => {
             await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('agenda_visitas'))::text`
             const reservas = await reservasEnVentana(ventanaMin, ventanaMax, conAsesor, tx)
-            const occ = { manual: eventos ? eventosManuales(eventos, reservas) : [], visitas: aVisitas(reservas) }
+            const correo = (params.email || '').trim().toLowerCase()
+            const esPropia = (r: FilaReserva) => Boolean(correo) && (r.email || '').trim().toLowerCase() === correo
+            const occ = {
+                // Los eventos de sus propias visitas tampoco cuentan como anotados a mano.
+                manual: eventos ? eventosManuales(eventos, reservas) : [],
+                visitas: aVisitas(reservas.filter(r => !esPropia(r))),
+            }
             let libres = asesoresLibres(occ, start, end, params.excluirBookingId)
             let eleccion: { asesor: string; motivo: MotivoAsesor } | null
             if (params.soloAsesor) {
                 libres = libres.filter(id => id === params.soloAsesor)
                 eleccion = libres.length ? { asesor: params.soloAsesor, motivo: 'crm' } : null
             } else {
-                eleccion = elegirAsesor(libres, params.duenoId, conAsesor ? await conteoRueda(tx) : {})
+                const dueno = params.duenoId || (conAsesor && correo ? await asesorAnterior(tx, correo) : null)
+                eleccion = elegirAsesor(libres, dueno, conAsesor ? await conteoRueda(tx) : {})
             }
             if (!eleccion) return null
 
