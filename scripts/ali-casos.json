@@ -2924,6 +2924,193 @@
         "no tengo"
       ],
       "max_burbujas": 5
+    },
+    {
+      "nombre": "Facebook: dirección de Lomas del Mar → camino El Membrillo, Lote B S/N",
+      "origen": "Preguntas que Ali no supo responder 15-20 dic (Patricio, 20-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿Cuál es la dirección?"
+        }
+      ],
+      "debe": [
+        "Dar la dirección: camino El Membrillo, Lote B S/N, frente a la G-94-F",
+        "No ofrecer un asesor por esto"
+      ],
+      "contiene": [
+        "Membrillo",
+        "S/N"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "Instagram: no tengo auto, ¿cómo llego? → locomoción a 10 min caminando",
+      "origen": "Preguntas que Ali no supo responder 15-20 dic (Patricio, 20-12-2026)",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "Yo no conduzco, ¿hay acceso rápido y menos complicado para llegar?"
+        }
+      ],
+      "debe": [
+        "Decir que la locomoción pasa a unos 10 minutos caminando del proyecto",
+        "Agregar que conviene tener auto porque está en la parte alta de El Tabo"
+      ],
+      "contiene": [
+        "10 minutos"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "Facebook: si doy 5 millones de pie, ¿baja la cuota? → no baja, se acorta el plazo",
+      "origen": "Preguntas que Ali no supo responder 15-20 dic (Patricio, 20-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "Si doy 5 millones de pie, ¿en cuánto bajaría la cuota mensual?"
+        }
+      ],
+      "debe": [
+        "Decir que la cuota se mantiene igual",
+        "Explicar que con más pie se paga más rápido y se firma antes la compraventa",
+        "No inventar un número de cuotas"
+      ],
+      "contiene": [],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "Facebook: ¿está autorizado por el SAG? → DOM de El Tabo, no agrícola",
+      "origen": "Preguntas que Ali no supo responder 15-20 dic (Patricio, 20-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿Tienen todos los papeles al día? ¿Está autorizado por el SAG?"
+        }
+      ],
+      "debe": [
+        "Decir que tienen los papeles al día según la etapa del proyecto",
+        "Decir que lo autoriza la DOM de El Tabo y que el SAG no interviene porque no es agrícola",
+        "No decir que está visado por el SAG"
+      ],
+      "contiene": [
+        "DOM|Direcci[oó]n de Obras"
+      ],
+      "no_contiene": [
+        "visado por el SAG"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "Facebook: pide el plano en CAD → no se comparte, plano general después de la visita",
+      "origen": "Preguntas que Ali no supo responder 15-20 dic (Patricio, 20-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿Me lo puede enviar en CAD 2025?"
+        }
+      ],
+      "debe": [
+        "Decir que el archivo CAD no se comparte (es del equipo de arquitectura)",
+        "Decir que después de la visita se comparte el plano general"
+      ],
+      "contiene": [],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "Instagram: vuelve a pedir el precio → se lo da de nuevo, sin \"ya te lo mandé\"",
+      "origen": "Cristian, Instagram 20-12-2026 (Nicolás: siempre se le da la info de nuevo)",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, quiero info de Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋\nLomas del Mar tiene dos tamaños 🌊\n✅ 200 m² a $33.000.000 al contado\n✅ O Minipie, con pie de $1.500.000 y 71 cuotas desde $550.000 ($45.890.000 en total)\nEsta promoción es por tiempo limitado 🌊"
+        },
+        {
+          "de": "cliente",
+          "texto": "No me llegó bien, ¿me puedes mandar de nuevo los precios?"
+        }
+      ],
+      "debe": [
+        "Dar el precio de nuevo completo",
+        "No decir que ya se lo mandó ni mandarla a buscar arriba"
+      ],
+      "contiene": [
+        "\\$33\\.000\\.000"
+      ],
+      "no_contiene": [
+        "ya te lo",
+        "m[aá]s arriba",
+        "mensajes anteriores"
+      ],
+      "max_burbujas": 4
     }
   ]
 }

@@ -13,7 +13,7 @@ import { HERRAMIENTAS, ejecutarHerramienta, type CanalAli, type ContextoHerramie
 import { bloqueRemoto, configRemota, herramientasApagadas, reportarUso, type AgenteChat } from './config-remota'
 import { modoCierre } from './cierre'
 import { fraseDeRespuesta, oficinaDice, oficinaTrabaja } from './oficina'
-import { afirmacionesProhibidas, CONDICIONES_RESERVA, LO_QUE_VIENE, modismos, pideRut, precioIncompleto, problemasDeFormato, reservaIncompleta, sinModismos } from './guardia'
+import { afirmacionesProhibidas, CONDICIONES_RESERVA, hablaConLaRevision, LO_QUE_VIENE, modismos, pideRut, precioIncompleto, problemasDeFormato, reservaIncompleta, sinModismos } from './guardia'
 import { lenguajeSimple } from './texto-cliente'
 import { clasificarMensaje, despedidaCorta, guiaDeIdioma, guiaDeIntencion, type Intencion } from './intencion'
 import { burbujaConOfertaDeAsesor } from './oferta-asesor'
@@ -493,6 +493,12 @@ export async function correrModelo(p: {
     let textoAnterior = ''
     /** Veces que guardia.ts le pidió reescribir (máximo 2). */
     let correcciones = 0
+    /**
+     * El último borrador que sí le habla al cliente. Si una reescritura termina
+     * hablándole a la revisión y ya no quedan correcciones, sale este y no ese
+     * texto (Cristian, Instagram 20-12-2026).
+     */
+    let borradorBueno = ''
     /** La lista de lo que viene con el terreno ya salió antes en la conversación. */
     const yaDijoLoQueViene = mensajes.some(
         m =>
@@ -558,15 +564,18 @@ export async function correrModelo(p: {
                 : []
             // Anuncia el plano sin haber llamado a enviar_documento: la persona
             // se quedaba esperando un archivo que nunca llegaba (banco del 20-11).
+            const alRevisor = hablaConLaRevision(texto)
+            if (texto && !alRevisor) borradorBueno = texto
             const sinArchivo =
                 correcciones < 2 &&
                 p.tools.some(t => t.name === 'enviar_documento') &&
                 !herramientas.documentos?.length &&
                 anunciaPlano(texto)
-            if ((malas.length || forma.length || jerga.length || precio.length || sinArchivo) && vuelta < MAX_VUELTAS - 1) {
+            const revisor = alRevisor && correcciones < 2
+            if ((malas.length || forma.length || jerga.length || precio.length || sinArchivo || revisor) && vuelta < MAX_VUELTAS - 1) {
                 correcciones++
-                console.warn(`[ali${p.canal === 'web' ? '' : `:${p.canal}`}] Reescribe: ${[...malas, ...forma, ...jerga, ...precio, ...(sinArchivo ? ['anuncia el plano sin enviarlo'] : [])].join(' | ')}`)
-                if (sinArchivo && !malas.length && !forma.length && !jerga.length && !precio.length) {
+                console.warn(`[ali${p.canal === 'web' ? '' : `:${p.canal}`}] Reescribe: ${[...malas, ...forma, ...jerga, ...precio, ...(sinArchivo ? ['anuncia el plano sin enviarlo'] : []), ...(revisor ? ['le habla a la revisión o dice que ya lo mandó'] : [])].join(' | ')}`)
+                if (sinArchivo && !malas.length && !forma.length && !jerga.length && !precio.length && !revisor) {
                     mensajes.push({ role: 'assistant', content: respuesta.content.length ? respuesta.content : [{ type: 'text', text: texto }] })
                     mensajes.push({
                         role: 'user',
@@ -579,6 +588,9 @@ export async function correrModelo(p: {
                     forma.length ? `Está demasiado larga para un chat:\n- ${forma.join('\n- ')}` : '',
                     precio.length ? `Al precio le falta algo:\n- ${precio.join('\n- ')}` : '',
                     sinArchivo ? 'Le dices que le mandas el plano, pero no usaste enviar_documento: llámalo con el plano de su proyecto antes de responder (si ya se lo mandaste antes, no lo anuncies).' : '',
+                    revisor
+                        ? 'Le hablas a la revisión o le dices que ya le mandaste la información. Nada de lo que escribiste antes en esta respuesta se envió: el cliente todavía no ha recibido nada. Y si te vuelve a pedir algo que ya le diste (precio, lista, plano, guía), se lo das de nuevo completo, sin decirle que ya se lo mandaste.'
+                        : '',
                     jerga.length ? `Usa modismos que Ali nunca usa (${jerga.map(j => `"${j}"`).join(', ')}): escribe en un español cercano pero cuidado, por ejemplo "de inmediato" en vez de "al tiro".` : '',
                 ].filter(Boolean)
                 mensajes.push({ role: 'assistant', content: respuesta.content.length ? respuesta.content : [{ type: 'text', text: texto }] })
@@ -589,11 +601,16 @@ export async function correrModelo(p: {
                     content:
                         p.canal === 'correo'
                             ? `[Revisión interna antes de enviar, no es un mensaje del cliente] Tu correo tiene que corregirse.\n${partes.join('\n')}\nEscribe de nuevo el correo COMPLETO (si tenía una línea "Asunto:", va igual al principio), con lo que falta: saludo, de usted, párrafos cortos, sin emojis salvo los ✅ de las listas, y "Quedo atento a cualquier consulta." al final. No menciones esta revisión.`
-                            : `[Revisión interna antes de enviar, no es un mensaje del cliente] Tu respuesta tiene que corregirse.\n${partes.join('\n')}\nEscribe de nuevo tu respuesta completa para el cliente, ${precio.length ? 'con lo que falta, sin párrafos' : 'con los mismos datos, más breve y ordenada'}, siguiendo "Cómo se ven tus mensajes": las listas con ✅ se mantienen. No menciones esta revisión.`,
+                            : `[Revisión interna antes de enviar, no es un mensaje del cliente] Tu respuesta tiene que corregirse. Tu borrador NO se envió: el cliente no ha visto nada de él.\n${partes.join('\n')}\nEscribe de nuevo tu respuesta completa para el cliente, hablándole a él, ${precio.length ? 'con lo que falta, sin párrafos' : 'con los mismos datos, más breve y ordenada'}, siguiendo "Cómo se ven tus mensajes": las listas con ✅ se mantienen. No menciones esta revisión.`,
                 })
                 continue
             }
             if (!p.prueba) oficinaDice(agenteOficina, fraseDeRespuesta(p.canal, herramientas))
+            if (alRevisor) {
+                // Sin correcciones ya: nunca sale un texto dirigido a la revisión.
+                console.warn(`[ali${p.canal === 'web' ? '' : `:${p.canal}`}] Le habló a la revisión; ${borradorBueno ? 'sale el borrador anterior' : 'no sale nada'}.`)
+                return borradorBueno ? lenguajeSimple(sinModismos(borradorBueno)) : ''
+            }
             return lenguajeSimple(sinModismos(texto))
         }
 

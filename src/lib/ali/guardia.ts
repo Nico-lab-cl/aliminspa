@@ -272,3 +272,17 @@ export function sinModismos(texto: string): string {
         .replace(/\bfome\b/gi, 'aburrido')
         .replace(/\bcu[aá]tico\b/gi, 'impresionante')
 }
+
+/**
+ * Ali le habla a la revisión interna en vez de al cliente (Cristian, Instagram
+ * 20-12-2026: "Ya le di el precio… Si la revisión no los ve, avísenme… no los
+ * voy a volver a enviar al cliente"). Pasa cuando una reescritura la confunde:
+ * ve su borrador anterior en el historial y cree que ya se mandó. Ese texto
+ * nunca puede llegar al cliente.
+ */
+const HABLA_CON_LA_REVISION =
+    /\b(la revisi[oó]n|revisi[oó]n interna|av[ií]senme|volver a envi[a-z]*|mensajes anteriores|borrador)\b|\b(al|el|del) cliente\b|\bya (te|le|se) (lo |la |los |las )?(di|dije|mand[eé]|envi[eé]|compart[ií])\b/i
+
+export function hablaConLaRevision(texto: string): boolean {
+    return HABLA_CON_LA_REVISION.test(texto)
+}
