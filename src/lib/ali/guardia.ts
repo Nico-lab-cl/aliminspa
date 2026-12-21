@@ -281,7 +281,7 @@ export function sinModismos(texto: string): string {
  * nunca puede llegar al cliente.
  */
 const HABLA_CON_LA_REVISION =
-    /\b(la revisi[oó]n|revisi[oó]n interna|av[ií]senme|volver a envi[a-z]*|mensajes anteriores|borrador)\b|\b(al|el|del) cliente\b|\bya (te|le|se) (lo |la |los |las )?(di|dije|mand[eé]|envi[eé]|compart[ií])\b/i
+    /\b(la revisi[oó]n|revisi[oó]n interna|av[ií]senme|volver a envi[a-z]*|mensajes anteriores|borrador)\b|\b(al|el|del) cliente\b|\bya (te|le|se) (lo|la|los|las) (di|dije|mand[eé]|envi[eé]|compart[ií])(?![a-záéíóúñ])|\bya (te|le) (di|mand[eé]|envi[eé]|compart[ií]) (el|la|los|las) (precio|precios|lista|plano|planos|gu[ií]a|informaci[oó]n)|\b(te|le) (lo|la|los|las) (mand[eé]|envi[eé]|compart[ií]) (m[aá]s )?(arriba|antes)/i
 
 export function hablaConLaRevision(texto: string): boolean {
     return HABLA_CON_LA_REVISION.test(texto)
