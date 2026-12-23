@@ -29,6 +29,10 @@ import {
  * Agenda por asesor (18-12-2026): la visita no cambia de manos al moverla. El
  * calendario muestra libres solo las horas en que su asesor (bookings.asesor,
  * o el dueño del lead si la reserva es antigua) está libre.
+ *
+ * Excepción (23-12-2026): si la visita le tocó a otro porque el dueño del lead
+ * estaba ocupado, el dueño puede tomarla al reprogramar. El CRM manda
+ * nuevoAsesorId y entonces mandan las horas de ese asesor.
  */
 
 /** Minutos mínimos entre ahora y el inicio de la visita para el asesor. */
@@ -50,13 +54,14 @@ export async function disponibilidadAsesor(
     dias: number,
     bookingId?: string | null,
     asesorId?: string | null,
+    nuevoAsesorId?: string | null,
     ahora: Date = new Date()
-): Promise<{ dias: DiaAsesor[]; liveCalendar: boolean }> {
+): Promise<{ dias: DiaAsesor[]; liveCalendar: boolean; asesorId: string | null }> {
     const actual = bookingId
         ? await prisma.booking.findUnique({ where: { id: bookingId }, select: { fecha: true, status: true } })
         : null
     const inicioActual = actual?.status === 'confirmed' ? actual.fecha.getTime() : null
-    const asesor = (await asesorDeReserva(bookingId)) || asesorValido(asesorId)
+    const asesor = asesorValido(nuevoAsesorId) || (await asesorDeReserva(bookingId)) || asesorValido(asesorId)
 
     const occ = await leerOcupacion(toChileInstant(desde, 0), toChileInstant(addDays(desde, dias), 0))
     const limite = ahora.getTime() + MARGEN_MIN * 60 * 1000
@@ -79,7 +84,7 @@ export async function disponibilidadAsesor(
               })
         resultado.push({ fecha: formatCalendarDate(dia), cerrado, bloques })
     }
-    return { dias: resultado, liveCalendar: occ.liveCalendar }
+    return { dias: resultado, liveCalendar: occ.liveCalendar, asesorId: asesor }
 }
 
 export interface DatosReprogramar {
@@ -94,6 +99,8 @@ export interface DatosReprogramar {
     hora: string
     /** Asesor del lead en el CRM: el de la visita si la reserva no lo tiene guardado. */
     asesorId?: string | null
+    /** Asesor que toma la visita al moverla. Sin esto, la visita sigue con quien la tenía. */
+    nuevoAsesorId?: string | null
 }
 
 export type Resultado =
@@ -142,7 +149,7 @@ export async function reprogramarVisita(d: DatosReprogramar): Promise<Resultado>
         })
 
     if (vigente) {
-        const asesor = (await asesorDeReserva(vigente.id)) || asesorValido(d.asesorId)
+        const asesor = asesorValido(d.nuevoAsesorId) || (await asesorDeReserva(vigente.id)) || asesorValido(d.asesorId)
         const toma = await tomarHora({
             inicio: instante,
             excluirBookingId: vigente.id,
@@ -162,6 +169,7 @@ export async function reprogramarVisita(d: DatosReprogramar): Promise<Resultado>
             fecha: instante.toISOString(),
             fechaLocal,
             hora,
+            asesorNombre: toma.asesor ? NOMBRE_ASESOR[toma.asesor] : null,
         })
         return { ok: true, bookingId: vigente.id, fecha: fechaLocal, hora, calendario, creada: false }
     }
@@ -169,7 +177,7 @@ export async function reprogramarVisita(d: DatosReprogramar): Promise<Resultado>
     // La visita no estaba en el sitio (la registró el asesor a mano) o la
     // reserva ya se había cancelado: se crea una para que bloquee la hora, a
     // nombre del asesor del lead.
-    const asesor = asesorValido(d.asesorId)
+    const asesor = asesorValido(d.nuevoAsesorId) || asesorValido(d.asesorId)
     const toma = await tomarHora({
         inicio: instante,
         soloAsesor: asesor,

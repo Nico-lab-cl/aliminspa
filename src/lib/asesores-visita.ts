@@ -329,7 +329,7 @@ export async function tomarHora<T extends { id: string }>(params: {
     duenoId?: string | null
     /** Al reprogramar: la reserva que se mueve no se ocupa a sí misma. */
     excluirBookingId?: string | null
-    /** Al reprogramar: solo sirve este asesor (la visita no cambia de manos). */
+    /** Al reprogramar: solo sirve este asesor (el que la tenía o el dueño que la toma). */
     soloAsesor?: string | null
     /**
      * Correo de quien agenda. Sus propias visitas pendientes no ocupan a su
@@ -372,9 +372,12 @@ export async function tomarHora<T extends { id: string }>(params: {
             const resultado = await params.guardar(tx)
             if (!conAsesor) return { resultado, asesor: null, motivo: null }
             // Al reprogramar se conserva el motivo original (no recuenta en la rueda).
+            // Si la toma otro asesor pasa a 'crm': no es una visita que le dio la rueda.
             if (params.soloAsesor) {
-                await tx.$executeRaw`UPDATE bookings SET asesor = ${eleccion.asesor},
-                    asesor_motivo = COALESCE(asesor_motivo, 'crm') WHERE id = ${resultado.id}`
+                await tx.$executeRaw`UPDATE bookings SET
+                    asesor_motivo = CASE WHEN asesor IS NOT NULL AND asesor <> ${eleccion.asesor} THEN 'crm'
+                                         ELSE COALESCE(asesor_motivo, 'crm') END,
+                    asesor = ${eleccion.asesor} WHERE id = ${resultado.id}`
             } else {
                 await tx.$executeRaw`UPDATE bookings SET asesor = ${eleccion.asesor},
                     asesor_motivo = ${eleccion.motivo} WHERE id = ${resultado.id}`
@@ -398,7 +401,8 @@ export async function asesorDeReserva(bookingId: string | null | undefined): Pro
 /**
  * Pregunta al CRM si la persona ya es lead de Marcela, Orlando o Bárbara. Con
  * timeout corto: si el CRM no responde, la visita va a la rueda y el lead
- * sigue siendo de quien era (el CRM no le cambia el dueño a un lead con asesor).
+ * sigue siendo de quien era si su asesor estaba libre. Si estaba ocupado, el
+ * lead pasa a quien hace la visita (CRM: duenoConVisita, 23-12-2026).
  */
 export async function duenoDelLead(email?: string | null, celular?: string | null): Promise<string | null> {
     const clave = process.env.CRM_API_KEY

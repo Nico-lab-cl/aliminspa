@@ -221,6 +221,31 @@ export async function cancelCalendarEvent(email: string, inicio: Date, nombre?: 
     }
 }
 
+/**
+ * Título y descripción del evento con el asesor a cargo al día (23-12-2026: el
+ * dueño del lead puede tomar la visita al reprogramar). Conserva el resto del
+ * texto, por si el equipo anotó algo a mano. Función pura.
+ */
+export function textosConAsesor(
+    ev: { summary?: string | null; description?: string | null },
+    asesorNombre: string,
+    nombres: string[]
+): { summary?: string; description?: string } {
+    const cambios: { summary?: string; description?: string } = {}
+    const titulo = ev.summary || ''
+    const corte = titulo.lastIndexOf(' — ')
+    if (corte > 0) {
+        let inicio = titulo.slice(0, corte)
+        for (const n of nombres) if (inicio.endsWith(` (${n})`)) inicio = inicio.slice(0, -` (${n})`.length)
+        const nuevo = `${inicio} (${asesorNombre})${titulo.slice(corte)}`
+        if (nuevo !== titulo) cambios.summary = nuevo
+    }
+    const texto = ev.description || ''
+    const nuevoTexto = texto.replace(/(Asesor a cargo: )[^\n<]*/, (_t, etiqueta: string) => `${etiqueta}${asesorNombre}`)
+    if (nuevoTexto !== texto) cambios.description = nuevoTexto
+    return cambios
+}
+
 type ClienteCalendario = NonNullable<ReturnType<typeof getCalendarClient>>
 
 /**
@@ -281,6 +306,8 @@ export async function moveCalendarEvent(params: {
     /** Día en Chile "YYYY-MM-DD". */
     fechaLocal: string
     hora: string
+    /** Quién hace la visita: se actualiza en el título y la descripción. */
+    asesorNombre?: string | null
 }): Promise<boolean> {
     const calendar = getCalendarClient()
     const calendarId = process.env.GOOGLE_CALENDAR_ID || 'primary'
@@ -300,6 +327,7 @@ export async function moveCalendarEvent(params: {
                 eventId: eventos[0].id,
                 sendUpdates: 'all',
                 requestBody: {
+                    ...(params.asesorNombre ? textosConAsesor(eventos[0], params.asesorNombre, ['Marcela', 'Orlando', 'Bárbara']) : {}),
                     start: { dateTime: inicio, timeZone: 'America/Santiago' },
                     end: { dateTime: fin, timeZone: 'America/Santiago' },
                 },
@@ -319,6 +347,8 @@ export async function moveCalendarEvent(params: {
             hora: params.hora,
             lote: params.lote,
             modalidad: params.modalidad,
+            bookingId: params.bookingId,
+            asesorNombre: params.asesorNombre,
         })
         return Boolean(creado.eventId)
     } catch (error: any) {
