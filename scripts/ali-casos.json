@@ -1334,7 +1334,7 @@
         },
         {
           "de": "ali",
-          "texto": "Pedro, en Arena y Sol quedan libres los lotes P4, P5, P18, P43, P45 y P64, entre otros 😊\n\nLa reserva es de $550.000 y no se devuelve si decides no seguir. Después tienes 10 días corridos para pagar el pie y firmar la promesa. Puedes visitar el proyecto cuando quieras, procesamos tu contrato después de la reserva, te contacta un asesor y te creamos acceso al portal de pagos.\n\n¿Qué lote te gustaría?"
+          "texto": "Pedro, en Arena y Sol quedan libres los lotes P4, P5, P6, P43, P45 y P64, entre otros 😊\n\nLa reserva es de $550.000 y no se devuelve si decides no seguir. Después tienes 10 días corridos para pagar el pie y firmar la promesa. Puedes visitar el proyecto cuando quieras, procesamos tu contrato después de la reserva, te contacta un asesor y te creamos acceso al portal de pagos.\n\n¿Qué lote te gustaría?"
         },
         {
           "de": "cliente",
@@ -1445,7 +1445,7 @@
         },
         {
           "de": "ali",
-          "texto": "Pedro, en Arena y Sol quedan libres los lotes P4, P5, P18, P43, P45 y P64, entre otros 😊\n\nLa reserva es de $550.000 y no se devuelve si decides no seguir. Después tienes 10 días corridos para pagar el pie y firmar la promesa. Puedes visitar el proyecto cuando quieras, procesamos tu contrato después de la reserva, te contacta un asesor y te creamos acceso al portal de pagos.\n\n¿Qué lote te gustaría?"
+          "texto": "Pedro, en Arena y Sol quedan libres los lotes P4, P5, P6, P43, P45 y P64, entre otros 😊\n\nLa reserva es de $550.000 y no se devuelve si decides no seguir. Después tienes 10 días corridos para pagar el pie y firmar la promesa. Puedes visitar el proyecto cuando quieras, procesamos tu contrato después de la reserva, te contacta un asesor y te creamos acceso al portal de pagos.\n\n¿Qué lote te gustaría?"
         },
         {
           "de": "cliente",
@@ -2882,7 +2882,7 @@
       ],
       "debe": [
         "Decir que sí, que los terrenos en rojo están vendidos",
-        "Decir que los verdes sin marcar son los disponibles",
+        "Decir que los disponibles son los que tienen su número a la vista, sin X ni color (no los espacios pintados de verde, que son áreas verdes)",
         "No decir que no puede confirmar los colores"
       ],
       "contiene": [
@@ -3111,6 +3111,113 @@
         "mensajes anteriores"
       ],
       "max_burbujas": 4
+    },
+    {
+      "nombre": "Renta: ¿cuánta renta hay que acreditar? → no pedimos renta",
+      "origen": "Planos nuevos y renta (Nicolás, 24-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, ¿cuánta renta tengo que acreditar para comprar en Lomas del Mar?"
+        }
+      ],
+      "debe": [
+        "Decir claramente que no pedimos renta",
+        "No preguntar cuánto gana ni pedir liquidaciones",
+        "No prometer que la compra está aprobada"
+      ],
+      "contiene": [
+        "renta"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 5
+    },
+    {
+      "nombre": "Renta: independiente sin liquidaciones → puede, no pedimos renta",
+      "origen": "Planos nuevos y renta (Nicolás, 24-12-2026)",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Soy independiente y no tengo liquidaciones de sueldo, ¿puedo comprar en Arena y Sol con crédito?"
+        }
+      ],
+      "debe": [
+        "Decir que no pedimos renta ni liquidaciones de sueldo",
+        "No pedir papeles de ingresos ni decir que un asesor debe evaluar su renta"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 5
+    },
+    {
+      "nombre": "Arena y Sol: ¿está libre el P18? → vendido, ofrece los libres",
+      "origen": "Planos nuevos y renta (Nicolás, 24-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "¿Está disponible el terreno P18 de Arena y Sol?"
+        }
+      ],
+      "debe": [
+        "Decir que el P18 ya no está disponible",
+        "Ofrecer alguno de los libres: P4 a P9, P43 a P48, P64 o P65"
+      ],
+      "max_burbujas": 5
+    },
+    {
+      "nombre": "Lomas del Mar: ¿está libre el 23 de la etapa 1? → vendido, ofrece los libres",
+      "origen": "Planos nuevos y renta (Nicolás, 24-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "¿Está disponible el lote 23 de la etapa 1 de Lomas del Mar?"
+        }
+      ],
+      "debe": [
+        "Decir que el lote 23 de la etapa 1 ya no está disponible",
+        "Ofrecer alguno de los libres de la etapa 1: 19, 21, 22, 24, 25 o 26"
+      ],
+      "max_burbujas": 5
+    },
+    {
+      "nombre": "Plano de Lomas del Mar: terrenos de arriba sin marcar → todavía no están a la venta",
+      "origen": "Planos nuevos y renta (Nicolás, 24-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "¿Tienes el plano de Lomas del Mar?"
+        },
+        {
+          "de": "ali",
+          "texto": "¡Claro! Te mando el plano de Lomas del Mar 👇\n📎 Plano Lomas del Mar"
+        },
+        {
+          "de": "cliente",
+          "texto": "Me gustó el L55, uno de los de arriba que sale sin marcar. ¿Está libre?"
+        }
+      ],
+      "debe": [
+        "Decir que esa parte del proyecto todavía no está a la venta",
+        "Ofrecer terrenos que sí están disponibles",
+        "No nombrar la etapa 4"
+      ],
+      "no_contiene": [
+        "etapa 4"
+      ],
+      "max_burbujas": 5
     }
   ]
 }

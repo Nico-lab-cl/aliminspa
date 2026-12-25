@@ -1926,7 +1926,7 @@
    "px": 1569,
    "n": 16,
    "stage": 3,
-   "sold": true,
+   "sold": false,
    "area": null,
    "tipo": "lote"
   },
@@ -3078,7 +3078,7 @@
    "px": 3733,
    "n": 26,
    "stage": 3,
-   "sold": false,
+   "sold": true,
    "area": null,
    "tipo": "lote"
   },
@@ -4014,7 +4014,7 @@
    "px": 1568,
    "n": 23,
    "stage": 1,
-   "sold": false,
+   "sold": true,
    "area": null,
    "tipo": "lote"
   },

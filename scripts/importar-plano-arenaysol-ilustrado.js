@@ -75,7 +75,7 @@ const LOTES = [
     // bloque abajo a la izquierda, fila de arriba
     { x: 157, y: 567, p: 61, vendido: true }, { x: 228, y: 561 }, { x: 294, y: 558 }, { x: 360, y: 555 },
     { x: 427, y: 556, parte: 'P6' },
-    { x: 492, y: 549 }, { x: 557, y: 546 }, { x: 622, y: 545 }, { x: 690, y: 544, p: 18 }, { x: 756, y: 542 },
+    { x: 492, y: 549 }, { x: 557, y: 546 }, { x: 622, y: 545 }, { x: 690, y: 544, p: 18, vendido: true }, { x: 756, y: 542 },
     // fila de abajo
     { x: 146, y: 626 }, { x: 222, y: 621, p: 9 }, { x: 291, y: 616, p: 8 }, { x: 358, y: 612, p: 7 },
     { x: 426, y: 612, p: 6, parte: 'P6' },

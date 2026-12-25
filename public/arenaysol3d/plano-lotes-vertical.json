@@ -674,7 +674,7 @@
    "id": 36,
    "n": 18,
    "stage": null,
-   "sold": false,
+   "sold": true,
    "area": null,
    "tipo": "lote",
    "u": 0.39713,
