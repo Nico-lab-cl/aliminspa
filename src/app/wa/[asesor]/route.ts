@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { registrarClicWhatsapp } from '@/lib/web-chat'
+import { WHATSAPP_ASESORES } from '@/lib/whatsapp-asesores'
 
 export const dynamic = 'force-dynamic'
 
@@ -9,13 +10,9 @@ export const dynamic = 'force-dynamic'
  * (lib/whatsappAsesor.ts del CRM). Acá se anota el clic en el CRM y se
  * redirige al WhatsApp del asesor con el mensaje ya escrito.
  *
- * Solo estos tres números: el enlace nunca lleva a un WhatsApp cualquiera.
+ * Solo estos tres números: el enlace nunca lleva a un WhatsApp cualquiera
+ * (lib/whatsapp-asesores.ts).
  */
-const NUMEROS: Record<string, string> = {
-    marcela: '56956654833',
-    barbara: '56948775227',
-    orlando: '56973077128',
-}
 
 const ID = /^[\w-]{10,60}$/
 /** Vistas previas de enlaces (Meta, WhatsApp, buscadores): no son un clic de la persona. */
@@ -24,7 +21,7 @@ const ROBOT = /bot|crawl|spider|preview|facebookexternalhit|meta-externalagent|w
 export async function GET(request: NextRequest, { params }: { params: Promise<{ asesor: string }> }) {
     const { asesor } = await params
     const slug = (asesor || '').toLowerCase()
-    const numero = NUMEROS[slug]
+    const numero = Object.hasOwn(WHATSAPP_ASESORES, slug) ? WHATSAPP_ASESORES[slug].numero : null
     if (!numero) return NextResponse.redirect(new URL('/asesores', request.url), 302)
 
     const q = request.nextUrl.searchParams

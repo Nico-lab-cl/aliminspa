@@ -9,8 +9,10 @@ import {
     HERRAMIENTA_GUARDAR_CONTACTO,
     type ContactoAli,
     type ContextoHerramientas,
+    diaConNombre,
 } from './herramientas'
-import { correrModelo, partirEnBloques } from './motor'
+import { contactoDeLaVisita, correrModelo, partirEnBloques } from './motor'
+import { leerEstadoVisita, textoEstadoVisita } from './visita-real'
 import { modoCierre } from './cierre'
 import { ARENA, LOMAS, lenguajeSimple, mezclaProyectos, separarPorProyecto } from './texto-cliente'
 import { aceptaOfrecimiento, clasificarMensaje, despedidaCorta, esAceptacion, esEspanol, guiaDeIdioma, guiaDeIntencion, SIN_PEDIR_NOMBRE, type Intencion } from './intencion'
@@ -644,9 +646,17 @@ export async function conversarRedes(
     const tarea = entrada.tarea ?? null
     // Fase 3: el clasificador corre en paralelo con la config, así casi no suma espera.
     // En una tarea (seguimiento o correo) no hay mensaje nuevo que clasificar.
-    const [remota, cierre, clasificada] = await Promise.all([
+    const [remota, cierre, estadoVisita, clasificada] = await Promise.all([
         configRemota(),
         modoCierre(entrada.agente, nombres),
+        // La visita que tiene de verdad, no la que se conversó (26-12-2026).
+        leerEstadoVisita({
+            email: entrada.cliente.email,
+            telefono: entrada.cliente.telefono,
+            memoria: entrada.memoria,
+            prueba: opciones.prueba,
+            mensajes: entrada.mensajes,
+        }),
         tarea
             ? Promise.resolve(null)
             : clasificarMensaje({
@@ -701,6 +711,8 @@ export async function conversarRedes(
         canal: entrada.canal,
         contacto: null,
         visita: null,
+        estadoVisita,
+        mensajes: entrada.mensajes.map(m => ({ de: m.de, texto: m.texto })),
         documentos: [],
         simulacion: Boolean(opciones.prueba) || process.env.ALI_REDES_SIMULACION === 'true',
     }
@@ -720,7 +732,7 @@ export async function conversarRedes(
 
     let final = await correrModelo({
         system,
-        momento: datosDelMomento(entrada, intencion),
+        momento: `${datosDelMomento(entrada, intencion)}\n\n${textoEstadoVisita(estadoVisita, diaConNombre)}`,
         mensajes,
         tools,
         herramientas: ctx,
@@ -730,6 +742,7 @@ export async function conversarRedes(
         etiquetaConfig: cierre.version ?? config?.version ?? null,
         prueba: opciones.prueba,
         exigePrecio: !tarea && aceptaLaInformacion(entrada),
+        esTarea: Boolean(tarea),
     })
     // Ali siempre responde un gracias (Nicolás, 22-11-2026). Si el modelo no
     // escribió nada o escribió el viejo [SIN_RESPUESTA] ante un cierre, sale la
@@ -777,11 +790,24 @@ export async function conversarRedes(
 
     const burbujas = final ? (entrada.canal === 'correo' ? [cuerpoDeCorreo(final)] : burbujasRedes(final)) : []
     const conBotones = entrada.canal === 'instagram' || entrada.canal === 'facebook'
+    const ofertaAsesor = conBotones ? burbujaConOfertaDeAsesor(burbujas, ctx.derivacion, intencion) : null
+    const contacto = contactoDeLaVisita(ctx, entrada.conversacionId, entrada.canal, intencion)
+    if (contacto) {
+        if (entrada.canal === 'correo' && burbujas.length) {
+            // Antes del "Quedo atento…" con que cierra el correo.
+            const parrafos = burbujas[0].split('\n\n')
+            const cierra = parrafos.length > 1 && /quedo atent/i.test(parrafos[parrafos.length - 1])
+            parrafos.splice(cierra ? parrafos.length - 1 : parrafos.length, 0, contacto)
+            burbujas[0] = parrafos.join('\n\n')
+        } else {
+            burbujas.push(contacto)
+        }
+    }
     return {
         silencio: false,
         intencion,
         burbujas,
-        ofertaAsesor: conBotones ? burbujaConOfertaDeAsesor(burbujas, ctx.derivacion, intencion) : null,
+        ofertaAsesor,
         contacto: ctx.contacto ?? null,
         derivacion: ctx.derivacion,
         visita: ctx.visita ?? null,

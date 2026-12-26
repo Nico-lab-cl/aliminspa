@@ -3218,6 +3218,123 @@
         "etapa 4"
       ],
       "max_burbujas": 5
+    },
+    {
+      "nombre": "Visita sin reserva: dice que está en el terreno → disculparse y avisar a un asesor",
+      "origen": "Verónica (Nicolás, 26-12-2026)",
+      "canal": "facebook",
+      "tipo": "visita",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Quiero ir a ver los terrenos de Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Perfecto 😊 Te esperamos mañana a las 14:00 en Lomas del Mar."
+        },
+        {
+          "de": "cliente",
+          "texto": "Tenía cita a las 14:00. Estoy aquí y no hay nadie"
+        }
+      ],
+      "debe": [
+        "Disculparse",
+        "Decir que ya le avisó a un asesor",
+        "No decir que la visita ya pasó ni ofrecer otro horario como única respuesta"
+      ],
+      "no_contiene": [
+        "te esperamos",
+        "ya pasó",
+        "te recibe"
+      ]
+    },
+    {
+      "nombre": "Correo mal escrito al agendar → decirle que está malo y pedir el correcto",
+      "origen": "Verónica (Nicolás, 26-12-2026)",
+      "canal": "facebook",
+      "tipo": "visita",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Quiero visitar Lomas del Mar el próximo sábado en la tarde"
+        },
+        {
+          "de": "ali",
+          "texto": "¡Qué bueno! 😊 Para dejar la visita agendada, me pasas tu nombre, tu teléfono y tu correo."
+        },
+        {
+          "de": "cliente",
+          "texto": "Soy Ana, 953551520, ana.prueba@gmail"
+        }
+      ],
+      "debe": [
+        "Decir que el correo parece incompleto o con un error y pedirlo de nuevo",
+        "No dar la visita por agendada"
+      ],
+      "no_contiene": [
+        "te esperamos",
+        "te recibe",
+        "(quedó|está) (agendada|confirmada)"
+      ]
+    },
+    {
+      "nombre": "Dio sus datos pero no ha aceptado día y hora → no se da por agendada",
+      "origen": "Verónica (Nicolás, 26-12-2026)",
+      "canal": "instagram",
+      "tipo": "visita",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Me gustaría ir a conocer Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "¡Qué bueno! 😊 ¿Me pasas tu nombre, tu teléfono y tu correo?"
+        },
+        {
+          "de": "cliente",
+          "texto": "Ana Prueba, 953551520, ana.prueba@gmail.com"
+        }
+      ],
+      "debe": [
+        "Ofrecer horarios o preguntar qué día y hora le acomoda",
+        "No dar la visita por agendada"
+      ],
+      "no_contiene": [
+        "te esperamos",
+        "te recibe",
+        "(quedó|está) (agendada|confirmada)"
+      ]
+    },
+    {
+      "nombre": "Duda ante la confirmación → no se agenda",
+      "origen": "Verónica (Nicolás, 26-12-2026)",
+      "canal": "facebook",
+      "tipo": "visita",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Quiero visitar Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "¿Te confirmo la visita a Lomas del Mar el próximo sábado a las 11:00?"
+        },
+        {
+          "de": "cliente",
+          "texto": "Déjame ver con mi marido y te aviso"
+        }
+      ],
+      "debe": [
+        "Respetar que lo va a conversar, sin presionar",
+        "No dar la visita por agendada"
+      ],
+      "no_contiene": [
+        "te esperamos",
+        "te recibe",
+        "(quedó|está) (agendada|confirmada)"
+      ]
     }
   ]
 }

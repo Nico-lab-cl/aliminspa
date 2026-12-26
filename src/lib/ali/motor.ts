@@ -9,7 +9,7 @@ import {
 } from '@/lib/web-chat'
 import { TIMEZONE } from '@/lib/booking-rules'
 import { INSTRUCCIONES_ALI } from './conocimiento'
-import { HERRAMIENTAS, ejecutarHerramienta, type CanalAli, type ContextoHerramientas } from './herramientas'
+import { HERRAMIENTAS, diaConNombre, ejecutarHerramienta, type CanalAli, type ContextoHerramientas } from './herramientas'
 import { bloqueRemoto, configRemota, herramientasApagadas, reportarUso, type AgenteChat } from './config-remota'
 import { modoCierre } from './cierre'
 import { fraseDeRespuesta, oficinaDice, oficinaTrabaja } from './oficina'
@@ -17,6 +17,8 @@ import { afirmacionesProhibidas, CONDICIONES_RESERVA, hablaConLaRevision, LO_QUE
 import { lenguajeSimple } from './texto-cliente'
 import { clasificarMensaje, despedidaCorta, guiaDeIdioma, guiaDeIntencion, type Intencion } from './intencion'
 import { burbujaConOfertaDeAsesor } from './oferta-asesor'
+import { confirmacionesFalsas, correccionDeVisita, sinConfirmacionFalsa, SIN_VISITA } from './visita-guardia'
+import { leerEstadoVisita, mensajeContactoAsesor, textoEstadoVisita } from './visita-real'
 
 /**
  * Ali atiende el chat web con Claude Haiku.
@@ -240,6 +242,8 @@ async function responder(turno: Turno) {
     // La burbuja donde ofrece un asesor lleva el botón de WhatsApp del asesor
     // (oferta-asesor.ts); el CRM elige al asesor y pega el enlace.
     const conOferta = burbujaConOfertaDeAsesor(burbujas, herramientas.derivacion, intencion)
+    const contacto = contactoDeLaVisita(herramientas, sesion.conversationId, 'web', intencion)
+    if (contacto) burbujas.push(contacto)
     for (let i = 0; i < burbujas.length; i++) {
         const espera = tiempoDeEscritura(burbujas[i]) - (i === 0 ? Date.now() - inicio : 0)
         await dormir(espera)
@@ -254,6 +258,17 @@ async function responder(turno: Turno) {
         // Un asesor tomó la conversación mientras Ali escribía: se calla.
         if (!guardado) return
     }
+}
+
+/** El WhatsApp del asesor que la acompaña, si en esta respuesta quedó agendada una visita (Nicolás, 26-12-2026). */
+export function contactoDeLaVisita(h: ContextoHerramientas, conversacionId: string, canal: CanalAli, intencion: Intencion | null) {
+    if (!h.visita) return null
+    return mensajeContactoAsesor({ ...h.visita, asesor: h.visita.asesor ?? null }, diaConNombre(h.visita.fecha), {
+        conversacionId,
+        canal,
+        espanol: intencion?.idioma !== 'inglés',
+        prueba: h.simulacion,
+    })
 }
 
 /** Para el aviso a los asesores cuando la derivación no la decide el modelo. */
@@ -370,10 +385,18 @@ export async function conversar(
     const nombres = HERRAMIENTAS.map(h => h.name)
     const conversacionId = sesion?.conversationId || opciones.conversacionId || 'sin-id'
     // Fase 3: qué es el último mensaje, en paralelo con lo demás (intencion.ts).
-    const [mensajes, remota, cierre, intencion] = await Promise.all([
+    herramientas.mensajes = contexto.mensajes.map(m => ({ de: m.de, texto: m.texto || '' }))
+    const [mensajes, remota, cierre, estadoVisita, intencion] = await Promise.all([
         historial(contexto, sesion),
         configRemota(),
         modoCierre(contexto.agente, nombres),
+        leerEstadoVisita({
+            email: contexto.cliente.email,
+            telefono: contexto.cliente.telefono,
+            memoria: contexto.memoria,
+            prueba: opciones.prueba,
+            mensajes: herramientas.mensajes,
+        }),
         clasificarMensaje({
             mensajes: contexto.mensajes.map(m => ({ de: m.de, texto: m.texto || (m.adjunto ? `[${m.adjunto.tipo}]` : '') })),
             memoria: contexto.memoria,
@@ -382,6 +405,7 @@ export async function conversar(
             prueba: opciones.prueba,
         }),
     ])
+    herramientas.estadoVisita = estadoVisita
     if (intencion) {
         console.log(`[ali${opciones.prueba ? ':prueba' : ''}] mensaje tipo ${intencion.tipo}${intencion.cree_que_es_otra_persona ? ' (cree que es otra persona)' : ''}: ${intencion.resumen}`)
     }
@@ -404,7 +428,7 @@ export async function conversar(
 
     const final = await correrModelo({
         system,
-        momento: datosDelMomento(contexto, intencion),
+        momento: `${datosDelMomento(contexto, intencion)}\n\n${textoEstadoVisita(estadoVisita, diaConNombre)}`,
         mensajes,
         tools: herramientasActivas,
         herramientas,
@@ -442,8 +466,9 @@ export async function conversarWebPrueba(
     }
     const herramientas: ContextoHerramientas = { cliente: entrada.cliente, request, derivacion: null, simulacion: true, canal: 'web' }
     const r = await conversar(contexto, herramientas, null, { conversacionId: `prueba-web-${entrada.id}`, prueba: true })
+    const contacto = contactoDeLaVisita(herramientas, `prueba-web-${entrada.id}`, 'web', r.intencion)
     return {
-        burbujas: r.texto ? enBurbujas(r.texto) : [],
+        burbujas: [...(r.texto ? enBurbujas(r.texto) : []), ...(contacto ? [contacto] : [])],
         derivacion: herramientas.derivacion,
         visita: herramientas.visita ?? null,
         silencio: r.silencio,
@@ -455,7 +480,7 @@ export async function conversarWebPrueba(
  * El ciclo con Claude: pide respuesta, ejecuta las herramientas que pida y
  * repite hasta tener el texto final. Lo usan el chat web y las redes.
  */
-export async function correrModelo(p: {
+type ParametrosModelo = {
     system: Anthropic.TextBlockParam[]
     /**
      * Fecha, hora, memoria del CRM y guía del mensaje: cambia en cada turno.
@@ -479,7 +504,48 @@ export async function correrModelo(p: {
      * (banco y Dagoberto en Instagram, 13-12-2026).
      */
     exigePrecio?: boolean
-}) {
+    /** Seguimiento o correo por iniciativa de Ali: si confirma algo que no existe, no se manda nada. */
+    esTarea?: boolean
+}
+
+/**
+ * Corre el modelo y revisa lo último que se va a mandar. Pase lo que pase
+ * adentro (reescrituras agotadas, texto escrito antes de una herramienta que
+ * falló), ningún mensaje da por hecha una visita que no está en la agenda
+ * (Nicolás, 26-12-2026, caso Verónica).
+ */
+export async function correrModelo(p: ParametrosModelo) {
+    const texto = await cicloDelModelo(p)
+    const h = p.herramientas
+    const falsas = confirmacionesFalsas(texto, h.estadoVisita ?? SIN_VISITA, { derivada: Boolean(h.derivacion) })
+    if (!falsas.length) return texto
+    console.error(`[ali:${p.canal}] ${p.conversacionId}: insistió en confirmar una visita que no existe. Se saca: ${falsas.join(' | ')}`)
+    if (p.esTarea) return '[SIN_RESPUESTA]'
+    const correo = p.canal === 'correo'
+    const r = h.estadoVisita?.reserva
+    let cierre: string
+    if (r) {
+        cierre = `${correo ? 'Su' : 'Tu'} visita agendada es a ${r.proyecto} el ${diaConNombre(r.fecha)} a las ${r.hora}.`
+    } else if (h.derivacion || (h.cliente.nombre && h.cliente.telefono && h.cliente.email)) {
+        // Con sus datos completos, que lo cierre una persona: el modelo no pudo.
+        h.derivacion ??= {
+            motivo: 'Cree que tiene una visita, pero NO hay ninguna agendada: confirma con la persona el día y la hora',
+            resumen: 'Ali no logró cerrar el agendamiento. Revisa el chat y contáctala antes de que vaya al terreno.',
+        }
+        cierre = correo
+            ? 'Su visita todavía no está agendada. Ya le avisé a un asesor para que la confirme con usted.'
+            : 'Tu visita todavía no está agendada. Ya le avisé a un asesor para que la confirme contigo por aquí.'
+    } else {
+        const faltan = [!h.cliente.nombre && 'nombre', !h.cliente.telefono && 'teléfono', !h.cliente.email && 'correo'].filter(Boolean)
+        const lista = faltan.length > 1 ? `${faltan.slice(0, -1).join(', ')} y ${faltan[faltan.length - 1]}` : faltan[0]
+        cierre = correo
+            ? `Su visita todavía no está agendada. Para agendarla me falta su ${lista}. ¿Me lo comparte?`
+            : `Tu visita todavía no está agendada. Para agendarla me falta tu ${lista}. ¿Me lo compartes?`
+    }
+    return sinConfirmacionFalsa(texto, falsas, cierre)
+}
+
+async function cicloDelModelo(p: ParametrosModelo): Promise<string> {
     const { system, mensajes, herramientas } = p
     const textoDe = (content: Anthropic.ContentBlock[]) =>
         content
@@ -565,6 +631,9 @@ export async function correrModelo(p: {
             // Anuncia el plano sin haber llamado a enviar_documento: la persona
             // se quedaba esperando un archivo que nunca llegaba (banco del 20-11).
             const alRevisor = hablaConLaRevision(texto)
+            // Da por hecha una visita que no está en la agenda.
+            const estado = herramientas.estadoVisita ?? SIN_VISITA
+            const visitaFalsa = correcciones < 2 ? confirmacionesFalsas(texto, estado, { derivada: Boolean(herramientas.derivacion) }) : []
             if (texto && !alRevisor) borradorBueno = texto
             const sinArchivo =
                 correcciones < 2 &&
@@ -572,10 +641,10 @@ export async function correrModelo(p: {
                 !herramientas.documentos?.length &&
                 anunciaPlano(texto)
             const revisor = alRevisor && correcciones < 2
-            if ((malas.length || forma.length || jerga.length || precio.length || sinArchivo || revisor) && vuelta < MAX_VUELTAS - 1) {
+            if ((malas.length || forma.length || jerga.length || precio.length || sinArchivo || revisor || visitaFalsa.length) && vuelta < MAX_VUELTAS - 1) {
                 correcciones++
-                console.warn(`[ali${p.canal === 'web' ? '' : `:${p.canal}`}] Reescribe: ${[...malas, ...forma, ...jerga, ...precio, ...(sinArchivo ? ['anuncia el plano sin enviarlo'] : []), ...(revisor ? ['le habla a la revisión o dice que ya lo mandó'] : [])].join(' | ')}`)
-                if (sinArchivo && !malas.length && !forma.length && !jerga.length && !precio.length && !revisor) {
+                console.warn(`[ali${p.canal === 'web' ? '' : `:${p.canal}`}] Reescribe: ${[...malas, ...forma, ...jerga, ...precio, ...(visitaFalsa.length ? [`confirma una visita que no existe: ${visitaFalsa.join(' / ')}`] : []), ...(sinArchivo ? ['anuncia el plano sin enviarlo'] : []), ...(revisor ? ['le habla a la revisión o dice que ya lo mandó'] : [])].join(' | ')}`)
+                if (sinArchivo && !visitaFalsa.length && !malas.length && !forma.length && !jerga.length && !precio.length && !revisor) {
                     mensajes.push({ role: 'assistant', content: respuesta.content.length ? respuesta.content : [{ type: 'text', text: texto }] })
                     mensajes.push({
                         role: 'user',
@@ -584,6 +653,7 @@ export async function correrModelo(p: {
                     continue
                 }
                 const partes = [
+                    visitaFalsa.length ? correccionDeVisita(visitaFalsa, estado) : '',
                     malas.length ? `Tiene afirmaciones que no son ciertas:\n- ${malas.join('\n- ')}` : '',
                     forma.length ? `Está demasiado larga para un chat:\n- ${forma.join('\n- ')}` : '',
                     precio.length ? `Al precio le falta algo:\n- ${precio.join('\n- ')}` : '',

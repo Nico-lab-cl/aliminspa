@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server'
 import { SITE } from '@/lib/constants'
 import { BLOG_POSTS } from '@/lib/blog-data'
 import { getAvailability } from '@/lib/availability'
-import { isSlotBookable, parseCalendarDate, toCalendarDateInChile, toChileInstant } from '@/lib/booking-rules'
+import { MIN_LEAD_HOURS, esDiaSinVisitas, getSlotsForDay, isSlotBookable, minLeadLabel, parseCalendarDate, toCalendarDateInChile, toChileInstant, weekdayOf } from '@/lib/booking-rules'
 import { agendarVisita, cancelarVisitasPendientes } from '@/lib/agendar-visita'
 import { ARENA_Y_SOL, LOMAS_DEL_MAR, type Proyecto } from '@/components/agenda3d/proyectos'
 import { DOCUMENTOS, archivoVigente, documentoPorId, urlDocumento, type DocumentoParaEnviar } from './documentos'
@@ -11,6 +11,9 @@ import { PROYECTOS_RESERVA, clp, enlaceReserva, lotesLibres, lotesTomados, numer
 import { ENTREGA_ETAPA, leerLoteLomas, lotesLibresLomas, resolverLoteLomas } from '@/lib/reservas-lomas'
 import { PROYECTO_LOMAS, prepararEnlacePago } from '@/lib/reservas-enlace'
 import { normalizarCelular, CORREO_VALIDO } from '@/lib/reservas'
+import { WHATSAPP_ASESORES } from '@/lib/whatsapp-asesores'
+import { revisarCorreo, revisarNombre, revisarTelefono } from './datos-contacto'
+import { revisarAceptacion, SIN_VISITA, type EstadoVisita, type MensajeVisita } from './visita-guardia'
 
 /**
  * Herramientas que Ali puede usar mientras conversa.
@@ -49,7 +52,11 @@ export interface ContextoHerramientas {
     /** Lo que dejó guardar_contacto en esta respuesta (solo redes). */
     contacto?: ContactoAli | null
     /** La visita que quedó agendada en esta respuesta, si quedó una. */
-    visita?: { proyecto: string; fecha: string; hora: string; resumen?: string | null } | null
+    visita?: { proyecto: string; fecha: string; hora: string; resumen?: string | null; asesor?: string | null } | null
+    /** La visita que la persona tiene de verdad, según la agenda (visita-real.ts). Sin leerla todavía, ninguna. */
+    estadoVisita?: EstadoVisita
+    /** La conversación, para comprobar que aceptó el día y la hora antes de agendar. */
+    mensajes?: MensajeVisita[]
     /** La visita que la persona canceló en esta respuesta (cancelar_visita), si canceló una. */
     visitaCancelada?: { proyecto: string; fecha: string; hora: string; motivo: string | null } | null
     /** Lo que dejó enviar_documento en esta respuesta (solo redes). */
@@ -82,25 +89,15 @@ export const HERRAMIENTA_GUARDAR_CONTACTO: Anthropic.Tool = {
     strict: true,
 }
 
-const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-
-/** Celular chileno a +569XXXXXXXX; otros números se dejan con su + si tienen 8 a 15 dígitos. */
-export function normalizarTelefono(valor: string): string | null {
-    const digitos = valor.replace(/\D/g, '')
-    if (/^9\d{8}$/.test(digitos)) return `+56${digitos}`
-    if (/^569\d{8}$/.test(digitos)) return `+${digitos}`
-    if (/^\d{8}$/.test(digitos)) return `+569${digitos}`
-    if (valor.trim().startsWith('+') && digitos.length >= 8 && digitos.length <= 15) return `+${digitos}`
-    return null
-}
-
-function guardarContacto(entrada: Record<string, string | undefined>, ctx: ContextoHerramientas) {
+async function guardarContacto(entrada: Record<string, string | undefined>, ctx: ContextoHerramientas) {
     const previo = ctx.contacto || { nombre: null, telefono: null, email: null, interes: null }
     const nombre = String(entrada.nombre || '').trim().slice(0, 80) || null
     const telefonoCrudo = String(entrada.telefono || '').trim()
     const emailCrudo = String(entrada.email || '').trim().toLowerCase()
-    const telefono = telefonoCrudo ? normalizarTelefono(telefonoCrudo) : null
-    const email = emailCrudo && CORREO.test(emailCrudo) && emailCrudo.length <= 120 ? emailCrudo : null
+    const revTelefono = telefonoCrudo ? revisarTelefono(telefonoCrudo, ctx.simulacion) : null
+    const revEmail = emailCrudo ? await revisarCorreo(emailCrudo, ctx.simulacion) : null
+    const telefono = revTelefono?.ok ? revTelefono.valor : null
+    const email = revEmail?.ok ? revEmail.valor : null
     const interes = String(entrada.interes || '').trim().slice(0, 300) || null
 
     const contacto: ContactoAli = {
@@ -118,8 +115,8 @@ function guardarContacto(entrada: Record<string, string | undefined>, ctx: Conte
     }
 
     const avisos: string[] = []
-    if (telefonoCrudo && !telefono) avisos.push('El teléfono no parece válido: confírmalo con la persona.')
-    if (emailCrudo && !email) avisos.push('El correo no parece válido: confírmalo con la persona.')
+    if (revTelefono && !revTelefono.ok) avisos.push(`${revTelefono.problema} NO se guardó: díselo con amabilidad y pídele el correcto.`)
+    if (revEmail && !revEmail.ok) avisos.push(`${revEmail.problema} NO se guardó: ${pedirCorreo(revEmail.sugerencia)}`)
     const faltan = [
         !ctx.cliente.nombre && 'nombre',
         !ctx.cliente.telefono && 'teléfono',
@@ -202,7 +199,7 @@ export const HERRAMIENTAS: Anthropic.Tool[] = [
     {
         name: 'agendar_visita',
         description:
-            'Agenda la visita presencial con los datos de contacto que la persona ya dejó en el chat. Llamarla solo después de que la persona confirmó proyecto, día y hora.',
+            'Agenda la visita presencial. Es la ÚNICA forma de que una visita exista: si no responde ok, no hay visita. Exige nombre, teléfono y correo válidos, y que la persona haya respondido que sí a tu pregunta con ese proyecto, día y hora. Si la hora es en menos de 24 horas, no agenda: le avisa a un asesor.',
         input_schema: {
             type: 'object',
             properties: {
@@ -219,8 +216,13 @@ export const HERRAMIENTAS: Anthropic.Tool[] = [
                     description:
                         'Para el asesor que acompaña la visita (el cliente no lo ve). De 3 a 6 líneas cortas con lo que sabes de la conversación: qué busca y para qué (vivir, veranear, invertir), proyecto y tamaño, presupuesto o pie, si prefiere contado o cuotas, sus dudas u objeciones, y lo que ya le aclaraste (por ejemplo que es a 8 minutos en auto y sin vista al mar). Solo lo que dijo la persona, sin inventar. Sin teléfono ni correo.',
                 },
+                aceptacion: {
+                    type: 'string',
+                    description:
+                        'La frase EXACTA con que la persona aceptó, copiada de su mensaje (por ejemplo "sí, confirmo" u "okis"), en respuesta a tu pregunta "¿Te confirmo la visita a … el … a las …?". Si no te respondió que sí a esa pregunta, déjala vacía: no se agenda y tienes que preguntarle.',
+                },
             },
-            required: ['proyecto', 'fecha', 'hora', 'resumen'],
+            required: ['proyecto', 'fecha', 'hora', 'resumen', 'aceptacion'],
             additionalProperties: false,
         },
     },
@@ -243,7 +245,7 @@ export const HERRAMIENTAS: Anthropic.Tool[] = [
     {
         name: 'derivar_a_asesor',
         description:
-            'Avisa a los asesores (push en el CRM y mensaje al grupo de WhatsApp de leads) para que una persona tome la conversación. Úsala SOLO en los casos de "Cuándo derivar a un asesor": pide hablar con una persona o que la llamen, quiere reservar con una persona, Libertad y Alegría, aceptó el asesor que le ofreciste por un dato que no tienes, está molesta y aceptó que alguien lo revise, o ya es cliente (postventa). NUNCA porque pidió información, precios, la guía o una visita, ni porque antes le escribió un asesor: eso lo respondes tú.',
+            'Avisa a los asesores (push en el CRM y mensaje al grupo de WhatsApp de leads) para que una persona tome la conversación. Úsala SOLO en los casos de "Cuándo derivar a un asesor": pide hablar con una persona o que la llamen, quiere reservar con una persona, Libertad y Alegría, aceptó el asesor que le ofreciste por un dato que no tienes, está molesta y aceptó que alguien lo revise, ya es cliente (postventa), o dice que tenía una cita que no está en el sistema o que está en el terreno (ahí, de inmediato). NUNCA porque pidió información, precios, la guía o una visita, ni porque antes le escribió un asesor: eso lo respondes tú.',
         input_schema: {
             type: 'object',
             properties: {
@@ -548,6 +550,12 @@ export function diaConNombre(fecha: string): string {
     return `${DIAS_SEMANA[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}`
 }
 
+/** Cómo pedir un correo que no sirve. */
+const pedirCorreo = (sugerencia?: string) =>
+    sugerencia
+        ? `dile que el correo parece tener un error y pregúntale si es ${sugerencia}. Si ya lo corrigió ella misma en el chat, usa el corregido sin preguntar.`
+        : 'dile con amabilidad que ese correo no es válido y pídele uno correcto.'
+
 /** El resumen para el asesor: texto corto, sin teléfonos ni correos aunque el modelo los ponga. */
 function limpiarResumen(resumen: unknown): string | null {
     if (typeof resumen !== 'string') return null
@@ -560,28 +568,68 @@ function limpiarResumen(resumen: unknown): string | null {
 }
 
 async function agendar(
-    entrada: { proyecto: string; fecha: string; hora: string; lote?: string; resumen?: string },
+    entrada: { proyecto: string; fecha: string; hora: string; lote?: string; resumen?: string; aceptacion?: string },
     ctx: ContextoHerramientas
 ) {
     const proyecto = PROYECTOS_EN_VENTA[entrada.proyecto]
     if (!proyecto) return { ok: false, error: 'Proyecto desconocido.' }
 
-    const { nombre, telefono, email } = ctx.cliente
-    if (!nombre || !telefono || !email) {
+    const dia = parseCalendarDate(entrada.fecha)
+    const hora = Number(String(entrada.hora).split(':')[0])
+    if (!dia || !Number.isInteger(hora) || hora < 0 || hora > 23) return { ok: false, error: 'Fecha u hora inválida.' }
+    const horaTexto = `${String(hora).padStart(2, '0')}:00`
+
+    // Ya es suya: no se crea otra igual (Cynthia, 23-12-2026: tres reservas a la misma hora).
+    const actual = ctx.estadoVisita?.reserva
+    if (actual && actual.proyecto === proyecto.nombre && actual.fecha === entrada.fecha && actual.hora === horaTexto) {
+        return { ok: true, proyecto: proyecto.nombre, fecha: entrada.fecha, dia: diaConNombre(entrada.fecha), hora: horaTexto, nota: 'Esa visita ya estaba agendada: confírmasela.' }
+    }
+
+    // Menos de 24 horas: Ali no la puede agendar, pero un asesor la puede
+    // tomar. Se le avisa ahora, sin esperar nada más (Nicolás, 26-12-2026).
+    const falta = toChileInstant(dia, hora).getTime() - Date.now()
+    if (falta > 0 && falta < MIN_LEAD_HOURS * 3_600_000 && !esDiaSinVisitas(dia) && getSlotsForDay(weekdayOf(dia)).includes(horaTexto)) {
+        ctx.derivacion = {
+            motivo: `Quiere visitar ${proyecto.nombre} el ${diaConNombre(entrada.fecha)} a las ${horaTexto} (faltan menos de ${minLeadLabel()}): NO está agendada, confírmale si puedes recibirla`,
+            resumen: (limpiarResumen(entrada.resumen) || '').slice(0, 600),
+        }
         return {
             ok: false,
-            error: 'Para agendar faltan datos: pide el nombre, el teléfono y el correo que falten, para coordinar la visita. Si no quiere darlos, no insistas.',
+            error: `NO se agendó: faltan menos de ${minLeadLabel()}. Un asesor ya queda avisado para ver si la puede recibir. Dile que la visita todavía NO está confirmada, que ya le avisaste a un asesor para que le confirme por aquí si puede a esa hora, y que espere esa confirmación antes de ir. No le digas que la esperan.`,
         }
     }
 
-    const dia = parseCalendarDate(entrada.fecha)
-    const hora = Number(String(entrada.hora).split(':')[0])
-    if (!dia || !Number.isInteger(hora)) return { ok: false, error: 'Fecha u hora inválida.' }
+    // Los tres datos, y que sirvan. También los que ya venían en la ficha.
+    const revNombre = revisarNombre(ctx.cliente.nombre, ctx.simulacion)
+    const revTelefono = revisarTelefono(ctx.cliente.telefono, ctx.simulacion)
+    const revEmail = await revisarCorreo(ctx.cliente.email, ctx.simulacion)
+    if (!revNombre.ok || !revTelefono.ok || !revEmail.ok) {
+        const problemas = [
+            !revNombre.ok && 'Falta su nombre.',
+            !revTelefono.ok && (ctx.cliente.telefono ? revTelefono.problema : 'Falta su teléfono.'),
+            !revEmail.ok && (ctx.cliente.email ? `${revEmail.problema} Para eso, ${pedirCorreo(revEmail.sugerencia)}` : 'Falta su correo.'),
+        ].filter(Boolean)
+        return {
+            ok: false,
+            error: `NO se agendó. ${problemas.join(' ')} Sin nombre, teléfono y correo válidos no se puede agendar: pídele solo lo que falta o está malo, dile que la visita todavía no está agendada y, cuando lo dé, llama a guardar_contacto. Si no quiere darlos, no insistas.`,
+        }
+    }
+    const nombre = revNombre.valor
+    const telefono = revTelefono.valor
+    const email = revEmail.valor
+
+    const aceptada = revisarAceptacion(ctx.mensajes ?? [], entrada.fecha, hora, String(entrada.aceptacion || ''))
+    if (!aceptada.ok) {
+        console.log(`[ali] agendar_visita sin aceptación clara: ${entrada.fecha} ${horaTexto}, "${String(entrada.aceptacion || '').slice(0, 60)}"`)
+        return aceptada
+    }
 
     if (ctx.simulacion) {
-        const horaTexto = `${String(hora).padStart(2, '0')}:00`
         if (!isSlotBookable(dia, horaTexto)) return { ok: false, error: 'Ese horario no se puede agendar.' }
-        ctx.visita = { proyecto: proyecto.nombre, fecha: entrada.fecha, hora: horaTexto, resumen: limpiarResumen(entrada.resumen) }
+        // De ejemplo: en una conversación de prueba no hay asesor asignado.
+        const asesor = WHATSAPP_ASESORES.orlando.id
+        ctx.visita = { proyecto: proyecto.nombre, fecha: entrada.fecha, hora: horaTexto, resumen: limpiarResumen(entrada.resumen), asesor }
+        ctx.estadoVisita = { ...(ctx.estadoVisita ?? SIN_VISITA), reserva: { proyecto: proyecto.nombre, fecha: entrada.fecha, hora: horaTexto, asesor } }
         return { ok: true, proyecto: proyecto.nombre, fecha: entrada.fecha, dia: diaConNombre(entrada.fecha), hora: horaTexto, mapa: proyecto.mapaLugar }
     }
 
@@ -606,7 +654,7 @@ async function agendar(
             proyecto: proyecto.nombre,
             fecha: toChileInstant(dia, hora).toISOString(),
             fechaLocal: entrada.fecha,
-            hora: `${String(hora).padStart(2, '0')}:00`,
+            hora: horaTexto,
             lote: entrada.lote || null,
             modalidad: proyecto.modalidad,
         },
@@ -626,14 +674,16 @@ async function agendar(
         console.error('No se pudo cancelar la visita anterior al reagendar:', err)
         return []
     })
-    ctx.visita = { proyecto: proyecto.nombre, fecha: entrada.fecha, hora: `${String(hora).padStart(2, '0')}:00`, resumen: limpiarResumen(entrada.resumen) }
+    ctx.visita = { proyecto: proyecto.nombre, fecha: entrada.fecha, hora: horaTexto, resumen: limpiarResumen(entrada.resumen), asesor: resultado.asesor }
+    ctx.estadoVisita = { reserva: { proyecto: proyecto.nombre, fecha: entrada.fecha, hora: horaTexto, asesor: resultado.asesor }, crm: null, pasada: ctx.estadoVisita?.pasada ?? false }
     return {
         ok: true,
         proyecto: proyecto.nombre,
         fecha: entrada.fecha,
         dia: diaConNombre(entrada.fecha),
-        hora: `${String(hora).padStart(2, '0')}:00`,
+        hora: horaTexto,
         mapa: proyecto.mapaLugar,
+        contacto: 'Después de tus mensajes sale solo, aparte, el WhatsApp del asesor que la acompaña: no lo escribas tú.',
         ...(reemplazadas.length ? { nota: 'La visita que tenía antes quedó cancelada: esta la reemplaza.' } : {}),
     }
 }
@@ -660,6 +710,7 @@ async function cancelar(entrada: { motivo?: string }, ctx: ContextoHerramientas)
     }
     const ultima = canceladas[canceladas.length - 1]
     ctx.visitaCancelada = { proyecto: ultima.proyecto, ...fechaYHoraDe(ultima), motivo }
+    ctx.estadoVisita = { ...SIN_VISITA, pasada: ctx.estadoVisita?.pasada ?? false }
     return {
         ok: true,
         canceladas: canceladas.map(b => ({ proyecto: b.proyecto, ...fechaYHoraDe(b) })),
@@ -792,7 +843,7 @@ export async function ejecutarHerramienta(
         case 'horarios_disponibles':
             return horariosDisponibles(datos as { desde?: string; dias?: number })
         case 'agendar_visita':
-            return agendar(datos as { proyecto: string; fecha: string; hora: string; lote?: string }, ctx)
+            return agendar(datos as Parameters<typeof agendar>[0], ctx)
         case 'cancelar_visita':
             return cancelar(entrada, ctx)
         case 'link_reserva':

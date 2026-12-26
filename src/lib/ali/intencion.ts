@@ -185,7 +185,7 @@ const GUIAS: Record<TipoMensaje, string> = {
         'Le parece caro o no le alcanza. Valida en una frase y muéstrale una sola vez la opción más accesible (Lomas del Mar 200 m² con crédito directo, precio completo con el total). Si ya se la mostraste o igual no le acomoda, despídete con amabilidad, sin insistir.',
     duda_o_desconfianza:
         'Tiene una duda de fondo o desconfía. Responde con datos ciertos de tu ficha, en pocas frases y sin discutir. Si todavía no le ofreciste la visita en esta conversación, puedes contarle que puede conocer los terrenos en persona; si ya se la ofreciste, no la repitas.',
-    quiere_visitar: 'Quiere visitar. Sigue el flujo de agenda: proyecto, horarios disponibles con la herramienta y los datos que te falten para agendar. No le mandes enlaces de agenda.',
+    quiere_visitar: 'Quiere visitar. Sigue el flujo de agenda: proyecto, horarios disponibles con la herramienta, los datos que te falten y la pregunta de confirmación con el día y la hora. Solo se agenda cuando responde que sí. No le mandes enlaces de agenda.',
     quiere_reservar:
         'Quiere reservar. Sigue "Reservar el terreno" y su ejemplo: si todavía no le diste las condiciones, en esta respuesta van juntos los lotes libres (lotes_disponibles), las condiciones (reserva de $500.000 en los dos proyectos, que no se devuelve, 10 días para pie y promesa) y los beneficios (contrato de compraventa, asesor, portal de pagos, visitar cuando quiera), en listas con ✅. Si ya eligió un lote libre y ya vio las condiciones, preparar_pago_reserva y pega el enlace (si no tienes su nombre o correo, link_reserva). Nunca pidas el RUT por el chat. Deriva solo si quiere reservar con una persona o por transferencia.',
     pide_persona: 'Pide hablar con una persona. Deriva con derivar_a_asesor y dile en una frase que un asesor le responde por este mismo chat.',
@@ -211,7 +211,7 @@ const GUIAS_WEB: Partial<Record<TipoMensaje, string>> = {
     consulta: 'Hizo una pregunta concreta. Respóndela directo y breve, 1 a 3 frases por mensaje. Si es el precio, súmale en una frase lo que viene con el terreno, si no salió antes.',
     varias_preguntas:
         'Hizo muchas preguntas juntas. Responde lo principal en mensajes breves (máximo 3, ningún párrafo largo) y ofrécele lo demás en la pregunta final.',
-    quiere_visitar: 'Quiere visitar. Sigue el flujo de agenda con tus herramientas: proyecto, horarios disponibles y agendar.',
+    quiere_visitar: 'Quiere visitar. Sigue el flujo de agenda con tus herramientas: proyecto, horarios disponibles, sus tres datos, la pregunta de confirmación y agendar cuando responda que sí.',
     fuera_de_tema: 'No tiene que ver con comprar un terreno. Un solo mensaje de una o dos frases, amable: por aquí atiendes consultas de los terrenos de Alimin. No derives.',
 }
 

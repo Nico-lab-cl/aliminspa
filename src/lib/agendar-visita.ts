@@ -43,6 +43,8 @@ export type ResultadoVisita =
     | {
           ok: true
           id: string
+          /** Id del asesor que la acompaña (null si la agenda no lo asignó). */
+          asesor: string | null
           meetLink: string | null | undefined
           calendarEventId: string | null | undefined
       }
@@ -184,6 +186,7 @@ export async function agendarVisita(
     return {
         ok: true,
         id: booking.id,
+        asesor: toma.asesor,
         meetLink: calendarResult.meetLink,
         calendarEventId: calendarResult.eventId,
     }
