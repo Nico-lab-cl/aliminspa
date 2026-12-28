@@ -31,9 +31,8 @@ const UTM_CHAT = {
 // de avance que queda a la vista.
 const VENDIDOS_PCT = 60
 const PLAN = PLANES_ARENA_Y_SOL[0].datos // oferta de verano dic-2026: total, pie y cuota
-// Plazo publicado de la oferta de dic-2026. La calculadora es la planilla
-// (saldo / dividendo) y no modela el ajuste anual de la cuota, así que su
-// número de dividendos no coincide con PLAZO_CUOTAS.
+// Plazo publicado de la oferta de dic-2026: el mismo que da la calculadora con
+// el pie mínimo (lib/planes-credito.ts).
 const PLAZO_CUOTAS = 55
 const VALOR_CONTADO = 38_400_000
 const clp = (n: number) => '$' + n.toLocaleString('es-CL')
@@ -1303,7 +1302,7 @@ export default function ArenaYSolClient() {
   <p className="lm-gal-desliza" aria-hidden="true">Desliza para ver más →</p>
 </section>
 
-<SeccionCalculadora origen="Arena y Sol" valoresIniciales={PLAN} />
+<SeccionCalculadora origen="Arena y Sol" planes={PLANES_ARENA_Y_SOL} />
 
 
 <section id="el-proyecto" style={{"position":"relative","overflow":"hidden","background":"#1a3d1a","padding":"80px 20px"}}>

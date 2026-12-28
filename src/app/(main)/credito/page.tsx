@@ -19,7 +19,7 @@ export const metadata: Metadata = {
         absolute: 'Calculadora de cuotas para tu terreno | Alimin Inmobiliaria',
     },
     description:
-        'Calcula en cuántas cuotas pagas tu terreno en El Tabo con financiamiento directo Alimin: ingresa el valor del terreno, el pie y la cuota mensual.',
+        'Calcula en cuántas cuotas pagas tu terreno en El Tabo con financiamiento directo Alimin: elige el proyecto e ingresa tu pie.',
     alternates: { canonical: PAGE_URL },
     openGraph: {
         type: 'website',
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
         siteName: SITE.name,
         locale: 'es_CL',
         title: 'Calculadora de cuotas para tu terreno | Alimin Inmobiliaria',
-        description: 'Ingresa el valor del terreno, el pie y la cuota mensual, y ve en cuántas cuotas lo pagas.',
+        description: 'Elige el proyecto, ingresa tu pie y ve en cuántas cuotas pagas tu terreno.',
         images: [
             {
                 url: `${SITE.url}/assets/homepage-v2/hero-litoral-central.webp`,
@@ -53,7 +53,7 @@ export default function CreditoPage() {
                         Simula tu <span className={styles.destacado}>crédito</span>
                     </h1>
                     <p className={styles.bajada}>
-                        Elige el proyecto y ajusta el pie y la cuota mensual que te acomoda.
+                        Elige el proyecto, ajusta el pie y ve en cuántas cuotas lo pagas.
                     </p>
                 </header>
 

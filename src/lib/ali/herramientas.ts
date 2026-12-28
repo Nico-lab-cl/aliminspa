@@ -11,6 +11,7 @@ import { PROYECTOS_RESERVA, clp, enlaceReserva, lotesLibres, lotesTomados, numer
 import { ENTREGA_ETAPA, leerLoteLomas, lotesLibresLomas, resolverLoteLomas } from '@/lib/reservas-lomas'
 import { PROYECTO_LOMAS, prepararEnlacePago } from '@/lib/reservas-enlace'
 import { normalizarCelular, CORREO_VALIDO } from '@/lib/reservas'
+import { cuotasSegunPie, terrenoCredito } from '@/lib/planes-credito'
 import { WHATSAPP_ASESORES } from '@/lib/whatsapp-asesores'
 import { revisarCorreo, revisarNombre, revisarTelefono } from './datos-contacto'
 import { revisarAceptacion, SIN_VISITA, type EstadoVisita, type MensajeVisita } from './visita-guardia'
@@ -57,6 +58,8 @@ export interface ContextoHerramientas {
     estadoVisita?: EstadoVisita
     /** La conversación, para comprobar que aceptó el día y la hora antes de agendar. */
     mensajes?: MensajeVisita[]
+    /** Usó cuotas_segun_pie: la respuesta compara pies y la guardia no le exige el precio completo. */
+    calculoCuotas?: boolean
     /** La visita que la persona canceló en esta respuesta (cancelar_visita), si canceló una. */
     visitaCancelada?: { proyecto: string; fecha: string; hora: string; motivo: string | null } | null
     /** Lo que dejó enviar_documento en esta respuesta (solo redes). */
@@ -260,6 +263,22 @@ export const HERRAMIENTAS: Anthropic.Tool[] = [
                 },
             },
             required: ['motivo', 'resumen'],
+            additionalProperties: false,
+        },
+        strict: true,
+    },
+    {
+        name: 'cuotas_segun_pie',
+        description:
+            'Número exacto de cuotas del crédito directo según el pie que quiere dar la persona, con la tabla oficial de Alimin. Úsala siempre que pregunte cuántas cuotas le quedan, cuánto se acorta el plazo o qué pasa si da un pie distinto al de los planes. Elige sola entre Minipie y pie normal.',
+        input_schema: {
+            type: 'object',
+            properties: {
+                proyecto: { type: 'string', enum: ['Lomas del Mar', 'Arena y Sol'] },
+                metros: { type: 'string', enum: ['200', '390'], description: 'Tamaño del terreno en m². Arena y Sol solo tiene de 200.' },
+                pie: { type: 'integer', description: 'Pie TOTAL en pesos, sin puntos. 6 millones 400 mil es 6400000.' },
+            },
+            required: ['proyecto', 'metros', 'pie'],
             additionalProperties: false,
         },
         strict: true,
@@ -828,6 +847,36 @@ async function leerPagina(ruta: string) {
     return { ruta: limpia, texto: texto.slice(0, 8000), nota: 'Si algo contradice tu ficha, vale la ficha.' }
 }
 
+/* ── Cuotas según el pie ─────────────────────────────────────────── */
+
+function cuotasConPie(datos: { proyecto?: string; metros?: string; pie?: number }, ctx: ContextoHerramientas) {
+    const terreno = terrenoCredito(String(datos.proyecto), Number(datos.metros))
+    if (!terreno) return { error: 'Ese proyecto no tiene terrenos de ese tamaño. Arena y Sol es solo de 200 m²; Lomas del Mar, de 200 y 390 m².' }
+    const pie = Math.round(Number(datos.pie))
+    if (!(pie > 0)) return { error: 'Falta el pie total en pesos.' }
+    ctx.calculoCuotas = true
+    const r = cuotasSegunPie(terreno, pie)
+    const contado = clp(terreno.contado)
+    if (r.estado === 'bajo') {
+        return { sin_calculo: true, pie_minimo: clp(terreno.planes[0].pieMin), nota: 'El pie es menor al mínimo: no des un número de cuotas. Dile el pie mínimo y ofrécele un asesor.' }
+    }
+    if (r.estado === 'alto') {
+        return { sin_calculo: true, contado, nota: 'El pie pasa el último monto de la tabla: no des un número de cuotas. Cuéntale el valor al contado y ofrécele un asesor para ese plan.' }
+    }
+    const { plan } = r
+    const cuotas = r.cuotas ?? 0
+    return {
+        plan: plan.nombre,
+        pie: clp(pie),
+        cuotas,
+        cuotas_con_el_pie_minimo: `${cuotasSegunPie(terreno, plan.pieMin).cuotas} cuotas con pie de ${clp(plan.pieMin)}`,
+        cuota_por_anio: plan.cuotaPorAnio.map((c, i) => `Año ${i + 1} ${clp(c)}`).slice(0, Math.ceil(cuotas / 12)),
+        total_con_credito: clp(plan.totalCredito),
+        contado,
+        nota: 'Di el número de cuotas tal cual, que parte pagando la cuota del año 1 y que se ajusta una vez al año. Aclara que es una simulación referencial y que un asesor confirma el plan definitivo. No des el monto de la última cuota.',
+    }
+}
+
 /* ── Despacho ────────────────────────────────────────────────────── */
 
 export async function ejecutarHerramienta(
@@ -840,6 +889,8 @@ export async function ejecutarHerramienta(
     switch (nombre) {
         case 'lotes_disponibles':
             return lotesDisponibles(String(entrada.proyecto))
+        case 'cuotas_segun_pie':
+            return cuotasConPie(datos as Parameters<typeof cuotasConPie>[0], ctx)
         case 'horarios_disponibles':
             return horariosDisponibles(datos as { desde?: string; dias?: number })
         case 'agendar_visita':

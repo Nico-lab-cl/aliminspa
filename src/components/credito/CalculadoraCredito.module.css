@@ -110,6 +110,18 @@
     color: var(--sec-text);
 }
 
+/* Valor total y dividendo: los fija el plan, no se escriben. */
+.fija {
+    background: var(--sec-bg);
+}
+
+.valorFijo {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--sec-text);
+}
+
 /* La celda calculada: fondo verde para que se lea como resultado y no como campo. */
 .resultado {
     background: var(--bg-mint-2);

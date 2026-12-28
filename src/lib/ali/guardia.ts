@@ -104,8 +104,12 @@ const TOTALES_CON_CREDITO: [pie: string, total: string, contado: string][] = [
 /** Lo que va antes de la frase la deja bien: una negación o el futuro. */
 const BIEN_ANTES = /\b(no|ni|sin|ninguno|ninguna|imposible|todav[ií]a no|a[uú]n no|nunca|van a|vas a|se va a|se van a|entregar[aá]n?|entregarlos?|entregar)\b[^.!?\n]{0,25}$/i
 
-/** Explicaciones de cada afirmación prohibida que trae el texto (vacío si está bien). */
-export function afirmacionesProhibidas(texto: string): string[] {
+/**
+ * Explicaciones de cada afirmación prohibida que trae el texto (vacío si está bien).
+ * `sinPrecio`: la respuesta compara cuotas con otro pie (cuotas_segun_pie) y
+ * nombra el pie del plan solo como referencia: ahí no se exige el precio completo.
+ */
+export function afirmacionesProhibidas(texto: string, { sinPrecio = false } = {}): string[] {
     const motivos = new Set<string>()
     for (const r of REGLAS) {
         for (const m of texto.matchAll(r.patron)) {
@@ -117,7 +121,7 @@ export function afirmacionesProhibidas(texto: string): string[] {
         }
     }
     // Precio con crédito sin el total (pendiente del 20-11: en "muy caro" Ali lo omitía).
-    for (const [pie, total, contado] of TOTALES_CON_CREDITO) {
+    for (const [pie, total, contado] of sinPrecio ? [] : TOTALES_CON_CREDITO) {
         if (!texto.includes(pie)) continue
         const faltan = [!texto.includes(contado) && `"${contado} al contado"`, !texto.includes(total) && `"${total} en total con crédito"`].filter(Boolean)
         if (faltan.length) {
@@ -232,7 +236,7 @@ export const LO_QUE_VIENE = /limpio|leve pendiente|agua de pozo potabilizada/i
 export function pideRut(texto: string): string[] {
     const pide =
         /(me (das|dejas|pasas|indicas|compartes|env[ií]as)|necesito|p[aá]same|d[eé]jame|dime|ind[ií]came|cu[aá]l es)[^.?!\n]{0,60}\bRUT\b/i.test(texto) ||
-        /\b(tu|su) RUT\b[^.!\n]{0,40}\?/i.test(texto)
+        /\b(tu|su) RUT\b(?! chileno)[^.!\n]{0,40}\?/i.test(texto)
     return pide
         ? ['Le pides el RUT por el chat, y eso nunca: es un dato muy personal. El RUT lo escribe en el enlace de pago. Usa preparar_pago_reserva (o link_reserva si no tienes su nombre o correo) y pega el enlace.']
         : []

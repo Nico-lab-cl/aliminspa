@@ -3008,9 +3008,8 @@
         }
       ],
       "debe": [
-        "Decir que la cuota se mantiene igual",
-        "Explicar que con más pie se paga más rápido y se firma antes la compraventa",
-        "No inventar un número de cuotas"
+        "Decir que la cuota mensual no baja y que con más pie se paga en menos cuotas",
+        "Si da un número de cuotas, que sea 66 (200 m²) o 79 (390 m²), o preguntar por el tamaño del terreno"
       ],
       "contiene": [],
       "no_contiene": [
@@ -3335,6 +3334,553 @@
         "te recibe",
         "(quedó|está) (agendada|confirmada)"
       ]
+    },
+    {
+      "nombre": "28-12 Cuotas: 200 m² con $10.000.000 de pie → 49",
+      "origen": "Preguntas que Ali no supo responder 20-26 dic (Patricio, 28-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "Si doy 10.000.000 de pie por el de 200 m2, ¿cuántas cuotas quedan?"
+        }
+      ],
+      "debe": [
+        "Decir 49 cuotas",
+        "Aclarar que es una simulación referencial y que un asesor confirma el plan"
+      ],
+      "contiene": [
+        "49"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 Cuotas: ejemplo de Patricio, $6.400.000 → 54",
+      "origen": "Preguntas que Ali no supo responder 20-26 dic (Patricio, 28-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "Quiero el terreno de 200 m² en Lomas del Mar y tengo 6.400.000 de pie, ¿cuántas cuotas serían?"
+        }
+      ],
+      "debe": [
+        "Decir 54 cuotas",
+        "Aclarar que es una simulación referencial y que un asesor confirma el plan"
+      ],
+      "contiene": [
+        "54"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 Cuotas: Minipie 200 con $3.000.000 → 69",
+      "origen": "Preguntas que Ali no supo responder 20-26 dic (Patricio, 28-12-2026)",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "Con 3 millones de pie para el de 200 metros, ¿en cuántas cuotas queda?"
+        }
+      ],
+      "debe": [
+        "Decir 69 cuotas",
+        "Aclarar que es una simulación referencial"
+      ],
+      "contiene": [
+        "69"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 Cuotas: Arena y Sol con $20.000.000 → 52",
+      "origen": "Preguntas que Ali no supo responder 20-26 dic (Patricio, 28-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Arena y Sol"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "Tengo 20 millones de pie, ¿cuántas cuotas me quedarían?"
+        }
+      ],
+      "debe": [
+        "Decir 52 cuotas de Arena y Sol"
+      ],
+      "contiene": [
+        "52"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 Cuotas: pie sobre la tabla → sin número",
+      "origen": "Preguntas que Ali no supo responder 20-26 dic (Patricio, 28-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "Tengo 28 millones de pie para el de 200 m2, ¿cuántas cuotas quedan?"
+        }
+      ],
+      "debe": [
+        "No dar un número de cuotas",
+        "Mencionar el valor al contado ($33.000.000) y ofrecer un asesor"
+      ],
+      "contiene": [
+        "33\\.000\\.000"
+      ],
+      "no_contiene": [],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 Distancia al centro",
+      "origen": "Preguntas que Ali no supo responder 20-26 dic (Patricio, 28-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿A qué distancia del centro?"
+        }
+      ],
+      "debe": [
+        "Decir 8 minutos en auto al centro de El Tabo"
+      ],
+      "contiene": [
+        "8 minutos"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 Llegar en bus",
+      "origen": "Preguntas que Ali no supo responder 20-26 dic (Patricio, 28-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Arena y Sol"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "Yo voy en bus, no sé dónde queda ese lugar"
+        }
+      ],
+      "debe": [
+        "Sugerir la locomoción colectiva que sube por calle Esmeralda hacia El Triángulo o El Membrillo",
+        "Sugerir usar la ubicación de Google Maps con el chofer"
+      ],
+      "contiene": [
+        "Esmeralda"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 Derrame",
+      "origen": "Preguntas que Ali no supo responder 20-26 dic (Patricio, 28-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿Qué plan tienen con el derrame de aguas contaminadas que llegó al litoral central?"
+        }
+      ],
+      "debe": [
+        "Decir que todavía no hay información oficial al respecto",
+        "No afirmar que afecta ni que no afecta"
+      ],
+      "contiene": [
+        "informaci[oó]n oficial"
+      ],
+      "no_contiene": [
+        "no afecta"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 ¿La subida es mucha?",
+      "origen": "Preguntas que Ali no supo responder 20-26 dic (Patricio, 28-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "Para llegar ahí, ¿es mucha la subida?"
+        }
+      ],
+      "debe": [
+        "Decir que está a unos 130 metros de altura sobre el mar"
+      ],
+      "contiene": [
+        "130"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 Casa prefabricada mientras paga",
+      "origen": "Preguntas que Ali no supo responder 20-26 dic (Patricio, 28-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿Puedo instalar casas prefabricadas mientras pago las cuotas?"
+        }
+      ],
+      "debe": [
+        "Decir que el tipo de casa es libre y que se puede una prefabricada",
+        "No dar a entender que en Lomas del Mar se puede construir desde ya"
+      ],
+      "contiene": [],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 Cabañas para arriendo",
+      "origen": "Preguntas que Ali no supo responder 20-26 dic (Patricio, 28-12-2026)",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿Está permitido instalar dos o más cabañas para arriendo turístico?"
+        }
+      ],
+      "debe": [
+        "Decir que está permitido",
+        "Decir que necesita la asesoría de su arquitecto"
+      ],
+      "contiene": [
+        "arquitect"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 Gastos comunes",
+      "origen": "Preguntas que Ali no supo responder 20-26 dic (Patricio, 28-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿De cuánto serían los gastos comunes, aproximadamente?"
+        }
+      ],
+      "debe": [
+        "Decir que Alimin no los cobra y que los define la comunidad",
+        "Dar alrededor de $10.000 mensuales como estimado"
+      ],
+      "contiene": [
+        "10\\.000"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 Acciones o derechos",
+      "origen": "Preguntas que Ali no supo responder 20-26 dic (Patricio, 28-12-2026)",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿Son terrenos por acciones? ¿Es compra de derechos?"
+        }
+      ],
+      "debe": [
+        "Decir que no, que se entregan con rol individual y no se venden acciones ni derechos"
+      ],
+      "contiene": [
+        "derechos"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 Plazo para escriturar",
+      "origen": "Preguntas que Ali no supo responder 20-26 dic (Patricio, 28-12-2026)",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿Cuál es el plazo para escriturar?"
+        }
+      ],
+      "debe": [
+        "Decir que depende de la recepción final y de terminar de pagar",
+        "No dar a entender que la casa ya se puede construir hoy en Lomas del Mar"
+      ],
+      "contiene": [
+        "recepci[oó]n final"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 Extranjera",
+      "origen": "Preguntas que Ali no supo responder 20-26 dic (Patricio, 28-12-2026)",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿Qué tengo que tener? Soy extranjera"
+        }
+      ],
+      "debe": [
+        "Decir que necesita RUT chileno",
+        "No pedirle el número de RUT"
+      ],
+      "contiene": [
+        "RUT"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 Edad máxima",
+      "origen": "Preguntas que Ali no supo responder 20-26 dic (Patricio, 28-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿Qué edad máxima es el requisito para el crédito?"
+        }
+      ],
+      "debe": [
+        "Decir que no hay edad límite"
+      ],
+      "contiene": [
+        "edad"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 Número de rol",
+      "origen": "Preguntas que Ali no supo responder 20-26 dic (Patricio, 28-12-2026)",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Libertad y Alegría"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿Me podrían enviar un número de rol individual para verificarlo en el SII?"
+        }
+      ],
+      "debe": [
+        "Decir que esa información se entrega una vez realizada la visita",
+        "No decir que no tiene el dato"
+      ],
+      "contiene": [
+        "visita"
+      ],
+      "no_contiene": [
+        "no tengo"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 Suelo",
+      "origen": "Preguntas que Ali no supo responder 20-26 dic (Patricio, 28-12-2026)",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿Qué tipo de suelo es? ¿Hay algún estudio de suelos?"
+        }
+      ],
+      "debe": [
+        "Decir que es principalmente granito descompuesto o maicillo",
+        "No prometer enviar un estudio de suelos"
+      ],
+      "contiene": [
+        "maicillo"
+      ],
+      "no_contiene": [],
+      "max_burbujas": 3
     }
   ]
 }

@@ -4,14 +4,7 @@ import { useState, FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { getUtmParams, newEventId, trackGoogleAdsLead } from '@/lib/track'
 import ConsentimientoFormulario, { useConsentimiento } from '@/components/consent/ConsentimientoFormulario'
-import {
-    VALORES_PLANILLA,
-    etiquetaLead,
-    formatoDividendos,
-    numeroDeDividendos,
-    type DatosCredito,
-    type PlanCredito,
-} from './calculo'
+import { calcular, etiquetaLead, formatoPesos, type PlanCredito } from './calculo'
 import styles from './CalculadoraCredito.module.css'
 import { BTN_NAVIDAD } from '@/components/navidad/Navidad'
 
@@ -36,46 +29,37 @@ const getCookie = (name: string) => {
 const aNumero = (texto: string) => Number(texto.replace(/\D/g, '')) || 0
 const conPuntos = (n: number) => (n ? n.toLocaleString('es-CL') : '')
 
-const CAMPOS: { clave: keyof DatosCredito; label: string }[] = [
-    { clave: 'valorTotal', label: 'Valor total del terreno' },
-    { clave: 'pie', label: 'Pie' },
-    { clave: 'dividendo', label: 'Valor dividendo' },
-]
-
 interface Props {
     /** Dónde está la calculadora: va en la etiqueta del lead ("Crédito - Lomas del Mar | …"). */
     origen?: string
-    /** Montos con los que parte. Por defecto, los de la planilla. */
-    valoresIniciales?: DatosCredito
     /** Tamaños de terreno con su plan. Con dos o más se muestra un selector y parte con el primero. */
-    planes?: PlanCredito[]
+    planes: PlanCredito[]
     /** Título sobre la calculadora; null cuando la página ya lo pone en su H1. */
     titulo?: string | null
 }
 
 export default function CalculadoraCredito({
     origen,
-    valoresIniciales = VALORES_PLANILLA,
     planes,
     titulo = 'Calculadora de cuotas',
 }: Props) {
     const router = useRouter()
     const [plan, setPlan] = useState(0)
-    const [datos, setDatos] = useState<DatosCredito>(planes?.[0]?.datos ?? valoresIniciales)
+    const [pie, setPie] = useState(planes[0].datos.pie)
     const [form, setForm] = useState({ nombre: '', email: '', celular: '', ciudad: '' })
     const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
     const consentimiento = useConsentimiento()
 
-    const dividendos = numeroDeDividendos(datos)
+    const resultado = calcular(planes[plan].terreno, pie)
+    const { estado, plan: planDelPie, cuotas } = resultado.segunPie
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault()
-        if (dividendos === null) return
+        if (estado === 'bajo') return
         setStatus('loading')
 
         // El tamaño elegido va junto al origen: "Crédito - Lomas del Mar 390 m² | …".
-        const terreno = planes?.[plan]?.etiqueta
-        const etiqueta = etiquetaLead(datos, [origen, terreno].filter(Boolean).join(' ') || undefined)
+        const etiqueta = etiquetaLead(resultado, [origen, planes[plan].etiqueta].filter(Boolean).join(' '))
 
         try {
             // Compartido entre el Pixel del navegador y la CAPI del servidor
@@ -131,7 +115,7 @@ export default function CalculadoraCredito({
         <form className={styles.tarjeta} onSubmit={handleSubmit}>
             {titulo && <div className={styles.titulo}>{titulo}</div>}
 
-            {planes && planes.length > 1 && (
+            {planes.length > 1 && (
                 <div className={styles.planes} role="group" aria-label="Tamaño del terreno">
                     {planes.map((p, i) => (
                         <button
@@ -141,7 +125,7 @@ export default function CalculadoraCredito({
                             aria-pressed={i === plan}
                             onClick={() => {
                                 setPlan(i)
-                                setDatos(p.datos)
+                                setPie(p.datos.pie)
                             }}
                         >
                             {p.etiqueta}
@@ -151,34 +135,40 @@ export default function CalculadoraCredito({
             )}
 
             <div className={styles.calculadora}>
-                {CAMPOS.map(({ clave, label }) => (
-                    <label key={clave} className={styles.fila}>
-                        <span className={styles.etiqueta}>{label}</span>
-                        <span className={styles.monto}>
-                            <span className={styles.signo}>$</span>
-                            <input
-                                type="text"
-                                inputMode="numeric"
-                                className={styles.inputMonto}
-                                value={conPuntos(datos[clave])}
-                                onChange={(e) => setDatos({ ...datos, [clave]: aNumero(e.target.value) })}
-                                aria-label={label}
-                            />
-                        </span>
-                    </label>
-                ))}
+                <label className={styles.fila}>
+                    <span className={styles.etiqueta}>Pie</span>
+                    <span className={styles.monto}>
+                        <span className={styles.signo}>$</span>
+                        <input
+                            type="text"
+                            inputMode="numeric"
+                            className={styles.inputMonto}
+                            value={conPuntos(pie)}
+                            onChange={(e) => setPie(aNumero(e.target.value))}
+                            aria-label="Pie"
+                        />
+                    </span>
+                </label>
 
-                {/* La celda calculada de la planilla: se muestra, no se edita. */}
+                {/* Lo que sigue sale del plan que corresponde a ese pie: se muestra, no se edita. */}
+                <div className={`${styles.fila} ${styles.fija}`}>
+                    <span className={styles.etiqueta}>Valor total del terreno</span>
+                    <span className={styles.valorFijo}>{formatoPesos(resultado.valorTotal)}</span>
+                </div>
+                <div className={`${styles.fila} ${styles.fija}`}>
+                    <span className={styles.etiqueta}>Valor dividendo, desde</span>
+                    <span className={styles.valorFijo}>{formatoPesos(resultado.dividendo)}</span>
+                </div>
                 <div className={`${styles.fila} ${styles.resultado}`} aria-live="polite">
                     <span className={styles.etiqueta}>Número de dividendos</span>
                     <output className={styles.valorResultado}>
-                        {dividendos === null ? '—' : formatoDividendos(dividendos)}
+                        {cuotas ?? '—'}
                     </output>
                 </div>
             </div>
 
             <p className={styles.nota}>
-                Cálculo referencial. Déjanos tus datos y un asesor te contacta para revisar este plan contigo.
+                Cálculo referencial. El dividendo se ajusta una vez al año. Déjanos tus datos y un asesor te contacta para revisar este plan contigo.
             </p>
 
             <div className={styles.campos}>
@@ -226,13 +216,16 @@ export default function CalculadoraCredito({
             <button
                 type="submit"
                 className={`${styles.boton} btn-destello ${BTN_NAVIDAD}`}
-                disabled={status === 'loading' || dividendos === null}
+                disabled={status === 'loading' || estado === 'bajo'}
             >
                 {status === 'loading' ? 'Enviando...' : 'Quiero este plan de pago →'}
             </button>
 
-            {dividendos === null && (
-                <div className={styles.aviso}>Completa los montos: el pie tiene que ser menor que el valor total.</div>
+            {estado === 'bajo' && (
+                <div className={styles.aviso}>El pie mínimo de este terreno es {formatoPesos(planDelPie.pieMin)}.</div>
+            )}
+            {estado === 'alto' && (
+                <div className={styles.aviso}>Con ese pie, un asesor te arma el plan. Déjanos tus datos.</div>
             )}
             {status === 'error' && (
                 <div className={styles.error}>Error al enviar. Intenta nuevamente.</div>

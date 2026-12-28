@@ -615,7 +615,7 @@ async function cicloDelModelo(p: ParametrosModelo): Promise<string> {
             // (guardia.ts): Ali reescribe una sola vez.
             // Hasta dos reescrituras: al acortar a veces vuelve un "✅ Rol propio"
             // o, al corregir un precio, queda un párrafo largo.
-            const malas = correcciones < 2 ? afirmacionesProhibidas(texto) : []
+            const malas = correcciones < 2 ? afirmacionesProhibidas(texto, { sinPrecio: herramientas.calculoCuotas }) : []
             const forma = correcciones < 2 ? problemasDeFormato(texto, p.canal) : []
             const jerga = correcciones < 2 ? modismos(texto) : []
             const precio = correcciones < 2
@@ -623,7 +623,7 @@ async function cicloDelModelo(p: ParametrosModelo): Promise<string> {
                       ...(p.exigePrecio && !/\$\s?\d{1,3}(\.\d{3}){2}/.test(texto)
                           ? ['Aceptó que le enviemos la información y no le diste el precio: van la lista del precio del proyecto (contado, pie, cuotas y total) y la lista de lo que viene con el terreno, además de la guía y la pregunta final']
                           : []),
-                      ...precioIncompleto(texto, yaDijoLoQueViene, p.canal),
+                      ...(herramientas.calculoCuotas ? [] : precioIncompleto(texto, yaDijoLoQueViene, p.canal)),
                       ...reservaIncompleta(texto, yaDioCondiciones),
                       ...pideRut(texto),
                   ]

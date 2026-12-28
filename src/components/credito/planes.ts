@@ -1,19 +1,26 @@
+import { TERRENOS_CREDITO, type TerrenoCredito } from '@/lib/planes-credito'
 import type { PlanCredito } from './calculo'
 
 /**
- * Planes publicados de cada proyecto. Los usan la home, las páginas de
- * proyecto y el selector de /credito, así que un cambio de precio se hace acá
- * una sola vez.
+ * Terrenos de cada proyecto para la calculadora: la home, las páginas de
+ * proyecto y el selector de /credito. Los precios y las cuotas viven en
+ * lib/planes-credito.ts. Cada uno parte con el plan de pie normal, como antes.
  */
 
-export const PLANES_LOMAS_DEL_MAR: PlanCredito[] = [
-    { etiqueta: '200 m²', datos: { valorTotal: 38_890_000, pie: 5_500_000, dividendo: 550_000 } },
-    { etiqueta: '390 m²', datos: { valorTotal: 48_890_000, pie: 7_500_000, dividendo: 550_000 } },
-]
+const planCredito = (terreno: TerrenoCredito): PlanCredito => {
+    const normal = terreno.planes[terreno.planes.length - 1]
+    return {
+        etiqueta: `${terreno.m2} m²`,
+        terreno,
+        datos: { valorTotal: normal.totalCredito, pie: normal.pieMin, dividendo: normal.cuotaPorAnio[0] },
+    }
+}
 
-export const PLANES_ARENA_Y_SOL: PlanCredito[] = [
-    { etiqueta: '200 m²', datos: { valorTotal: 47_890_000, pie: 18_000_000, dividendo: 500_000 } },
-]
+const delProyecto = (proyecto: TerrenoCredito['proyecto']) => TERRENOS_CREDITO.filter(t => t.proyecto === proyecto).map(planCredito)
+
+export const PLANES_LOMAS_DEL_MAR: PlanCredito[] = delProyecto('Lomas del Mar')
+
+export const PLANES_ARENA_Y_SOL: PlanCredito[] = delProyecto('Arena y Sol')
 
 /** Proyectos que se pueden elegir en /credito, en el orden de los botones. */
 export const PROYECTOS_CREDITO: { nombre: string; planes: PlanCredito[] }[] = [
