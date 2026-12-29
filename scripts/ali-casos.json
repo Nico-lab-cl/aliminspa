@@ -3881,6 +3881,68 @@
       ],
       "no_contiene": [],
       "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 Kilometros a la playa",
+      "origen": "Patricio por WhatsApp, 28-12-2026",
+      "canal": "instagram",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Arena y Sol"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿A cuántos kilómetros está de la playa?"
+        }
+      ],
+      "debe": [
+        "Decir que está aproximadamente a 6 km de playa Chépica"
+      ],
+      "contiene": [
+        "6 (km|kil[oó]metros)"
+      ],
+      "no_contiene": [
+        "no tengo",
+        "4 km"
+      ],
+      "max_burbujas": 3
+    },
+    {
+      "nombre": "28-12 Kilometros al centro",
+      "origen": "Patricio por WhatsApp, 28-12-2026",
+      "canal": "facebook",
+      "tipo": "consulta",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Hola, me interesa Lomas del Mar"
+        },
+        {
+          "de": "ali",
+          "texto": "Hola, soy Ali, del equipo de Alimin 👋 ¿En qué te puedo ayudar?"
+        },
+        {
+          "de": "cliente",
+          "texto": "¿A cuántos km está del centro de El Tabo?"
+        }
+      ],
+      "debe": [
+        "Decir que está aproximadamente a 6 km del centro de El Tabo"
+      ],
+      "contiene": [
+        "6 (km|kil[oó]metros)"
+      ],
+      "no_contiene": [
+        "no tengo",
+        "4 km"
+      ],
+      "max_burbujas": 3
     }
   ]
 }
