@@ -15,6 +15,7 @@ import {
 } from '@/lib/booking-rules'
 import { NOMBRE_ASESOR, duenoDelLead, tomarHora } from '@/lib/asesores-visita'
 import { aceptoMarketing, columnasConsentimiento, ipDe } from '@/lib/consent-server'
+import { guardarUtmDeVisita, type UtmVisita } from '@/lib/utm-visita'
 
 /**
  * Agenda una visita: valida el bloque, la guarda en `bookings`, crea el evento
@@ -58,6 +59,8 @@ export async function agendarVisita(
         consentimiento?: Record<string, unknown>
         /** ID compartido con el evento del navegador, para que Meta descarte el duplicado. */
         eventId?: string
+        /** Origen de la visita, si llegó con UTM en la URL (ver utm-visita). */
+        utm?: UtmVisita | null
     } = {}
 ): Promise<ResultadoVisita> {
     const { nombre, email, celular, proyecto, fecha, fechaLocal, hora, lote, modalidad } = datos
@@ -136,6 +139,7 @@ export async function agendarVisita(
     }
     const booking = toma.resultado
     if (toma.asesor) console.log(`[agenda] Visita ${booking.id} -> ${NOMBRE_ASESOR[toma.asesor]} (${toma.motivo})`)
+    await guardarUtmDeVisita(booking.id, opciones.utm)
 
     // Create Google Calendar event with Google Meet
     const calendarResult = await createCalendarEvent({

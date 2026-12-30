@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { agendarVisita } from '@/lib/agendar-visita'
 import { ipDe } from '@/lib/consent-server'
 import { dentroDelLimite } from '@/lib/rate-limit'
+import { utmDelCuerpo } from '@/lib/utm-visita'
 
 export async function POST(request: NextRequest) {
     try {
@@ -29,7 +30,7 @@ export async function POST(request: NextRequest) {
         const resultado = await agendarVisita(
             { nombre, email, celular, proyecto, fecha, fechaLocal, hora, lote, modalidad },
             request,
-            { consentimiento: body, eventId }
+            { consentimiento: body, eventId, utm: utmDelCuerpo(body) }
         )
 
         if (!resultado.ok) {

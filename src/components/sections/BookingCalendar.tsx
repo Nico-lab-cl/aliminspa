@@ -12,7 +12,7 @@ import {
 } from '@/lib/booking-rules'
 import styles from './BookingCalendar.module.css'
 import ConsentimientoFormulario, { useConsentimiento } from '@/components/consent/ConsentimientoFormulario'
-import { newEventId, trackGoogleAdsLead } from '@/lib/track'
+import { getUtmParams, newEventId, trackGoogleAdsLead } from '@/lib/track'
 
 /* ─── CONFIG ─── */
 const TIMEZONE = 'America/Santiago'
@@ -215,6 +215,7 @@ export default function BookingCalendar({ defaultProject }: BookingCalendarProps
                     fechaLocal: formatCalendarDate(toCalendarDate(selectedDate)),
                     hora: selectedTime,
                     ...consentimiento.datos(),
+                    ...getUtmParams(),
                 }),
             })
 
