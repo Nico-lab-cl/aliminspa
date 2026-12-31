@@ -7,22 +7,28 @@
  *
  *   - Una visita ocupa solo al asesor que la tiene (bookings.asesor).
  *   - Lo que el equipo anota a mano en el Google Calendar compartido (lo que no
- *     es una visita de la web) sigue ocupando la hora para todos.
+ *     es una visita de la web) ocupa solo a los asesores que nombra el título:
+ *     "Bárbara médico" ocupa a Bárbara. Si no nombra a nadie, no ocupa a nadie
+ *     (Nico, 31-12-2026: máxima disponibilidad; antes ocupaba a los tres).
  *   - Una hora se ofrece si al menos un asesor la tiene libre.
  *
  * A quién le toca la visita:
  *   1. Si la persona ya es lead de un asesor y ese asesor está libre, a él.
  *      Si el CRM no lo sabe todavía, cuenta el asesor de su última reserva:
  *      quien reagienda sigue con el mismo asesor.
- *   2. Si no, la rueda de visitas entre los libres: 45% Marcela, 45% Orlando,
- *      10% Bárbara.
- *   3. Si Marcela y Orlando están ocupados a esa hora, a Bárbara (sobrecupo).
- *      El sobrecupo no cuenta para su 10%.
+ *   2. Si no, el reparto entre los libres: 35% Marcela, 35% Orlando, 30%
+ *      Bárbara (Nico, 31-12-2026). Los tres valen igual: Bárbara ya no es de
+ *      respaldo. Si solo queda uno libre, la toma esa persona y le cuenta.
  *
- * La rueda no guarda estado aparte: cuenta las visitas que dio la rueda en los
- * últimos 60 días (asesor_motivo = 'rueda') y elige al libre que va más atrás
- * respecto de su peso. Así el reparto converge a 45/45/10 aunque alguien no
- * esté libre en varias horas seguidas.
+ * El reparto no guarda estado aparte: cuenta las visitas que dio en los últimos
+ * 60 días (asesor_motivo = 'reparto') y elige al libre que va más atrás
+ * respecto de su peso. Así converge a 35/35/30 aunque alguien no esté libre en
+ * varias horas seguidas.
+ *
+ * Las visitas de la rueda anterior (45/45/10, 18 al 31-12-2026) quedaron con
+ * motivo 'rueda' o 'sobrecupo' y no se cuentan: si contaran, a Bárbara le
+ * caerían muchas seguidas hasta ponerse al día. Si se vuelven a cambiar los
+ * pesos y se quiere partir de cero, hay que cambiar también MOTIVO_REPARTO.
  */
 
 import { google } from 'googleapis'
@@ -41,21 +47,30 @@ export const NOMBRE_ASESOR: Record<string, string> = {
     [BARBARA_ID]: 'Bárbara',
 }
 
-/** Peso de cada asesor en la rueda de visitas. Peso 0 = fuera de la rueda (solo sobrecupo). */
-export const PESO_RUEDA: Record<string, number> = {
-    [MARCELA_ID]: 45,
-    [ORLANDO_ID]: 45,
-    [BARBARA_ID]: 10,
+/**
+ * Peso de cada asesor en el reparto de visitas. Peso 0 = solo recibe la visita
+ * si los que tienen peso están ocupados. Mismos pesos que ADVISOR_WEIGHTS en el
+ * CRM móvil (src/lib/assignment.ts).
+ */
+export const PESO_REPARTO: Record<string, number> = {
+    [MARCELA_ID]: 35,
+    [ORLANDO_ID]: 35,
+    [BARBARA_ID]: 30,
 }
 
-/** Asesores principales: Bárbara entra de sobrecupo cuando los dos están ocupados. */
-const PRINCIPALES = [MARCELA_ID, ORLANDO_ID]
+/** Motivo con que se guardan (y se cuentan) las visitas que da el reparto. */
+const MOTIVO_REPARTO = 'reparto'
 
-export type MotivoAsesor = 'dueno' | 'rueda' | 'sobrecupo' | 'crm'
+export type MotivoAsesor = 'dueno' | typeof MOTIVO_REPARTO | 'crm'
 
 export interface Intervalo {
     start: number
     end: number
+}
+
+/** Evento anotado a mano, con los asesores que nombra su título. */
+export interface EventoManual extends Intervalo {
+    asesores: string[]
 }
 
 export interface VisitaOcupada extends Intervalo {
@@ -65,8 +80,8 @@ export interface VisitaOcupada extends Intervalo {
 }
 
 export interface Ocupacion {
-    /** Eventos del calendario que no son visitas de la web: ocupan a todo el equipo. */
-    manual: Intervalo[]
+    /** Eventos del calendario que no son visitas de la web: ocupan a quien nombran. */
+    manual: EventoManual[]
     visitas: VisitaOcupada[]
     /** false si no se pudo leer el Google Calendar (solo cuentan las reservas). */
     liveCalendar: boolean
@@ -86,8 +101,10 @@ export function asesoresLibres(
     end: number,
     excluirBookingId?: string | null
 ): string[] {
-    if (occ.manual.some(m => cruza(m, start, end))) return []
     const ocupados = new Set<string>()
+    for (const m of occ.manual) {
+        if (cruza(m, start, end)) m.asesores.forEach(id => ocupados.add(id))
+    }
     for (const v of occ.visitas) {
         if (v.bookingId === excluirBookingId || !cruza(v, start, end)) continue
         if (!v.asesor) return []
@@ -99,27 +116,21 @@ export function asesoresLibres(
 /**
  * Elige el asesor de una visita entre los libres. Función pura.
  *
- * `conteoRueda`: visitas que la rueda le dio a cada uno en los últimos 60 días.
+ * `conteo`: visitas que el reparto le dio a cada uno en los últimos 60 días.
  */
 export function elegirAsesor(
     libres: string[],
     duenoId: string | null | undefined,
-    conteoRueda: Record<string, number>,
+    conteo: Record<string, number>,
     azar: () => number = Math.random
 ): { asesor: string; motivo: MotivoAsesor } | null {
     if (libres.length === 0) return null
     if (duenoId && libres.includes(duenoId)) return { asesor: duenoId, motivo: 'dueno' }
 
-    const principalesLibres = libres.filter(id => PRINCIPALES.includes(id))
-    if (principalesLibres.length === 0) {
-        // Marcela y Orlando ocupados: la hora la toma quien quede (Bárbara).
-        return { asesor: libres[0], motivo: 'sobrecupo' }
-    }
-
-    const candidatos = libres.filter(id => (PESO_RUEDA[id] ?? 0) > 0)
-    // El que va más atrás respecto de su peso; si empatan, gana un principal y
-    // entre Marcela y Orlando decide el azar.
-    const atraso = (id: string) => ((conteoRueda[id] ?? 0) + 1) / PESO_RUEDA[id]
+    const candidatos = libres.filter(id => (PESO_REPARTO[id] ?? 0) > 0)
+    if (candidatos.length === 0) return { asesor: libres[0], motivo: MOTIVO_REPARTO }
+    // El que va más atrás respecto de su peso; si empatan, decide el azar.
+    const atraso = (id: string) => ((conteo[id] ?? 0) + 1) / PESO_REPARTO[id]
     let mejor: string[] = []
     let menor = Infinity
     for (const id of candidatos) {
@@ -131,9 +142,7 @@ export function elegirAsesor(
             mejor.push(id)
         }
     }
-    const empatePrincipal = mejor.filter(id => PRINCIPALES.includes(id))
-    const pool = empatePrincipal.length ? empatePrincipal : mejor
-    return { asesor: pool[Math.floor(azar() * pool.length)] ?? pool[0], motivo: 'rueda' }
+    return { asesor: mejor[Math.floor(azar() * mejor.length)] ?? mejor[0], motivo: MOTIVO_REPARTO }
 }
 
 /* ── Lectura de la ocupación ─────────────────────────────────────────── */
@@ -262,11 +271,18 @@ export function esEventoDeReserva(ev: EventoCalendario, r: { id: string; email: 
     return Boolean(nombre) && ev.summary.startsWith('visita') && ev.summary.endsWith(`— ${nombre}`)
 }
 
-/** Separa los eventos en visitas de la web (ya contadas por la reserva) y lo anotado a mano. Función pura. */
-export function eventosManuales(eventos: EventoCalendario[], reservas: FilaReserva[]): Intervalo[] {
+/** Asesores que nombra el título de un evento, con o sin tilde. Función pura. */
+export function asesoresNombrados(titulo: string): string[] {
+    const plano = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    const palabras = plano(titulo).split(/[^a-z]+/)
+    return ASESORES_VISITA.filter(id => palabras.includes(plano(NOMBRE_ASESOR[id])))
+}
+
+/** Lo anotado a mano: los eventos que no son visitas de la web (esas ya las cuenta la reserva). Función pura. */
+export function eventosManuales(eventos: EventoCalendario[], reservas: FilaReserva[]): EventoManual[] {
     return eventos
         .filter(ev => !reservas.some(r => esEventoDeReserva(ev, r)))
-        .map(ev => ({ start: ev.start, end: ev.end }))
+        .map(ev => ({ start: ev.start, end: ev.end, asesores: asesoresNombrados(ev.summary) }))
 }
 
 function aVisitas(reservas: FilaReserva[]): VisitaOcupada[] {
@@ -293,10 +309,10 @@ export async function leerOcupacion(timeMin: Date, timeMax: Date): Promise<Ocupa
 
 type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0]
 
-async function conteoRueda(tx: Tx): Promise<Record<string, number>> {
+async function conteoReparto(tx: Tx): Promise<Record<string, number>> {
     const filas = await tx.$queryRaw<{ asesor: string; n: bigint }[]>`
         SELECT asesor, COUNT(*)::bigint AS n FROM bookings
-         WHERE asesor_motivo = 'rueda' AND status <> 'cancelled'
+         WHERE asesor_motivo = ${MOTIVO_REPARTO} AND status <> 'cancelled'
            AND created_at > now() - interval '60 days'
          GROUP BY asesor`
     return Object.fromEntries(filas.map(f => [f.asesor, Number(f.n)]))
@@ -336,7 +352,7 @@ export async function tomarHora<T extends { id: string }>(params: {
      * asesor (al reagendar se cancelan justo después) y, si el CRM no dio
      * dueño, la visita va al asesor de su última reserva. Sin esto, Jenifer
      * (18-12-2026) reagendó a la misma hora, Marcela figuró ocupada por la
-     * reserva que se iba a cancelar y la rueda le pasó la visita a Orlando.
+     * reserva que se iba a cancelar y el reparto le pasó la visita a Orlando.
      */
     email?: string | null
     guardar: (tx: Tx) => Promise<T>
@@ -365,14 +381,14 @@ export async function tomarHora<T extends { id: string }>(params: {
                 eleccion = libres.length ? { asesor: params.soloAsesor, motivo: 'crm' } : null
             } else {
                 const dueno = params.duenoId || (conAsesor && correo ? await asesorAnterior(tx, correo) : null)
-                eleccion = elegirAsesor(libres, dueno, conAsesor ? await conteoRueda(tx) : {})
+                eleccion = elegirAsesor(libres, dueno, conAsesor ? await conteoReparto(tx) : {})
             }
             if (!eleccion) return null
 
             const resultado = await params.guardar(tx)
             if (!conAsesor) return { resultado, asesor: null, motivo: null }
-            // Al reprogramar se conserva el motivo original (no recuenta en la rueda).
-            // Si la toma otro asesor pasa a 'crm': no es una visita que le dio la rueda.
+            // Al reprogramar se conserva el motivo original (no recuenta en el reparto).
+            // Si la toma otro asesor pasa a 'crm': no es una visita que le dio el reparto.
             if (params.soloAsesor) {
                 await tx.$executeRaw`UPDATE bookings SET
                     asesor_motivo = CASE WHEN asesor IS NOT NULL AND asesor <> ${eleccion.asesor} THEN 'crm'
@@ -400,7 +416,7 @@ export async function asesorDeReserva(bookingId: string | null | undefined): Pro
 
 /**
  * Pregunta al CRM si la persona ya es lead de Marcela, Orlando o Bárbara. Con
- * timeout corto: si el CRM no responde, la visita va a la rueda y el lead
+ * timeout corto: si el CRM no responde, la visita va al reparto y el lead
  * sigue siendo de quien era si su asesor estaba libre. Si estaba ocupado, el
  * lead pasa a quien hace la visita (CRM: duenoConVisita, 23-12-2026).
  */

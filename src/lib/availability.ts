@@ -4,7 +4,7 @@
  * `booking-rules.ts` responde "¿este bloque cabe en el horario de atención y
  * respeta la brecha de 24 horas?". Este módulo agrega "¿queda algún asesor
  * libre a esa hora?" (ver asesores-visita.ts): cada asesor tiene su hora, y lo
- * anotado a mano en el Google Calendar del equipo ocupa la hora para todos.
+ * anotado a mano en el Google Calendar del equipo ocupa a quien nombra el título.
  */
 
 import { asesoresLibres, leerOcupacion } from './asesores-visita'

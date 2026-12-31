@@ -78,7 +78,7 @@ const EN_CAMINO =
     /\?|\b(horas? libres?|horarios?|disponibles?|opciones|me (pasas|dejas|das|confirmas|compartes|falta)|(todavia|aun) no (esta|quedo|queda)|no (esta|quedo) agendad)/
 const CONTEXTO_VISITA = /\b(perfecto|listo|genial|excelente|entonces|visita|cita|terreno|lomas|arena|agend|anotad)|✅|👍|📅/
 
-/** Las horas "14:00" que nombra, sin los rangos de atención ("de 9:00 a 18:00"). */
+/** Las horas "14:00" que nombra, sin los rangos de atención ("de 9:00 a 19:00"). */
 function horasDe(texto: string): number[] {
     const sinRangos = texto.replace(/\b\d{1,2}[:.]\d{2}\s*(hrs?\.?)?\s*(a|y|hasta)\s*(las )?\d{1,2}[:.]\d{2}\b/g, ' ')
     return [...new Set([...sinRangos.matchAll(/(?<![\d.$])\b(\d{1,2})[:.](\d{2})\b(?!\.?\d)/g)].map(m => Number(m[1])).filter(h => h < 24))]

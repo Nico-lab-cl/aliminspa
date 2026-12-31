@@ -17,7 +17,7 @@ import {
  * Visitas movidas por los asesores desde el CRM (15-12-2026).
  *
  * El asesor ve el mismo calendario del equipo que Ali y la web, con las mismas
- * horas (9:00 a 17:00, bloques de 1 h) y los mismos días sin visitas. Lo único
+ * horas (9:00 a 18:00, bloques de 1 h) y los mismos días sin visitas. Lo único
  * distinto: no tiene la brecha de 24 h del cliente, puede mover una visita a
  * hoy o mañana mientras la hora no haya pasado (MARGEN_MIN de margen).
  *
@@ -111,7 +111,7 @@ export type Resultado =
 async function validarBloque(dia: CalendarDate | null, hora: string): Promise<string | null> {
     if (!dia || !hora) return 'Fecha u hora inválida.'
     if (esDiaSinVisitas(dia)) return 'Ese día no hay visitas al terreno.'
-    if (!getSlotsForDay(weekdayOf(dia)).includes(hora)) return 'Esa hora está fuera del horario de visitas (9:00 a 17:00).'
+    if (!getSlotsForDay(weekdayOf(dia)).includes(hora)) return 'Esa hora está fuera del horario de visitas (la primera parte a las 9:00 y la última a las 18:00).'
     const inicio = toChileInstant(dia, Number(hora.split(':')[0]))
     if (inicio.getTime() < Date.now() + MARGEN_MIN * 60 * 1000) return 'Esa hora ya pasó o es demasiado pronto.'
     return null
