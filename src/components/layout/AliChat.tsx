@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { getUtmParams } from '@/lib/track';
 import { separarEnlaces } from '@/lib/ali/enlaces';
+import { QoriNombre, type EstadoQori } from '@/components/qori/Qori';
 import styles from './AliChat.module.css';
 
 /** Texto de Ali o del asesor con los enlaces convertidos en botones (29-11-2026). */
@@ -24,8 +25,29 @@ function TextoConBotones({ texto }: { texto: string }) {
     );
 }
 
+/** Íconos de línea de la barra: los emojis se ven distintos en cada teléfono. */
+function Icono({ d }: { d: string }) {
+    return (
+        <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            <path d={d} />
+        </svg>
+    );
+}
+
 /**
- * Chat en vivo, atendido por Ali (la asistente con IA) y por los asesores.
+ * Chat en vivo, atendido por Qori (la IA, que por dentro sigue siendo Ali) y
+ * por los asesores. En la página web se llama Qori desde el 31-12-2026; en
+ * Instagram, Facebook y correo sigue siendo Ali.
  *
  * La conversación vive en el CRM: acá sólo se envía lo que escribe el visitante
  * y se consulta cada pocos segundos si Ali o un asesor respondieron. Ali corre
@@ -104,7 +126,16 @@ export function marcarTodoLeido(fecha: string) {
     }
 }
 
+/** El CRM guarda a la IA como "Ali"; en la página web se muestra como Qori. */
+const NOMBRE_EN_CRM = 'Ali';
+const NOMBRE = 'Qori';
+
+/** Para partir sin tener que pensar qué escribir. Salen como un mensaje normal. */
+const PREGUNTAS = ['¿Qué precios tienen?', 'Quiero conocer los proyectos', 'Quiero agendar una visita'];
+
 interface AliChatProps {
+    /** Avisa qué está haciendo Qori y, si una persona tomó el chat, su nombre. */
+    alCambiar?: (estado: EstadoQori, persona: string | null) => void;
     /**
      * UTM con las que se abre la conversación cuando la URL no trae ninguna.
      * Es lo único que le dice al asesor desde qué página escribe el visitante:
@@ -116,12 +147,16 @@ interface AliChatProps {
 }
 
 /** Los controles de cerrar y "más opciones" viven en el encabezado del modal. */
-export default function AliChat({ utmPorDefecto }: AliChatProps = {}) {
+export default function AliChat({ utmPorDefecto, alCambiar }: AliChatProps = {}) {
     const [mensajes, setMensajes] = useState<Mensaje[]>([]);
     const [texto, setTexto] = useState('');
     const [enviando, setEnviando] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [mostrarAcuse, setMostrarAcuse] = useState(false);
+    /** El visitante está escribiendo: Qori mira hacia el campo de texto. */
+    const [escuchando, setEscuchando] = useState(false);
+    /** Acaba de llegar una respuesta: Qori sonríe un momento. */
+    const [contento, setContento] = useState(false);
     /** Ali está escribiendo, según el servidor. */
     const [aliEscribiendo, setAliEscribiendo] = useState(false);
     /** Se envió algo y Ali todavía no responde: se consulta más seguido. */
@@ -199,7 +234,10 @@ export default function AliChat({ utmPorDefecto }: AliChatProps = {}) {
             incorporar(entrantes);
             setHaySesion(true);
             setAliEscribiendo(Boolean(datos.escribiendo));
-            if (entrantes.some((m) => m.deAsesor)) setEsperandoAli(false);
+            if (entrantes.some((m) => m.deAsesor)) {
+                setEsperandoAli(false);
+                setContento(true);
+            }
         } catch {
             // Un fallo puntual de red no debe romper la vista; el siguiente ciclo reintenta.
         }
@@ -278,6 +316,33 @@ export default function AliChat({ utmPorDefecto }: AliChatProps = {}) {
         botonPuertaRef.current?.scrollIntoView({ block: 'nearest' });
     }, [pidiendoDatos]);
 
+    useEffect(() => {
+        if (!contento) return;
+        const fin = setTimeout(() => setContento(false), 1800);
+        return () => clearTimeout(fin);
+    }, [contento]);
+
+    useEffect(() => {
+        if (!escuchando) return;
+        const fin = setTimeout(() => setEscuchando(false), 1800);
+        return () => clearTimeout(fin);
+    }, [escuchando, texto]);
+
+    // Si el último que respondió es del equipo, Qori se va y queda la persona.
+    const ultimoAutor = [...mensajes].reverse().find((m) => m.deAsesor && m.autor)?.autor;
+    const persona = ultimoAutor && ultimoAutor !== NOMBRE_EN_CRM ? ultimoAutor : null;
+    const estadoQori: EstadoQori = aliEscribiendo
+        ? 'escribe'
+        : contento
+          ? 'contesta'
+          : escuchando
+            ? 'escucha'
+            : 'espera';
+
+    useEffect(() => {
+        alCambiar?.(estadoQori, persona);
+    }, [alCambiar, estadoQori, persona]);
+
     const abrirConversacion = async (e: React.FormEvent) => {
         e.preventDefault();
         if (abriendo) return;
@@ -349,9 +414,13 @@ export default function AliChat({ utmPorDefecto }: AliChatProps = {}) {
         }
     };
 
-    const enviar = async (e: React.FormEvent) => {
+    const enviar = (e: React.FormEvent) => {
         e.preventDefault();
-        const contenido = texto.trim();
+        enviarTexto(texto);
+    };
+
+    const enviarTexto = async (escrito: string) => {
+        const contenido = escrito.trim();
         if (!contenido || enviando) return;
 
         const idTemporal = `local-${Date.now()}`;
@@ -674,7 +743,8 @@ export default function AliChat({ utmPorDefecto }: AliChatProps = {}) {
     const puerta = (
         <form className={`${styles.puerta} ${styles.puertaEnChat}`} onSubmit={abrirConversacion}>
             <p className={styles.puertaIntro}>
-                Déjanos tus datos y <strong>enviamos tu mensaje</strong> al asesor 👇
+                Antes de empezar necesito tus datos, así nuestra conversación es{' '}
+                <strong>más personalizada</strong> 😊
             </p>
 
             <label className={styles.campo}>
@@ -736,7 +806,7 @@ export default function AliChat({ utmPorDefecto }: AliChatProps = {}) {
                 className={styles.enviarPuerta}
                 disabled={abriendo}
             >
-                {abriendo ? 'Enviando...' : 'Enviar mensaje'}
+                {abriendo ? 'Un momento...' : 'Empezar a conversar'}
             </button>
         </form>
     );
@@ -748,16 +818,30 @@ export default function AliChat({ utmPorDefecto }: AliChatProps = {}) {
                 ref={listaRef}
                 aria-live="polite"
             >
-                {/* Saludo de Ali: vive sólo en el widget, no se guarda en el CRM
+                {/* La palabra Qori se escribe sola, la Q y la o se vuelven sus
+                    ojos y sale a saludar. */}
+                <QoriNombre modo="nace" className={styles.presentacion} />
+
+                {/* Saludo de Qori: vive sólo en el widget, no se guarda en el CRM
                     para que el asesor no vea un mensaje que él no escribió. */}
                 <div className={`${styles.burbuja} ${styles.deAsesor} ${styles.saludo}`}>
-                    <span className={styles.autor}>Ali</span>
+                    <span className={styles.autor}>{NOMBRE}</span>
                     <span className={styles.texto}>
-                        ¡Hola! 👋 Soy <strong>Ali</strong>, del equipo de{' '}
+                        ¡Hola! 👋 Soy <strong>{NOMBRE}</strong>, del equipo de{' '}
                         <strong>Alimin Inmobiliaria</strong>. ¿Cómo puedo ayudarte hoy con la
                         cotización de tu terreno?
                     </span>
                 </div>
+
+                {mensajes.length === 0 && (
+                    <div className={styles.preguntas}>
+                        {PREGUNTAS.map((p) => (
+                            <button key={p} type="button" onClick={() => enviarTexto(p)}>
+                                {p}
+                            </button>
+                        ))}
+                    </div>
+                )}
 
                 {mensajes.map((mensaje) => (
                     <div
@@ -770,7 +854,9 @@ export default function AliChat({ utmPorDefecto }: AliChatProps = {}) {
                         }
                     >
                         {mensaje.deAsesor && mensaje.autor && (
-                            <span className={styles.autor}>{mensaje.autor}</span>
+                            <span className={styles.autor}>
+                                {mensaje.autor === NOMBRE_EN_CRM ? NOMBRE : mensaje.autor}
+                            </span>
                         )}
 
                         {mensaje.adjunto && (
@@ -829,14 +915,10 @@ export default function AliChat({ utmPorDefecto }: AliChatProps = {}) {
                 {aliEscribiendo && (
                     <div
                         className={`${styles.burbuja} ${styles.deAsesor} ${styles.escribiendo}`}
-                        aria-label="Ali está escribiendo"
+                        role="img"
+                        aria-label={`${NOMBRE} está escribiendo`}
                     >
-                        <span className={styles.autor}>Ali</span>
-                        <span className={styles.puntos}>
-                            <span />
-                            <span />
-                            <span />
-                        </span>
+                        <QoriNombre modo="escribe" className={styles.nombreVivo} />
                     </div>
                 )}
 
@@ -861,7 +943,7 @@ export default function AliChat({ utmPorDefecto }: AliChatProps = {}) {
                                 onClick={() => detenerGrabacion(true)}
                                 aria-label="Descartar grabación"
                             >
-                                🗑
+                                <Icono d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
                             </button>
 
                             <span className={styles.grabando}>
@@ -874,7 +956,7 @@ export default function AliChat({ utmPorDefecto }: AliChatProps = {}) {
                                 onClick={() => detenerGrabacion(false)}
                                 aria-label="Enviar grabación"
                             >
-                                ➤
+                                <Icono d="M12 19V5M5.5 11.5L12 5l6.5 6.5" />
                             </button>
                         </>
                     ) : (
@@ -893,13 +975,16 @@ export default function AliChat({ utmPorDefecto }: AliChatProps = {}) {
                                 disabled={enviando}
                                 aria-label="Adjuntar foto o video"
                             >
-                                📎
+                                <Icono d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8" />
                             </button>
 
                             <input
                                 type="text"
                                 value={texto}
-                                onChange={(e) => setTexto(e.target.value)}
+                                onChange={(e) => {
+                                    setTexto(e.target.value);
+                                    setEscuchando(true);
+                                }}
                                 placeholder="Escribe tu mensaje..."
                                 maxLength={2000}
                                 aria-label="Escribe tu mensaje"
@@ -915,7 +1000,7 @@ export default function AliChat({ utmPorDefecto }: AliChatProps = {}) {
                                     disabled={enviando}
                                     aria-label="Grabar mensaje de voz"
                                 >
-                                    🎤
+                                    <Icono d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
                                 </button>
                             ) : (
                                 <button
@@ -923,7 +1008,7 @@ export default function AliChat({ utmPorDefecto }: AliChatProps = {}) {
                                     disabled={!texto.trim() || enviando}
                                     aria-label="Enviar"
                                 >
-                                    ➤
+                                    <Icono d="M12 19V5M5.5 11.5L12 5l6.5 6.5" />
                                 </button>
                             )}
                         </>

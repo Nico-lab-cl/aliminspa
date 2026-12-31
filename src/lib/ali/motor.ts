@@ -8,7 +8,7 @@ import {
     publicarMensajeAli,
 } from '@/lib/web-chat'
 import { TIMEZONE } from '@/lib/booking-rules'
-import { INSTRUCCIONES_ALI } from './conocimiento'
+import { INSTRUCCIONES_QORI, comoQori, presentacionComoQori } from './nombre-web'
 import { HERRAMIENTAS, diaConNombre, ejecutarHerramienta, type CanalAli, type ContextoHerramientas } from './herramientas'
 import { bloqueRemoto, configRemota, herramientasApagadas, reportarUso, type AgenteChat } from './config-remota'
 import { modoCierre } from './cierre'
@@ -305,8 +305,8 @@ function datosDelMomento(contexto: ContextoAli, intencion: Intencion | null) {
         contexto.memoria
             ? `\n# Memoria del CRM sobre esta persona (solo para ti)\n${contexto.memoria.slice(0, 8000)}`
             : null,
-        intencion ? `\n${guiaDeIntencion(intencion, ultimoDeAli, 'web')}` : null,
-        guiaDeIdioma(intencion) ? `\n${guiaDeIdioma(intencion)}` : null,
+        intencion ? `\n${presentacionComoQori(guiaDeIntencion(intencion, ultimoDeAli, 'web') ?? '')}` : null,
+        guiaDeIdioma(intencion) ? `\n${presentacionComoQori(guiaDeIdioma(intencion)!)}` : null,
     ]
         .filter(Boolean)
         .join('\n')
@@ -420,10 +420,10 @@ export async function conversar(
     // Lo aprobado en el CRM web (extra) ya no lleva punto de caché propio:
     // queda cacheado junto con el historial (ver correrModelo).
     const system: Anthropic.TextBlockParam[] = [
-        { type: 'text', text: INSTRUCCIONES_ALI, cache_control: { type: 'ephemeral' } },
-        ...(extra ? [{ type: 'text' as const, text: extra }] : []),
+        { type: 'text', text: INSTRUCCIONES_QORI, cache_control: { type: 'ephemeral' } },
+        ...(extra ? [{ type: 'text' as const, text: comoQori(extra) }] : []),
         // Si la persona ya llegó a la visita y el Cierre está encendido.
-        ...cierre.bloques,
+        ...cierre.bloques.map(b => ({ ...b, text: comoQori(b.text) })),
     ]
 
     const final = await correrModelo({

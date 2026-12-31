@@ -1,19 +1,14 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import dynamic from 'next/dynamic';
+import React, { useCallback, useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SITE } from '@/lib/constants';
 import AliChat from './AliChat';
-import { GorroAli } from '@/components/navidad/Navidad'
+import { GorroAli } from '@/components/navidad/Navidad';
+import { QoriCara, QoriCuerpo, type EstadoQori } from '@/components/qori/Qori';
 import styles from './AliFloatingCharacter.module.css';
-
-// Dynamic import of Spline to prevent SSR window/WebGL issues
-const Spline = dynamic(() => import('@splinetool/react-spline'), {
-  ssr: false,
-});
 
 const ADVISORS = [
   {
@@ -30,6 +25,11 @@ const ADVISORS = [
   },
 ];
 
+/**
+ * El botón y la ventana del chat web. Desde el 31-12-2026 quien atiende es
+ * Qori, el personaje de Binaqor, con los verdes de Alimin. El archivo conserva
+ * su nombre porque lo montan seis páginas; el motor (src/lib/ali) es el mismo.
+ */
 interface AliFloatingCharacterProps {
   /**
    * UTM por defecto con las que se abre la conversación. Se pasan tal cual a
@@ -53,32 +53,34 @@ export default function AliFloatingCharacter({
   // visita" siguen a un toque, en el botón "⋯" del encabezado.
   const [vista, setVista] = useState<'chat' | 'opciones'>('chat');
   const [showAdvisors, setShowAdvisors] = useState(false);
-  const [splineLoaded, setSplineLoaded] = useState(false);
-  const [shouldLoadScene, setShouldLoadScene] = useState(false);
+  /** Qué hace Qori en el encabezado, y quién lo reemplazó si entró una persona. */
+  const [atiende, setAtiende] = useState<{ estado: EstadoQori; persona: string | null }>({
+    estado: 'espera',
+    persona: null,
+  });
+  const alCambiarChat = useCallback(
+    (estado: EstadoQori, persona: string | null) => setAtiende({ estado, persona }),
+    []
+  );
+  const ventanaRef = useRef<HTMLDivElement>(null);
 
-  /* En el mapa de lotes Ali se achica.
-     La página entera es la herramienta: el globo tapaba el plano justo en el
-     rincón donde caen las etapas 1 y 2, y en un teléfono eso es una porción
-     grande del loteo. Achicado sigue estando a un toque, que es para lo que
-     el visitante lo busca. */
+  /* En el mapa de lotes Qori se achica: la página entera es la herramienta y
+     el botón tapa el plano justo donde caen las etapas 1 y 2. */
   const pathname = usePathname();
   /* Igual en las landings de Google Ads: en Clarity, cerrar el chat sumaba el
      10% de los toques en Lomas del Mar (se abría sin querer porque el
-     personaje tapa el segundo botón del hero en el celular). En /verano
-     también: la landing tiene su barra fija abajo y Ali va chico, sin taparla. */
+     personaje tapaba el segundo botón del hero en el celular). En /verano
+     también: la landing tiene su barra fija abajo y Qori va sobre ella. */
   const enVerano = pathname?.startsWith('/verano/') ?? false;
   const enMapa = pathname === '/agendar-visita' || (pathname?.startsWith('/google/') ?? false) || enVerano;
 
-  /* En el celular, mientras la persona está en la portada, Ali va chico, sin
-     globo y sin la escena 3D: en Clarity el globo tapaba "Ver terrenos" del
-     hero y cerrarlo sumaba ~30 toques al mes en Lomas del Mar, y la escena
-     competía con la carga de la portada. Al bajar vuelve a su tamaño y
-     carga la escena. En escritorio no cambia nada (la clase solo actúa en el
-     media query del celular y el efecto la apaga al montar). */
+  /* En el celular, mientras la persona está en la portada, Qori va chico y sin
+     rótulo: en Clarity el personaje tapaba "Ver terrenos" del hero. Al bajar
+     vuelve a su tamaño. En escritorio no cambia nada (la clase solo actúa en
+     el media query del celular). */
   const [enPortada, setEnPortada] = useState(true);
   useEffect(() => {
     // En el mapa de lotes la página no se baja: ahí rige solo el modo compacto.
-    // Las landings /google sí se bajan y también se benefician de no cargar la escena.
     if (pathname === '/agendar-visita' || !window.matchMedia('(max-width:768px)').matches) {
       // El ancho de pantalla solo se conoce en el navegador: el servidor no sabe.
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -96,15 +98,38 @@ export default function AliFloatingCharacter({
     return () => window.removeEventListener('scroll', revisar);
   }, [pathname]);
 
-  /* Ali se ve como imagen (≈20 KB). La escena 3D (≈4 MB entre el motor de
-     Spline y la escena) se carga solo en computador, cuando la persona pasa
-     el mouse por encima: antes se bajaba en todas las páginas y en todos los
-     equipos, y era lo más pesado del sitio. En el celular no se carga. */
-  const pedirEscena3D = () => {
-    if (shouldLoadScene) return;
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    setShouldLoadScene(true);
-  };
+  /* En el celular la ventana ocupa la pantalla. El teclado no achica los
+     elementos fijos en iPhone, así que la ventana sigue a la parte visible:
+     sin esto el campo de texto queda detrás del teclado. */
+  useEffect(() => {
+    if (!isModalOpen || !window.matchMedia('(max-width: 520px)').matches) return;
+    const raiz = document.documentElement;
+    const scrollPrevio = raiz.style.overflow;
+    raiz.style.overflow = 'hidden';
+    const vista = window.visualViewport;
+    const ajustar = () => {
+      if (!vista || !ventanaRef.current) return;
+      ventanaRef.current.style.height = `${vista.height}px`;
+      ventanaRef.current.style.top = `${vista.offsetTop}px`;
+    };
+    ajustar();
+    vista?.addEventListener('resize', ajustar);
+    vista?.addEventListener('scroll', ajustar);
+    return () => {
+      raiz.style.overflow = scrollPrevio;
+      vista?.removeEventListener('resize', ajustar);
+      vista?.removeEventListener('scroll', ajustar);
+    };
+  }, [isModalOpen]);
+
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const alTeclear = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsModalOpen(false);
+    };
+    window.addEventListener('keydown', alTeclear);
+    return () => window.removeEventListener('keydown', alTeclear);
+  }, [isModalOpen]);
 
   // Cuando el visitante sale por un enlace, la navegación ya mueve el
   // historial: no hay que consumir además la entrada del modal.
@@ -136,7 +161,7 @@ export default function AliFloatingCharacter({
   }, [isModalOpen]);
 
   const handleCharacterClick = () => {
-    setIsModalOpen((prev) => !prev);
+    setIsModalOpen(true);
   };
 
   const handleCloseModal = () => {
@@ -160,7 +185,12 @@ export default function AliFloatingCharacter({
     >
       {/* ── INTERACTIVE CHAT MODAL ───────────────────────── */}
       {isModalOpen && (
-        <div className={styles.chatModal}>
+        <div
+          className={styles.chatModal}
+          ref={ventanaRef}
+          role="dialog"
+          aria-label="Chat con Qori, de Alimin"
+        >
           {/* Header */}
           <div className={styles.modalHeader}>
             <div className={styles.modalHeaderInfo}>
@@ -173,14 +203,22 @@ export default function AliFloatingCharacter({
                 >
                   ←
                 </button>
+              ) : atiende.persona ? (
+                <span className={styles.inicial} aria-hidden="true">
+                  {atiende.persona.trim().charAt(0).toUpperCase()}
+                </span>
               ) : (
-                <div className={styles.headerAvatar}>🌿</div>
+                <QoriCara estado={atiende.estado} className={styles.headerAvatar} />
               )}
               <div className={styles.headerTitle}>
-                <h4>{vista === 'opciones' ? 'Más opciones' : 'Ali • Asistente Alimin'}</h4>
+                <h4>{vista === 'opciones' ? 'Más opciones' : atiende.persona ?? 'Qori'}</h4>
                 <span className={styles.statusOnline}>
-                  <span className={styles.statusDot}></span>{' '}
-                  {vista === 'opciones' ? 'Toca ← para volver al chat' : 'En línea para ayudarte'}
+                  {vista === 'chat' && <span className={styles.statusDot}></span>}
+                  {vista === 'opciones'
+                    ? 'Toca ← para volver al chat'
+                    : atiende.persona
+                      ? 'Del equipo de Alimin'
+                      : 'De Alimin, en línea'}
                 </span>
               </div>
             </div>
@@ -210,11 +248,11 @@ export default function AliFloatingCharacter({
             {/* El chat se oculta, no se desmonta: al ir a "más opciones" y
                 volver, el visitante encuentra intacto lo que ya había escrito. */}
             <div className={vista === 'chat' ? styles.chatMontado : styles.chatOculto}>
-              <AliChat utmPorDefecto={utmPorDefecto} />
+              <AliChat utmPorDefecto={utmPorDefecto} alCambiar={alCambiarChat} />
             </div>
 
             {vista === 'opciones' && (
-              <>
+              <div className={styles.opciones}>
             <p className={styles.aliHint}>Otras formas de contactarnos</p>
 
             {/* Option 2: Hablar por WhatsApp */}
@@ -267,7 +305,7 @@ export default function AliFloatingCharacter({
               ) : (
                 <a
                   href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(
-                    'Hola Ali 👋, me gustaría hablar con un asesor sobre los terrenos en El Tabo.'
+                    'Hola 👋, me gustaría hablar con un asesor sobre los terrenos en El Tabo.'
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -285,57 +323,31 @@ export default function AliFloatingCharacter({
                 📅 Agendar Visita a los Terrenos
               </Link>
             )}
-              </>
+              </div>
             )}
 
           </div>
+
+          <p className={styles.firma}>Con tecnología de Binaqor</p>
         </div>
       )}
 
-      {/* ── ALI 3D CHARACTER BOX (SPLINE) ────────────────── */}
-      <div
-        className={styles.characterBox}
-        onClick={handleCharacterClick}
-        onPointerEnter={pedirEscena3D}
-        title="Hablar con Ali"
-        role="button"
-        tabIndex={0}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element -- archivo chico ya optimizado */}
-        <img
-          src="/images/ali-personaje.webp"
-          alt=""
-          aria-hidden="true"
-          width={249}
-          height={300}
-          decoding="async"
-          className={`${styles.aliImagen} ${splineLoaded ? styles.aliImagenOculta : ''}`}
-        />
-        {shouldLoadScene && (
-          <div className={styles.splineCanvasContainer}>
-            <Spline
-              scene="https://prod.spline.design/0Qi8WYg90phYDOHs/scene.splinecode"
-              style={{ width: '100%', height: '100%', pointerEvents: 'none' }}
-              onLoad={(app) => {
-                // Zoom the 3D camera in (instead of CSS-scaling the rendered
-                // canvas) so Ali renders large AND crisp at native resolution.
-                app.setZoom(1.6);
-                // The scene ships with an opaque background; force it
-                // transparent so only Ali (no gray card) shows through.
-                app.setBackgroundColor('transparent');
-                setSplineLoaded(true);
-              }}
-            />
-          </div>
-        )}
-
-        {/* Rótulo pegado bajo Ali. Reemplaza al globo con saludo, que había
-            que cerrar con la ✕ y tapaba la página. No se cierra: es parte del
-            personaje y abre el chat igual que él. */}
-        {!isModalOpen && <span className={styles.teAyudo}>¿Te ayudo?</span>}
-        {/* La landing de verano va sin decoración navideña. */}
-        {!enVerano && <GorroAli />}
-      </div>
+      {/* ── BOTÓN: QORI ──────────────────────────────────── */}
+      {!isModalOpen && (
+        <button
+          type="button"
+          className={styles.characterBox}
+          onClick={handleCharacterClick}
+          aria-label="Abrir el chat con Qori, de Alimin"
+        >
+          <span className={styles.personaje}>
+            <QoriCuerpo estado="espera" className={styles.qoriBoton} />
+            {/* La landing de verano va sin decoración navideña. */}
+            {!enVerano && <GorroAli />}
+          </span>
+          <span className={styles.teAyudo}>¿Te ayudo?</span>
+        </button>
+      )}
     </div>
   );
 }

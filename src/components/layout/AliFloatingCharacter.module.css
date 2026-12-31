@@ -1,158 +1,104 @@
-/* ── ALI 3D FLOATING CHARACTER & DIALOG STYLES ──────────────────── */
+/* ── QORI: EL BOTÓN Y LA VENTANA DEL CHAT WEB ──────────────────────
+   Colores del sitio (src/styles/globals.css). El encabezado usa el mismo
+   degradado que el menú (Navbar.module.css). */
 
 .floatingWrapper {
   position: fixed;
   /* Las landings de proyecto tienen su propia barra fija abajo (el CTA sticky
-     de móvil); la variable las deja levantar a Ali por encima sin duplicar el
+     de móvil); la variable deja levantar a Qori por encima sin duplicar el
      componente. Vale 0px salvo que la página la defina. */
   --ali-offset-bottom: 0px;
-  bottom: var(--ali-offset-bottom);
-  right: 0;
+  --texto-verde: #2d7a3a;
+  bottom: calc(14px + var(--ali-offset-bottom));
+  right: 16px;
   z-index: 9999;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  pointer-events: none; /* children enable pointer events */
+  pointer-events: none; /* los hijos los activan */
 }
 
-/* Character Avatar Circle / 3D Canvas Box */
+/* ── Botón ─────────────────────────────────────────────────── */
+
 .characterBox {
   pointer-events: auto;
-  position: relative;
-  width: 280px;
-  height: 300px;
+  width: 124px;
+  padding: 0;
+  border: none;
+  background: none;
   cursor: pointer;
-  filter: drop-shadow(0 12px 30px rgba(26, 138, 125, 0.35));
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
   display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  background: transparent !important;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  -webkit-tap-highlight-color: transparent;
 }
 
 .characterBox:hover {
-  transform: scale(1.04) translateY(-3px);
+  transform: translateY(-4px) rotate(-2deg);
 }
 
-.splineCanvasContainer {
+.characterBox:focus-visible {
+  outline: 3px solid var(--sec-text);
+  outline-offset: 4px;
+  border-radius: 20px;
+}
+
+.personaje {
+  position: relative;
+  display: block;
   width: 100%;
-  height: 100%;
-  position: absolute;
-  inset: 0;
-  overflow: visible;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  background: transparent !important;
-  pointer-events: none !important;
-  mix-blend-mode: screen;
 }
 
-.splineCanvasContainer canvas {
-  width: 100% !important;
-  height: 100% !important;
-  pointer-events: none !important;
-  object-fit: contain !important;
-  background: transparent !important;
-}
-
-/* Ali como imagen: misma posición y tamaño que el personaje dentro de la
-   escena 3D (zoom 1,6), en porcentajes de la caja para que siga a los
-   tamaños de cada media query. La escena 3D, si se carga, queda encima y la
-   imagen se desvanece. */
-.aliImagen {
-  position: absolute;
-  left: 38.6%;
-  top: 36.7%;
-  width: 29%;
+.qoriBoton {
+  width: 100%;
   height: auto;
-  pointer-events: none;
-  user-select: none;
-  transition: opacity 0.4s ease;
-  animation: aliFlota 3.2s ease-in-out infinite;
+  filter: drop-shadow(0 8px 14px rgba(31, 41, 51, 0.28));
 }
 
-.aliImagenOculta {
-  opacity: 0;
+/* El gorro navideño viene medido para el personaje anterior. */
+.personaje > span {
+  left: 37%;
+  top: -8%;
+  width: 32%;
 }
 
-@keyframes aliFlota {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aliImagen {
-    animation: none;
-  }
-}
-
-/* Fallback avatar if spline takes time to load or on error */
-.avatarFallback {
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #1A8A7D 0%, #0D5C53 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 3px solid #ffffff;
-  box-shadow: 0 8px 24px rgba(26, 138, 125, 0.4);
-  color: white;
-  font-size: 3.5rem;
-  user-select: none;
-}
-
-@keyframes badgePulse {
-  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.6); }
-  70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(37, 211, 102, 0); }
-  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
-}
-
-/* "¿Te ayudo?" pegado bajo Ali. Reemplaza al globo con saludo: no tapa la
-   página ni hay que cerrarlo. pointer-events en none para que el toque llegue
-   al personaje, que es el que abre el chat. */
+/* "¿Te ayudo?" pegado bajo Qori: es parte del botón y no se cierra. */
 .teAyudo {
-  position: absolute;
-  bottom: 6px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1;
-  pointer-events: none;
+  margin-top: -4px;
+  position: relative;
   white-space: nowrap;
   background: #ffffff;
-  color: #0F3B36;
-  border: 1px solid rgba(26, 138, 125, 0.3);
+  color: var(--sec-text);
+  border: 1.5px solid var(--verde-solido);
   border-radius: 999px;
-  padding: 4px 12px;
-  box-shadow: 0 4px 12px rgba(15, 59, 54, 0.18);
+  padding: 5px 13px;
+  box-shadow: 0 4px 12px rgba(31, 41, 51, 0.18);
   font-family: 'Montserrat', sans-serif;
   font-size: 13px;
   font-weight: 700;
   line-height: 1.2;
 }
 
-/* Modal / Interactive Chat Popup Card - Placed ABOVE Ali */
+/* ── Ventana ───────────────────────────────────────────────── */
+
 .chatModal {
   pointer-events: auto;
-  position: absolute;
-  bottom: 270px;
-  right: 1rem;
-  width: 360px;
-  max-width: calc(100vw - 2rem);
-  background: #ffffff;
+  width: 384px;
+  max-width: calc(100vw - 32px);
+  height: 640px;
+  max-height: calc(100vh - 28px - var(--ali-offset-bottom));
+  max-height: calc(100dvh - 28px - var(--ali-offset-bottom));
+  background: var(--sec-bg);
+  color: var(--sec-text);
+  border: 1.5px solid var(--verde-lima);
   border-radius: 24px;
-  box-shadow: 0 20px 50px rgba(15, 59, 54, 0.22), 0 0 0 1px rgba(26, 138, 125, 0.12);
+  box-shadow: 0 20px 50px rgba(31, 41, 51, 0.28);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   transform-origin: bottom right;
   animation: modalSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  /* El modal crece hacia arriba desde su anclaje; sin techo, el formulario
-     largo se sale por el borde superior y deja el botón "volver" fuera de
-     alcance. Con esto el cuerpo hace scroll y el encabezado siempre se ve. */
-  max-height: calc(100vh - 290px - var(--ali-offset-bottom));
-  max-height: calc(100dvh - 290px - var(--ali-offset-bottom));
 }
 
 @keyframes modalSlideUp {
@@ -160,15 +106,13 @@
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-/* Modal Header */
 .modalHeader {
-  background: linear-gradient(135deg, #0F3B36 0%, #1A8A7D 100%);
-  color: white;
-  padding: 16px 20px;
+  background: linear-gradient(135deg, #3a9e48 0%, #4ba646 42%, #62c247 100%);
+  color: #ffffff;
+  padding: 12px 14px 12px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  position: relative;
   flex-shrink: 0;
 }
 
@@ -179,138 +123,134 @@
   min-width: 0;
 }
 
-/* Retroceder desde el chat/formulario hacia las opciones. Vive en el
-   encabezado para que siga visible aunque el cuerpo esté con scroll. */
-.backModalBtn {
-  background: rgba(255, 255, 255, 0.15);
-  border: none;
-  color: white;
-  width: 30px;
-  height: 30px;
+.headerAvatar,
+.inicial {
+  width: 52px;
+  height: 52px;
   flex-shrink: 0;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
-  transition: background 0.2s;
+  box-shadow: 0 0 0 3px var(--verde-lima);
 }
 
-.backModalBtn:hover {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-.headerAvatar {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.4rem;
-  border: 2px solid rgba(255, 255, 255, 0.4);
+/* Entró una persona: Qori se va y queda su inicial. */
+.inicial {
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  color: var(--texto-verde);
+  font: 700 22px/1 'Montserrat', sans-serif;
 }
 
 .headerTitle {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
 }
 
 .headerTitle h4 {
   margin: 0;
   font-family: 'Montserrat', sans-serif;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.2px;
+  font-size: 20px;
+  line-height: 1.1;
+  font-weight: 800;
 }
 
+/* El texto chico va en grafito sobre blanco: en blanco sobre el verde no se lee bien. */
 .statusOnline {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11.5px;
-  color: #A7F3D0;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--sec-text);
+  font-size: 12px;
+  line-height: 1.3;
   font-weight: 500;
 }
 
 .statusDot {
-  width: 7px;
-  height: 7px;
-  background: #34D399;
+  width: 8px;
+  height: 8px;
+  background: var(--verde-solido);
   border-radius: 50%;
-  box-shadow: 0 0 8px #34D399;
 }
 
 .headerAcciones {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
-/* Lleva a WhatsApp y "agendar visita", que dejaron de ser la primera pantalla
-   cuando el chat pasó a abrirse directo. */
-.opcionesModalBtn {
-  background: rgba(255, 255, 255, 0.15);
-  border: none;
-  color: white;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  line-height: 1;
-  padding-bottom: 4px;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.opcionesModalBtn:hover {
-  background: rgba(255, 255, 255, 0.3);
-}
-
+.backModalBtn,
+.opcionesModalBtn,
 .closeModalBtn {
-  background: rgba(255, 255, 255, 0.15);
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
   border: none;
-  color: white;
-  width: 28px;
-  height: 28px;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  line-height: 1;
   cursor: pointer;
   transition: background 0.2s;
 }
 
+.backModalBtn:hover,
+.opcionesModalBtn:hover,
 .closeModalBtn:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.36);
 }
 
-/* Modal Body */
+.backModalBtn:focus-visible,
+.opcionesModalBtn:focus-visible,
+.closeModalBtn:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 1px;
+}
+
 .modalBody {
-  padding: 20px;
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  background: #F8FAFC;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
 }
 
-/* El chat vive siempre montado dentro del cuerpo del modal; "contents" lo deja
-   participar del flex como si el envoltorio no existiera. */
+/* El chat vive siempre montado; "contents" lo deja participar del flex como si
+   el envoltorio no existiera. */
 .chatMontado {
   display: contents;
 }
 
 .chatOculto {
   display: none;
+}
+
+.opciones {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.firma {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 2px 0 calc(8px + env(safe-area-inset-bottom));
+  background: #ffffff;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--sec-text-muted);
 }
 
 /* Encabezado del menú secundario (WhatsApp y agendar visita). */
@@ -371,7 +311,7 @@
   align-items: center;
   justify-content: space-between;
   background: #ffffff;
-  border: 1px solid #E2E8F0;
+  border: var(--borde-tarjeta);
   border-radius: 12px;
   padding: 10px 14px;
   text-decoration: none;
@@ -403,7 +343,7 @@
   font-family: 'Montserrat', sans-serif;
   font-weight: 600;
   font-size: 13px;
-  color: #0F3B36;
+  color: var(--sec-text);
 }
 
 .advisorRole {
@@ -414,7 +354,7 @@
 /* Secondary Button: Agendar Visita */
 .agendaLink {
   background: #ffffff;
-  border: 1px solid #CBD5E1;
+  border: var(--borde-tarjeta);
   border-radius: 14px;
   padding: 12px 14px;
   display: flex;
@@ -422,7 +362,7 @@
   justify-content: center;
   gap: 8px;
   text-decoration: none;
-  color: #0F3B36;
+  color: var(--sec-text);
   font-family: 'Montserrat', sans-serif;
   font-weight: 600;
   font-size: 12.5px;
@@ -430,112 +370,77 @@
 }
 
 .agendaLink:hover {
-  background: rgba(26, 138, 125, 0.08);
-  border-color: #1A8A7D;
+  background: rgba(118, 216, 69, 0.16);
+  border-color: var(--verde-solido);
 }
 
-/* Responsive adjust */
-@media (max-width: 1024px) {
-  .characterBox {
-    width: 220px;
-    height: 236px;
-  }
-
-  .chatModal {
-    bottom: 210px;
-    max-height: calc(100vh - 230px - var(--ali-offset-bottom));
-    max-height: calc(100dvh - 230px - var(--ali-offset-bottom));
-  }
-}
+/* ── Tamaños ───────────────────────────────────────────────── */
 
 @media (max-width: 768px) {
-  .characterBox {
-    width: 180px;
-    height: 193px;
-  }
-
-  .chatModal {
-    bottom: 175px;
-    right: 0.5rem;
-    max-height: calc(100vh - 195px - var(--ali-offset-bottom));
-    max-height: calc(100dvh - 195px - var(--ali-offset-bottom));
-  }
-}
-
-@media (max-width: 480px) {
   .floatingWrapper {
-    bottom: var(--ali-offset-bottom);
-    right: 0;
+    right: 10px;
+    bottom: calc(10px + var(--ali-offset-bottom));
   }
 
   .characterBox {
-    width: 140px;
-    height: 150px;
+    width: 92px;
   }
 
-  .chatModal {
-    right: 0.25rem;
-    width: calc(100vw - 1rem);
-    bottom: 132px;
-    max-height: calc(100vh - 148px - var(--ali-offset-bottom));
-    max-height: calc(100dvh - 148px - var(--ali-offset-bottom));
-  }
-}
-
-/* ─── Ali en la portada, en el celular ─────────────────────────────────────
-   Mientras la persona no baja, Ali es del porte de un botón para no tapar los
-   botones del hero. La clase solo tiene efecto acá; en escritorio no cambia. */
-@media (max-width: 768px) {
-  .enPortada .characterBox {
-    width: 84px;
-    height: 90px;
-  }
-}
-
-/* ─── Ali achicado: el mapa de lotes ───────────────────────────────────────
-
-   Ahí la página entera es la herramienta y el personaje a tamaño normal se
-   come el rincón del plano. En celular, que es donde la pantalla no sobra,
-   queda del porte de un botón y levantado por encima de la barra de abajo.
-   Sigue abriendo el chat de un toque. */
-
-.compacto .characterBox {
-    width: 150px;
-    height: 160px;
-}
-
-@media (max-width: 860px) {
-    .compacto {
-        /* Por encima de la barra inferior del mapa, que ocupa el ancho. */
-        --ali-offset-bottom: 76px;
-    }
-
-    .compacto .characterBox {
-        width: 92px;
-        height: 98px;
-        filter: drop-shadow(0 6px 16px rgba(26, 138, 125, .35));
-    }
-
-    .compacto .chatModal {
-        bottom: 96px;
-        max-height: calc(100dvh - 190px);
-    }
-}
-
-/* En el celular el rótulo va más chico, igual que Ali. */
-@media (max-width: 768px) {
   .teAyudo {
     font-size: 11.5px;
-    padding: 3px 10px;
+    padding: 4px 10px;
+  }
+
+  /* En la portada va chico y sin rótulo, para no tapar los botones del hero. */
+  .enPortada .characterBox {
+    width: 68px;
+  }
+
+  .enPortada .teAyudo {
+    display: none;
   }
 }
 
-/* Ali del porte de un botón (portada en celular y mapa de lotes). */
+/* En el teléfono la conversación ocupa la pantalla. */
+@media (max-width: 520px) {
+  .chatModal {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+  }
+}
+
+/* Mapa de lotes, landings de Google y de verano: la página es la herramienta. */
+.compacto .characterBox {
+  width: 96px;
+}
+
 @media (max-width: 860px) {
-  .compacto .teAyudo,
-  .enPortada .teAyudo {
-    font-size: 10.5px;
-    padding: 2px 8px;
-    bottom: 2px;
+  .compacto {
+    /* Por encima de la barra inferior, que ocupa el ancho. */
+    --ali-offset-bottom: 76px;
+  }
+
+  .compacto .characterBox {
+    width: 68px;
+  }
+
+  .compacto .teAyudo {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chatModal {
+    animation: none;
+  }
+
+  .characterBox {
+    transition: none;
   }
 }
