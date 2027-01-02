@@ -630,7 +630,7 @@ async function agendar(
         ].filter(Boolean)
         return {
             ok: false,
-            error: `NO se agendó. ${problemas.join(' ')} Sin nombre, teléfono y correo válidos no se puede agendar: pídele solo lo que falta o está malo, dile que la visita todavía no está agendada y, cuando lo dé, llama a guardar_contacto. Si no quiere darlos, no insistas.`,
+            error: `NO se agendó. ${problemas.join(' ')} Sin nombre, teléfono y correo válidos no se puede agendar: pídele solo lo que falta o está malo, dile que la visita todavía no está agendada y, cuando lo dé, llama a guardar_contacto. Si ya había dicho que sí a este día y esta hora, llama a agendar_visita en esa misma respuesta, con la frase con que aceptó, sin volver a preguntarle. Si no quiere darlos, no insistas.`,
         }
     }
     const nombre = revNombre.valor

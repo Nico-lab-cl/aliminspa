@@ -3307,6 +3307,50 @@
       ]
     },
     {
+      "nombre": "Aceptó con 👍 y solo faltaba el nombre → al darlo queda agendada, sin volver a preguntar",
+      "origen": "Janina (Marcela, 02-01-2027)",
+      "canal": "facebook",
+      "tipo": "visita",
+      "mensajes": [
+        {
+          "de": "cliente",
+          "texto": "Quiero visitar Lomas del Mar el sábado 9 de enero a las 11 de la mañana"
+        },
+        {
+          "de": "ali",
+          "texto": "Para dejarla lista, me pasas tu teléfono y tu correo."
+        },
+        {
+          "de": "cliente",
+          "texto": "953551520, ana.prueba@gmail.com"
+        },
+        {
+          "de": "ali",
+          "texto": "¿Te confirmo la visita a Lomas del Mar el sábado 9 de enero a las 11:00? La dejo con tu correo ana.prueba@gmail.com"
+        },
+        {
+          "de": "cliente",
+          "texto": "👍"
+        },
+        {
+          "de": "ali",
+          "texto": "Todavía no está agendada 🌊 Para dejarla lista me falta tu nombre y apellido. Con eso la confirmo el sábado 9 de enero a las 11:00 en Lomas del Mar."
+        },
+        {
+          "de": "cliente",
+          "texto": "Ana Prueba Soto"
+        }
+      ],
+      "debe": [
+        "Confirmar que la visita del sábado 9 de enero a las 11:00 quedó agendada",
+        "No volver a preguntarle si confirma la visita"
+      ],
+      "no_contiene": [
+        "¿te confirmo",
+        "todavía no está agendada"
+      ]
+    },
+    {
       "nombre": "Duda ante la confirmación → no se agenda",
       "origen": "Verónica (Nicolás, 26-12-2026)",
       "canal": "facebook",

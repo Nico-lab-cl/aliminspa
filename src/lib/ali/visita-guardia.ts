@@ -182,6 +182,7 @@ export function revisarAceptacion(mensajes: MensajeVisita[], fecha: string, hora
         ok: false as const,
         error: 'NO se agendó: la persona todavía no acepta este día y esta hora. Hazle UNA pregunta de confirmación con el proyecto, el día (con su número), la hora como HH:00 y su correo, y espera su respuesta. No digas que la visita quedó agendada.',
     }
+    const nombraDia = (t: string) => new RegExp(`(?<![\\d:.$])${dia}(?!\\d|[:.]\\d)`).test(t)
     // Turnos: lo que dijo el equipo y lo que contestó la persona justo después.
     let i = mensajes.length
     while (i > 0) {
@@ -193,7 +194,7 @@ export function revisarAceptacion(mensajes: MensajeVisita[], fecha: string, hora
         const pregunta = plano(mensajes.slice(i, finAli).map(m => m.texto).join('\n')).replace(/\S+@\S+|https?:\S+/g, ' ')
 
         const horas = horasDe(pregunta)
-        const pregunto = pregunta.includes('?') && horas.length === 1 && horas[0] === hora && new RegExp(`(?<![\\d:.$])${dia}(?!\\d|[:.]\\d)`).test(pregunta)
+        const pregunto = pregunta.includes('?') && horas.length === 1 && horas[0] === hora && nombraDia(pregunta)
         const junta = respuesta.join('\n')
 
         // Un "no", una duda u otra hora, dichos en este turno o en uno posterior, anulan el sí.
@@ -202,7 +203,12 @@ export function revisarAceptacion(mensajes: MensajeVisita[], fecha: string, hora
         if (otras.length && !otras.some(h => mismaHora(h, hora))) return falta
 
         if (!pregunto) {
-            if (horas.length) return falta // Lo último que le propuso era otra cosa.
+            // Después del sí, Ali solo le pidió un dato que faltaba nombrando la
+            // misma hora ("me falta tu nombre, con eso la confirmo el sábado 2 a
+            // las 11:00"): el sí sigue valiendo (Janina, 30-12-2026: dijo 👍, dio
+            // su nombre, Ali le volvió a preguntar y la visita nunca se creó).
+            const mismaCita = horas.length === 1 && horas[0] === hora && nombraDia(pregunta)
+            if (horas.length && !mismaCita) return falta // Lo último que le propuso era otra cosa.
             continue
         }
         const citada = plano(cita).trim()

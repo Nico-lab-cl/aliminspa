@@ -77,6 +77,13 @@ ver('pulgar', acepta([['ali', PREGUNTA], ['cliente', '👍']], '👍'), true)
 ver('sí en burbujas separadas', acepta([['ali', '¿Te confirmo la visita el sábado 9 de enero a las 14:00?'], ['ali', 'La dejo con tu correo'], ['cliente', 'si'], ['cliente', 'gracias']], 'si'), true)
 ver('fecha al final de la frase', acepta([['ali', 'Lomas del Mar, a las 14:00 del sábado 9. ¿Te la confirmo?'], ['cliente', 'dale']], 'dale'), true)
 ver('sí y después otro mensaje', acepta([['ali', PREGUNTA], ['cliente', 'sí'], ['ali', '¡Gracias! Dame un momento'], ['cliente', 'gracias']], 'sí'), true)
+// Janina, 30-12-2026: aceptó, faltaba el nombre y lo dio. Ese sí vale.
+const FALTA_NOMBRE = 'Todavía no está agendada 🌊 Para dejarla lista me falta tu nombre y apellido.\nCon eso la confirmo el sábado 9 de enero a las 14:00 en Lomas del Mar.'
+ver('sí y después el dato que faltaba', acepta([['ali', PREGUNTA], ['cliente', '👍'], ['ali', FALTA_NOMBRE], ['cliente', 'Janina Ibarra Salazar']], '👍'), true)
+ver('dato que faltaba, pero nunca dijo que sí', acepta([['ali', '¿Te acomoda el sábado 9 a las 10:00 o a las 14:00?'], ['cliente', '14:00'], ['ali', FALTA_NOMBRE], ['cliente', 'Janina Ibarra Salazar']], '14:00'), false)
+ver('sí, y al pedir el dato le nombró otra hora', acepta([['ali', PREGUNTA], ['cliente', '👍'], ['ali', 'Me falta tu nombre para el sábado 9 a las 16:00.'], ['cliente', 'Janina Ibarra']], '👍'), false)
+ver('sí, y al pedir el dato le nombró otro día', acepta([['ali', PREGUNTA], ['cliente', '👍'], ['ali', 'Me falta tu nombre para el domingo 10 a las 14:00.'], ['cliente', 'Janina Ibarra']], '👍'), false)
+ver('sí, y al dar el dato se arrepiente', acepta([['ali', PREGUNTA], ['cliente', '👍'], ['ali', FALTA_NOMBRE], ['cliente', 'Janina Ibarra, pero mejor otro día']], '👍'), false)
 ver('solo eligió hora entre dos', acepta([['ali', '¿Te acomoda el sábado 9 a las 10:00 o a las 14:00?'], ['cliente', '14:00 hrs']], '14:00 hrs'), false)
 ver('solo dio su correo', acepta([['ali', 'Para dejar la visita del sábado 9 a las 14:00, ¿me pasas tu correo?'], ['cliente', 'vero@gmail.com']], 'vero@gmail.com'), false)
 ver('aceptación inventada', acepta([['ali', PREGUNTA], ['cliente', '¿tienen agua?']], 'sí'), false)
